@@ -1,3 +1,11 @@
+-- =====================================================================
+-- EBS 공교육디자인팀 공유 보드 — Supabase 전체 스키마 v2.1 (2026-12-20)
+--   · 새 프로젝트에 처음부터 만들 때: 이 파일 전체를 SQL Editor에서 1회 실행
+--   · 기존 v1 프로젝트 업그레이드: migration_v2.sql(동일 내용의 증분 스크립트) 실행
+--   · 포함 범위: 팀 공유 보드 데이터만. 팀장 전용 평가(점수·비중·근태) 데이터 없음.
+-- =====================================================================
+
+-- [A] 기본 테이블 (v1)
 -- EBS 공교육디자인팀 공유 보드 — Supabase(Postgres) 스키마 v1.0 (2026-12-20)
 -- 팀장 전용 평가앱 데이터(평가·정량점수·근태·비중 등)는 포함하지 않습니다.
 
@@ -87,19 +95,531 @@ create table if not exists public.settings (
   v jsonb not null
 );
 
--- Row Level Security: 팀 공용 계정(authenticated, team@ebsap.co.kr)만 접근, anon 전면 차단
+-- [B] v2 확장: 개별 로그인 · 역할/권한 · RLS · 로그/코멘트/태그/알림 →
+-- 1) members 확장 ------------------------------------------------------
+alter table public.members
+  add column if not exists auth_user_id uuid unique,
+  add column if not exists email text,
+  add column if not exists role text not null default 'member',
+  add column if not exists can_view boolean not null default true,
+  add column if not exists can_write boolean not null default true,
+  add column if not exists can_edit boolean not null default true,
+  add column if not exists status text not null default 'active',
+  add column if not exists last_seen_at timestamptz,
+  add column if not exists avatar_url text,
+  add column if not exists status_msg text not null default '',
+  add column if not exists main_sites text not null default '',
+  add column if not exists phone_ext text not null default '';
+
 do $$
-declare t text;
 begin
-  foreach t in array array['meta','users','members','tasks','stages','leaves','notices','rules','settings']
-  loop
-    execute format('alter table public.%I enable row level security', t);
-    execute format('revoke all on table public.%I from anon', t);
-    execute format('revoke all on table public.%I from public', t);
-    execute format('grant select, insert, update, delete on table public.%I to authenticated', t);
-    execute format('drop policy if exists team_authenticated_all on public.%I', t);
-    execute format($p$create policy team_authenticated_all on public.%I for all to authenticated using (coalesce(auth.jwt() ->> 'email', '') = 'team@ebsap.co.kr') with check (coalesce(auth.jwt() ->> 'email', '') = 'team@ebsap.co.kr')$p$, t);
-  end loop;
+  if not exists (select 1 from pg_constraint where conname = 'members_role_chk') then
+    alter table public.members add constraint members_role_chk check (role in ('admin','member','viewer'));
+  end if;
+  if not exists (select 1 from pg_constraint where conname = 'members_status_chk') then
+    alter table public.members add constraint members_status_chk check (status in ('active','invited','disabled'));
+  end if;
 end $$;
+
+-- 2) tasks 확장: 시안 시작일 + 네임태그 ---------------------------------
+alter table public.tasks
+  add column if not exists draft_start_date text not null default '',
+  add column if not exists tags text[] not null default '{}';
+
+-- 3) 새 테이블 ---------------------------------------------------------
+create table if not exists public.name_tags (
+  id text primary key,
+  label text not null,
+  color text not null default '#3B6CF6',
+  tooltip text not null default '',
+  ord integer not null default 0,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.top_alerts (
+  id text primary key,
+  message text not null,
+  level text not null default 'urgent' check (level in ('urgent','notice')),
+  active boolean not null default true,
+  created_by text not null default '',
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.task_logs (
+  id bigserial primary key,
+  task_id text not null references public.tasks(id) on delete cascade,
+  actor text not null default '',
+  action text not null default '',
+  detail text not null default '',
+  created_at timestamptz not null default now()
+);
+create index if not exists task_logs_task_idx on public.task_logs(task_id, created_at desc);
+
+create table if not exists public.task_comments (
+  id text primary key,
+  task_id text not null references public.tasks(id) on delete cascade,
+  author text not null default '',
+  author_id uuid not null default auth.uid(),
+  body text not null,
+  created_at timestamptz not null default now()
+);
+create index if not exists task_comments_task_idx on public.task_comments(task_id, created_at);
+
+-- 4) 도우미 함수 (SECURITY DEFINER: members RLS 재귀 방지) ---------------
+create or replace function public.my_member()
+returns public.members
+language sql stable security definer set search_path = public
+as $$ select m from public.members m where m.auth_user_id = auth.uid() limit 1 $$;
+
+create or replace function public.my_name()
+returns text
+language sql stable security definer set search_path = public
+as $$ select m.name from public.members m where m.auth_user_id = auth.uid() limit 1 $$;
+
+create or replace function public.is_active_member()
+returns boolean
+language sql stable security definer set search_path = public
+as $$ select exists (select 1 from public.members m where m.auth_user_id = auth.uid() and m.status = 'active' and m.can_view) $$;
+
+create or replace function public.is_admin()
+returns boolean
+language sql stable security definer set search_path = public
+as $$ select exists (select 1 from public.members m where m.auth_user_id = auth.uid() and m.status = 'active' and m.can_view and m.role = 'admin') $$;
+
+create or replace function public.can_write_board()
+returns boolean
+language sql stable security definer set search_path = public
+as $$ select exists (select 1 from public.members m where m.auth_user_id = auth.uid() and m.status = 'active' and m.can_view and m.can_write) $$;
+
+create or replace function public.can_edit_board()
+returns boolean
+language sql stable security definer set search_path = public
+as $$ select exists (select 1 from public.members m where m.auth_user_id = auth.uid() and m.status = 'active' and m.can_view and m.can_edit) $$;
+
+create or replace function public.task_assignee(p_task_id text)
+returns text
+language sql stable security definer set search_path = public
+as $$ select t.assignee from public.tasks t where t.id = p_task_id $$;
+
+create or replace function public.can_modify_task(p_task_id text)
+returns boolean
+language sql stable security definer set search_path = public
+as $$
+  select exists (
+    select 1 from public.members m join public.tasks t on t.id = p_task_id
+    where m.auth_user_id = auth.uid() and m.status = 'active' and m.can_view
+      and (m.can_edit or (m.can_write and t.assignee = m.name))
+  )
+$$;
+
+create or replace function public.activate_my_invite()
+returns boolean
+language plpgsql security definer set search_path = public
+as $$
+begin
+  update public.members set status = 'active'
+   where auth_user_id = auth.uid() and status = 'invited';
+  return found;
+end $$;
+
+revoke all on function public.my_member() from public, anon;
+revoke all on function public.my_name() from public, anon;
+revoke all on function public.is_active_member() from public, anon;
+revoke all on function public.is_admin() from public, anon;
+revoke all on function public.can_write_board() from public, anon;
+revoke all on function public.can_edit_board() from public, anon;
+revoke all on function public.task_assignee(text) from public, anon;
+revoke all on function public.can_modify_task(text) from public, anon;
+revoke all on function public.activate_my_invite() from public, anon;
+grant execute on function public.my_member() to authenticated;
+grant execute on function public.my_name() to authenticated;
+grant execute on function public.is_active_member() to authenticated;
+grant execute on function public.is_admin() to authenticated;
+grant execute on function public.can_write_board() to authenticated;
+grant execute on function public.can_edit_board() to authenticated;
+grant execute on function public.task_assignee(text) to authenticated;
+grant execute on function public.can_modify_task(text) to authenticated;
+grant execute on function public.activate_my_invite() to authenticated;
+
+-- 5) 자동 기록 트리거 ---------------------------------------------------
+-- 5a) 업무 생성·변경 활동 로그
+create or replace function public.log_task_change()
+returns trigger
+language plpgsql security definer set search_path = public
+as $$
+declare
+  v_actor text;
+  v_labels text[] := array['할 일','시안','검토','수정','완료'];
+  v_tags text;
+begin
+  if auth.uid() is not null then
+    select name into v_actor from public.members where auth_user_id = auth.uid();
+  end if;
+  v_actor := coalesce(v_actor, '시스템');
+
+  if tg_op = 'INSERT' then
+    insert into public.task_logs(task_id, actor, action, detail)
+    values (new.id, v_actor, 'create', '업무를 만들었습니다');
+    return new;
+  elsif tg_op = 'UPDATE' then
+    if new.stage is distinct from old.stage then
+      insert into public.task_logs(task_id, actor, action, detail)
+      values (new.id, v_actor, 'stage',
+        '단계 이동: ' || coalesce(v_labels[old.stage + 1], old.stage::text) || ' → ' || coalesce(v_labels[new.stage + 1], new.stage::text));
+    end if;
+    if new.title is distinct from old.title then
+      insert into public.task_logs(task_id, actor, action, detail)
+      values (new.id, v_actor, 'title', '업무명 변경: ' || left(old.title, 80) || ' → ' || left(new.title, 80));
+    end if;
+    if new.assignee is distinct from old.assignee then
+      insert into public.task_logs(task_id, actor, action, detail)
+      values (new.id, v_actor, 'assignee',
+        '담당자 변경: ' || coalesce(nullif(old.assignee, ''), '미지정') || ' → ' || coalesce(nullif(new.assignee, ''), '미지정'));
+    end if;
+    if new.draft_start_date is distinct from old.draft_start_date then
+      insert into public.task_logs(task_id, actor, action, detail)
+      values (new.id, v_actor, 'date',
+        '시안 시작일 변경: ' || coalesce(nullif(old.draft_start_date, ''), '미정') || ' → ' || coalesce(nullif(new.draft_start_date, ''), '미정'));
+    end if;
+    if new.due is distinct from old.due then
+      insert into public.task_logs(task_id, actor, action, detail)
+      values (new.id, v_actor, 'date',
+        '완료 예정일 변경: ' || coalesce(nullif(old.due, ''), '미정') || ' → ' || coalesce(nullif(new.due, ''), '미정'));
+    end if;
+    if new.site is distinct from old.site then
+      insert into public.task_logs(task_id, actor, action, detail)
+      values (new.id, v_actor, 'site', '사이트 변경: ' || old.site || ' → ' || new.site);
+    end if;
+    if new.category is distinct from old.category then
+      insert into public.task_logs(task_id, actor, action, detail)
+      values (new.id, v_actor, 'category', '갈래 변경: ' || old.category || ' → ' || new.category);
+    end if;
+    if new.tags is distinct from old.tags then
+      select string_agg(label, ', ' order by label) into v_tags
+        from public.name_tags where id = any(coalesce(new.tags, '{}'::text[]));
+      insert into public.task_logs(task_id, actor, action, detail)
+      values (new.id, v_actor, 'tags', '태그 변경: ' || coalesce(nullif(v_tags, ''), '없음'));
+    end if;
+    return new;
+  end if;
+  return null;
+end $$;
+
+drop trigger if exists trg_tasks_log on public.tasks;
+create trigger trg_tasks_log after insert or update on public.tasks
+  for each row execute function public.log_task_change();
+
+-- 5b) 구성원 권한 필드 보호 (일반 팀원은 프로필 4개 필드만 수정 가능)
+create or replace function public.guard_member_update()
+returns trigger
+language plpgsql security definer set search_path = public
+as $$
+begin
+  if auth.uid() is not null and not public.is_admin() then
+    if new.role is distinct from old.role
+       or new.can_view is distinct from old.can_view
+       or new.can_write is distinct from old.can_write
+       or new.can_edit is distinct from old.can_edit
+       or new.auth_user_id is distinct from old.auth_user_id
+       or new.name is distinct from old.name
+       or new.email is distinct from old.email
+       or new.duty is distinct from old.duty
+       or new.grade is distinct from old.grade
+       or new.adjust is distinct from old.adjust
+       or new.adjust_note is distinct from old.adjust_note
+       or new.mail_to is distinct from old.mail_to
+       or new.note is distinct from old.note
+       or new.ord is distinct from old.ord then
+      raise exception '권한 정보는 팀장만 변경할 수 있습니다.' using errcode = '42501';
+    end if;
+  end if;
+  return new;
+end $$;
+
+drop trigger if exists trg_members_guard on public.members;
+create trigger trg_members_guard before update on public.members
+  for each row execute function public.guard_member_update();
+
+-- 5c) 공지 필독 고정은 팀장만
+create or replace function public.guard_notice_pin()
+returns trigger
+language plpgsql security definer set search_path = public
+as $$
+begin
+  if tg_op = 'INSERT' and new.pinned and not public.is_admin() then
+    raise exception '필독 고정은 팀장만 설정할 수 있습니다.' using errcode = '42501';
+  end if;
+  if tg_op = 'UPDATE' and new.pinned is distinct from old.pinned and not public.is_admin() then
+    raise exception '필독 고정은 팀장만 설정할 수 있습니다.' using errcode = '42501';
+  end if;
+  return new;
+end $$;
+
+drop trigger if exists trg_notices_pin_guard on public.notices;
+create trigger trg_notices_pin_guard before insert or update on public.notices
+  for each row execute function public.guard_notice_pin();
+
+-- 6) RLS ----------------------------------------------------------------
+-- 6a) members
+alter table public.members enable row level security;
+revoke all on table public.members from anon;
+revoke all on table public.members from public;
+revoke all on table public.members from authenticated;
+grant select on table public.members to authenticated;
+grant update (avatar_url, status_msg, main_sites, phone_ext, last_seen_at) on table public.members to authenticated;
+drop policy if exists team_authenticated_all on public.members;
+drop policy if exists members_select on public.members;
+drop policy if exists members_self_update on public.members;
+create policy members_select on public.members for select to authenticated
+  using (public.is_active_member() or auth_user_id = auth.uid());
+create policy members_self_update on public.members for update to authenticated
+  using (auth_user_id = auth.uid() and status in ('active','invited'))
+  with check (auth_user_id = auth.uid() and status in ('active','invited'));
+
+-- 6b) tasks
+alter table public.tasks enable row level security;
+revoke all on table public.tasks from anon;
+revoke all on table public.tasks from public;
+revoke all on table public.tasks from authenticated;
+grant select, insert, update, delete on table public.tasks to authenticated;
+drop policy if exists team_authenticated_all on public.tasks;
+drop policy if exists tasks_select on public.tasks;
+drop policy if exists tasks_insert on public.tasks;
+drop policy if exists tasks_update on public.tasks;
+drop policy if exists tasks_delete on public.tasks;
+create policy tasks_select on public.tasks for select to authenticated
+  using (public.is_active_member());
+create policy tasks_insert on public.tasks for insert to authenticated
+  with check (public.can_write_board());
+create policy tasks_update on public.tasks for update to authenticated
+  using (public.can_edit_board() or (public.can_write_board() and assignee = public.my_name()))
+  with check (public.can_edit_board() or (public.can_write_board() and assignee = public.my_name()));
+create policy tasks_delete on public.tasks for delete to authenticated
+  using (public.can_edit_board());
+
+-- 6c) stages
+alter table public.stages enable row level security;
+revoke all on table public.stages from anon;
+revoke all on table public.stages from public;
+revoke all on table public.stages from authenticated;
+grant select, insert, update, delete on table public.stages to authenticated;
+drop policy if exists team_authenticated_all on public.stages;
+drop policy if exists stages_select on public.stages;
+drop policy if exists stages_insert on public.stages;
+drop policy if exists stages_update on public.stages;
+drop policy if exists stages_delete on public.stages;
+create policy stages_select on public.stages for select to authenticated
+  using (public.is_active_member());
+create policy stages_insert on public.stages for insert to authenticated
+  with check (public.can_modify_task(task_id));
+create policy stages_update on public.stages for update to authenticated
+  using (public.can_modify_task(task_id))
+  with check (public.can_modify_task(task_id));
+create policy stages_delete on public.stages for delete to authenticated
+  using (public.can_modify_task(task_id));
+
+-- 6d) leaves
+alter table public.leaves enable row level security;
+revoke all on table public.leaves from anon;
+revoke all on table public.leaves from public;
+revoke all on table public.leaves from authenticated;
+grant select, insert, update, delete on table public.leaves to authenticated;
+drop policy if exists team_authenticated_all on public.leaves;
+drop policy if exists leaves_select on public.leaves;
+drop policy if exists leaves_insert on public.leaves;
+drop policy if exists leaves_update on public.leaves;
+drop policy if exists leaves_delete on public.leaves;
+create policy leaves_select on public.leaves for select to authenticated
+  using (public.is_active_member());
+create policy leaves_insert on public.leaves for insert to authenticated
+  with check (public.can_edit_board() or (public.can_write_board() and member = public.my_name()));
+create policy leaves_update on public.leaves for update to authenticated
+  using (public.can_edit_board() or (public.can_write_board() and member = public.my_name()))
+  with check (public.can_edit_board() or (public.can_write_board() and member = public.my_name()));
+create policy leaves_delete on public.leaves for delete to authenticated
+  using (public.can_edit_board() or (public.can_write_board() and member = public.my_name()));
+
+-- 6e) notices
+alter table public.notices enable row level security;
+revoke all on table public.notices from anon;
+revoke all on table public.notices from public;
+revoke all on table public.notices from authenticated;
+grant select, insert, update, delete on table public.notices to authenticated;
+drop policy if exists team_authenticated_all on public.notices;
+drop policy if exists notices_select on public.notices;
+drop policy if exists notices_insert on public.notices;
+drop policy if exists notices_update on public.notices;
+drop policy if exists notices_delete on public.notices;
+create policy notices_select on public.notices for select to authenticated
+  using (public.is_active_member());
+create policy notices_insert on public.notices for insert to authenticated
+  with check (public.can_edit_board());
+create policy notices_update on public.notices for update to authenticated
+  using (public.can_edit_board()) with check (public.can_edit_board());
+create policy notices_delete on public.notices for delete to authenticated
+  using (public.can_edit_board());
+
+-- 6f) rules
+alter table public.rules enable row level security;
+revoke all on table public.rules from anon;
+revoke all on table public.rules from public;
+revoke all on table public.rules from authenticated;
+grant select, insert, update, delete on table public.rules to authenticated;
+drop policy if exists team_authenticated_all on public.rules;
+drop policy if exists rules_select on public.rules;
+drop policy if exists rules_insert on public.rules;
+drop policy if exists rules_update on public.rules;
+drop policy if exists rules_delete on public.rules;
+create policy rules_select on public.rules for select to authenticated
+  using (public.is_active_member());
+create policy rules_insert on public.rules for insert to authenticated
+  with check (public.can_edit_board());
+create policy rules_update on public.rules for update to authenticated
+  using (public.can_edit_board()) with check (public.can_edit_board());
+create policy rules_delete on public.rules for delete to authenticated
+  using (public.can_edit_board());
+
+-- 6g) settings (연차 기준 등: 읽기 활성 팀원, 쓰기 팀장만)
+alter table public.settings enable row level security;
+revoke all on table public.settings from anon;
+revoke all on table public.settings from public;
+revoke all on table public.settings from authenticated;
+grant select, insert, update, delete on table public.settings to authenticated;
+drop policy if exists team_authenticated_all on public.settings;
+drop policy if exists settings_select on public.settings;
+drop policy if exists settings_admin on public.settings;
+create policy settings_select on public.settings for select to authenticated
+  using (public.is_active_member());
+create policy settings_admin on public.settings for all to authenticated
+  using (public.is_admin()) with check (public.is_admin());
+
+-- 6h) meta
+alter table public.meta enable row level security;
+revoke all on table public.meta from anon;
+revoke all on table public.meta from public;
+revoke all on table public.meta from authenticated;
+grant select, insert, update, delete on table public.meta to authenticated;
+drop policy if exists team_authenticated_all on public.meta;
+drop policy if exists meta_select on public.meta;
+drop policy if exists meta_admin on public.meta;
+create policy meta_select on public.meta for select to authenticated
+  using (public.is_active_member());
+create policy meta_admin on public.meta for all to authenticated
+  using (public.is_admin()) with check (public.is_admin());
+
+-- 6i) users (구 기기 접속 기록: 팀장만 읽기, 쓰기 없음)
+alter table public.users enable row level security;
+revoke all on table public.users from anon;
+revoke all on table public.users from public;
+revoke all on table public.users from authenticated;
+grant select on table public.users to authenticated;
+drop policy if exists team_authenticated_all on public.users;
+drop policy if exists users_admin_select on public.users;
+create policy users_admin_select on public.users for select to authenticated
+  using (public.is_admin());
+
+-- 6j) name_tags (읽기 활성 팀원, 쓰기 팀장만)
+alter table public.name_tags enable row level security;
+revoke all on table public.name_tags from anon;
+revoke all on table public.name_tags from public;
+revoke all on table public.name_tags from authenticated;
+grant select, insert, update, delete on table public.name_tags to authenticated;
+drop policy if exists name_tags_select on public.name_tags;
+drop policy if exists name_tags_admin on public.name_tags;
+create policy name_tags_select on public.name_tags for select to authenticated
+  using (public.is_active_member());
+create policy name_tags_admin on public.name_tags for all to authenticated
+  using (public.is_admin()) with check (public.is_admin());
+
+-- 6k) top_alerts (읽기 활성 팀원, 쓰기 팀장만)
+alter table public.top_alerts enable row level security;
+revoke all on table public.top_alerts from anon;
+revoke all on table public.top_alerts from public;
+revoke all on table public.top_alerts from authenticated;
+grant select, insert, update, delete on table public.top_alerts to authenticated;
+drop policy if exists top_alerts_select on public.top_alerts;
+drop policy if exists top_alerts_admin on public.top_alerts;
+create policy top_alerts_select on public.top_alerts for select to authenticated
+  using (public.is_active_member());
+create policy top_alerts_admin on public.top_alerts for all to authenticated
+  using (public.is_admin()) with check (public.is_admin());
+
+-- 6l) task_logs (활성 팀원 읽기, 추가는 트리거만 — 클라이언트 쓰기 불가)
+alter table public.task_logs enable row level security;
+revoke all on table public.task_logs from anon;
+revoke all on table public.task_logs from public;
+revoke all on table public.task_logs from authenticated;
+grant select on table public.task_logs to authenticated;
+drop policy if exists task_logs_select on public.task_logs;
+create policy task_logs_select on public.task_logs for select to authenticated
+  using (public.is_active_member());
+grant usage, select on sequence public.task_logs_id_seq to authenticated;
+
+-- 6m) task_comments (활성 팀원 읽기, 쓰기 권한자 작성, 본인/팀장만 수정·삭제)
+alter table public.task_comments enable row level security;
+revoke all on table public.task_comments from anon;
+revoke all on table public.task_comments from public;
+revoke all on table public.task_comments from authenticated;
+grant select, insert, update, delete on table public.task_comments to authenticated;
+drop policy if exists task_comments_select on public.task_comments;
+drop policy if exists task_comments_insert on public.task_comments;
+drop policy if exists task_comments_update on public.task_comments;
+drop policy if exists task_comments_delete on public.task_comments;
+create policy task_comments_select on public.task_comments for select to authenticated
+  using (public.is_active_member());
+create policy task_comments_insert on public.task_comments for insert to authenticated
+  with check (public.can_write_board() and author = public.my_name() and author_id = auth.uid());
+create policy task_comments_update on public.task_comments for update to authenticated
+  using ((author_id = auth.uid() and public.can_write_board()) or public.is_admin())
+  with check ((author_id = auth.uid() and public.can_write_board()) or public.is_admin());
+create policy task_comments_delete on public.task_comments for delete to authenticated
+  using (author_id = auth.uid() or public.is_admin());
+
+-- 7) Storage: avatars 버킷 (프로필 사진) --------------------------------
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('avatars', 'avatars', true, 2097152, array['image/png','image/jpeg','image/webp','image/gif'])
+on conflict (id) do update set public = true, file_size_limit = 2097152,
+  allowed_mime_types = array['image/png','image/jpeg','image/webp','image/gif'];
+
+drop policy if exists avatars_public_read on storage.objects;
+create policy avatars_public_read on storage.objects for select
+  using (bucket_id = 'avatars');
+drop policy if exists avatars_member_insert on storage.objects;
+create policy avatars_member_insert on storage.objects for insert to authenticated
+  with check (bucket_id = 'avatars' and (storage.foldername(name))[1] = auth.uid()::text and public.is_active_member());
+drop policy if exists avatars_member_update on storage.objects;
+create policy avatars_member_update on storage.objects for update to authenticated
+  using (bucket_id = 'avatars' and (storage.foldername(name))[1] = auth.uid()::text and public.is_active_member())
+  with check (bucket_id = 'avatars' and (storage.foldername(name))[1] = auth.uid()::text and public.is_active_member());
+drop policy if exists avatars_member_delete on storage.objects;
+create policy avatars_member_delete on storage.objects for delete to authenticated
+  using (bucket_id = 'avatars' and ((storage.foldername(name))[1] = auth.uid()::text or public.is_admin()));
+
+-- 8) 초기 값 ------------------------------------------------------------
+-- 역할: 완재=팀장(admin), 나머지=팀원(member). 역할·권한은 팀장이 [팀원·권한 관리]에서 조정.
+update public.members set role = 'admin', can_view = true, can_write = true, can_edit = true, status = 'active' where name = '완재';
+update public.members set role = 'member', can_view = true, can_write = true, can_edit = true, status = 'active' where name in ('원경','지영');
+update public.members set role = 'member', can_view = true, can_write = true, can_edit = false, status = 'active' where name in ('지수','명희','혜란');
+
+-- 네임태그 기본 예시 (팀장이 편집·삭제 가능)
+insert into public.name_tags (id, label, color, tooltip, ord) values
+  ('urgent',  '긴급',    '#EF4444', '당일 우선 처리해야 하는 건', 1),
+  ('external','외부요청', '#F97316', '사이트 담당자·외부 부서에서 들어온 요청', 2),
+  ('review',  '검수중',   '#8B5CF6', '팀장·담당자 검수 또는 컨펌 대기 중', 3)
+on conflict (id) do nothing;
+
+-- 상단 알림 예시 1건 (팀장이 편집·삭제 가능)
+insert into public.top_alerts (id, message, level, active, created_by) values
+  ('welcome_v2', '팀 공유 보드가 개인 이메일 로그인으로 개편되었습니다. [내 공간]에서 내 네임카드를 채워 주세요.', 'notice', true, '완재')
+on conflict (id) do nothing;
+
+-- 팀 공용 계정(team@ebsap.co.kr)은 더 이상 사용하지 않습니다: 로그인 차단
+update auth.users set banned_until = now() + interval '100 years' where email = 'team@ebsap.co.kr';
+
+-- 9) service_role(Edge Function 전용) 권한: 모든 테이블·시퀀스·함수 접근 (RLS 우회)
+grant usage on schema public to service_role;
+grant all on all tables in schema public to service_role;
+grant all on all sequences in schema public to service_role;
+grant all on all functions in schema public to service_role;
 
 notify pgrst, 'reload schema';
