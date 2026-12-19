@@ -966,6 +966,157 @@
     .cup-gsub{display:none}
   }
 
+  /* ================================================================
+     v3 (3단계) — 오늘 챙길 일 요약 · 상태 필터/정렬 · 하위업무 · 단계 편집
+     ================================================================ */
+  /* ---- 오늘 챙길 일 요약 스트립 ---- */
+  .today-strip{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:linear-gradient(135deg,#FFFFFF 0%,#F7F5FF 100%);border:1px solid #E4DEFA;border-radius:20px;padding:18px 20px;box-shadow:var(--shadow);margin:14px 0 2px}
+  .today-strip.clear{background:linear-gradient(135deg,#FFFFFF 0%,#F0FBF5 100%);border-color:#BFEBD3}
+  .ts-main{flex:1 1 320px;min-width:0;display:flex;flex-direction:column;gap:10px}
+  .ts-row1{display:flex;gap:10px;align-items:center;min-width:0}
+  .ts-ic{flex:0 0 auto;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:#EFEAFF;color:#6243E8}
+  .ts-ic svg{width:20px;height:20px}
+  .ts-ic.ok{background:#E3F9EE;color:#15803D}
+  .ts-title{font-size:17px;font-weight:800;letter-spacing:-.3px;color:var(--ink);line-height:1.35}
+  .ts-title.ok{color:#15803D}
+  .ts-sub{font-size:12.5px;color:var(--muted);font-weight:600;margin-top:2px}
+  .ts-chips{display:flex;flex-wrap:wrap;gap:6px}
+  .ts-chip{display:inline-flex;align-items:center;gap:3px;border:1px solid #ECEAF6;background:#fff;color:#8B87A8;border-radius:999px;padding:5px 11px;font-size:11.5px;font-weight:700;min-height:32px;line-height:1.2;cursor:pointer}
+  .ts-chip b{font-weight:800}
+  .ts-chip.on{cursor:pointer}
+  .ts-chip.late.on{background:#FFE8EA;border-color:#F5B4BC;color:#D93848}
+  .ts-chip.due.on{background:#FFF0E1;border-color:#F4C99E;color:#C25E00}
+  .ts-chip.issue.on{background:#FFE8EA;border-color:#F5B4BC;color:#D93848}
+  .ts-chip.wait.on{background:#EFEAFF;border-color:#C9BAFB;color:#6243E8}
+  .ts-chip.soon.on{background:#FFF0E1;border-color:#F4C99E;color:#C25E00}
+  .ts-chip.hold.on{background:#F1EFF9;border-color:#DDD9EE;color:#6B6785}
+  .ts-chip:hover{border-color:#C9BAFB}
+  .ts-progress{flex:0 0 auto;display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #ECEAF6;border-radius:16px;padding:10px 16px 10px 12px}
+  .ts-progress .kpi-ring{width:56px;height:56px;margin:0}
+  .ts-progress .kpi-ring b{font-size:13px}
+  .ts-p-label{font-size:12px;font-weight:800;color:var(--muted)}
+  .ts-p-val{font-size:20px;font-weight:800;color:var(--ink);line-height:1.15;letter-spacing:-.3px}
+  .ts-p-sub{font-size:11.5px;font-weight:700;color:#8B87A8;margin-top:1px}
+
+  /* ---- 상태 빠른 필터 + 정렬 ---- */
+  .qrow{width:100%;margin-bottom:8px}
+  .qchips .fchip{min-height:36px;padding:7px 14px}
+  .qchips .fchip.issue[aria-pressed="true"]{background:#E5485B;border-color:#E5485B}
+  .qchips .fchip.due[aria-pressed="true"]{background:#F59E0B;border-color:#F59E0B}
+  .qchips .fchip.ok[aria-pressed="true"]{background:#34C77B;border-color:#34C77B}
+  .qchips .fchip.hold[aria-pressed="true"]{background:#64748B;border-color:#64748B}
+  #sortSelect{min-width:150px;width:auto}
+
+  /* ---- 카드: 보류/자료대기/이슈/요청부서/수정회차/하위업무 ---- */
+  .tcard.holdcard{background:#FBFAFD;border-style:dashed}
+  .chip.holdpill{background:#F1EFF9;color:#4B5563;border:1px solid #DDD9EE}
+  .chip.waitpill{background:#EFEAFF;color:#6243E8;border:1px solid #D5C9FB}
+  .chip.typetag{background:#F3F1FB;color:#5B4B9E;border:1px solid #E1DBF5}
+  .chip.reqchip{background:#F0F9FF;color:#0369A1;border-color:#BAE6FD}
+  .chip.revchip{background:#FFF7ED;color:#C2410C;border-color:#FED7AA}
+  .dday.hold{background:#F1EFF9;color:#6B6785}
+  .solopill{display:inline-flex;align-items:center;gap:4px;border:1px dashed #D6D3E8;border-radius:999px;padding:3px 9px;font-size:11px;font-weight:700;color:#8B87A8;background:#fff;line-height:1.3;white-space:nowrap}
+  .subpill{display:inline-flex;align-items:center;gap:4px;border:1px solid #C9BAFB;border-radius:999px;padding:3px 9px 3px 6px;font-size:11px;font-weight:800;color:#6243E8;background:#F5F3FF;line-height:1.3;white-space:nowrap;min-height:0}
+  .subpill:hover{background:#EAE4FF}
+  .subpill.done{background:#E3F9EE;border-color:#8FDDB4;color:#15803D}
+  .subpill-ic{display:inline-flex;width:12px;height:12px;flex:0 0 auto}
+  .subpill-ic svg{width:12px;height:12px}
+  .subprev{list-style:none;margin:9px 0 0;padding:8px 10px;background:#F7F6FB;border:1px solid #F1EFF9;border-radius:11px;display:flex;flex-direction:column;gap:4px}
+  .subprev li{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;color:var(--ink2);line-height:1.4;min-width:0;overflow-wrap:anywhere}
+  .subprev li.done{color:#9CA3AF;text-decoration:line-through}
+  .subprev li.more{color:#8B87A8;font-weight:600}
+  .subprev-box{flex:0 0 auto;width:13px;height:13px;border-radius:4px;border:1.5px solid #C9BAFB;display:inline-grid;place-items:center;font-size:9px;font-weight:800;color:#fff;line-height:1;background:#fff}
+  .subprev li.done .subprev-box{background:#7C5CFA;border-color:#7C5CFA}
+  .subprev.expandable{background:#fff;border-color:#ECEAF6;margin-top:6px}
+
+  /* ---- 리스트형: 제목 줄 + 하위업무 pill + 펼침 미리보기 ---- */
+  .cup-title-line{display:flex;align-items:center;gap:6px;min-width:0}
+  .cup-title-line .cup-title{flex:1 1 auto}
+  .cup-title-line .subpill,.cup-title-line .solopill{flex:0 0 auto}
+  .cup-title-wrap .subprev{margin-top:5px;padding:6px 8px}
+
+  /* ---- 업무 상세: 상태·딜레이·하위업무·타임라인 ---- */
+  .callout.amber{background:#FFF0E1;color:#9A4A00}
+  .flagbox{background:#F7F6FB;border:1px solid #F1EFF9;border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+  .flagline{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:700;color:var(--ink);cursor:pointer;min-height:32px}
+  .flagline input[type=checkbox]{width:19px;height:19px;min-height:0;accent-color:#7C5CFA}
+  .flagtitle{font-size:13.5px;font-weight:800}
+  .delayseg button{font-size:12.5px}
+  .delayseg button[data-delay="issue"][aria-pressed="true"]{background:#E5485B;border-color:#E5485B}
+  .delayseg button[data-delay="external"][aria-pressed="true"]{background:#6243E8;border-color:#6243E8}
+  .revfld{flex:0 1 170px}
+  .revwrap{display:flex;align-items:center;gap:6px;min-width:0}
+  .revwrap input{flex:0 0 74px;width:74px;min-width:0}
+  .revwrap span{white-space:nowrap;flex:0 0 auto}
+  .substate{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:4px 10px;font-size:11.5px;font-weight:800;line-height:1.3;white-space:nowrap}
+  .substate.has{background:#EFEAFF;color:#6243E8}
+  .substate.solo{background:#F1EFF9;color:#6B6785;border:1px dashed #D6D3E8}
+  .subtask-list{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+  .subtask-row{display:flex;align-items:center;gap:9px;padding:9px 11px;background:#fff;border:1px solid #ECEAF6;border-radius:12px;min-width:0}
+  .subtask-row.done{background:#F7F6FB}
+  .subcheck{flex:0 0 auto;width:24px;height:24px;border-radius:8px;border:1.5px solid #C9BAFB;background:#fff;color:#fff;font-size:13px;font-weight:800;display:grid;place-items:center;padding:0;min-height:0;cursor:pointer;line-height:1}
+  .subcheck:hover{border-color:#7C5CFA}
+  .subcheck.on{background:#7C5CFA;border-color:#7C5CFA}
+  .subcheck:disabled{opacity:.6;cursor:default}
+  .subtask-title{flex:1 1 auto;min-width:0;font-size:13.5px;font-weight:700;color:var(--ink);word-break:break-word}
+  .subtask-row.done .subtask-title{color:#9CA3AF;text-decoration:line-through}
+  .subtask-del{flex:0 0 auto;border:0;background:transparent;color:#B8B4CC;font-size:13px;font-weight:800;min-height:0;padding:4px 6px;border-radius:8px;cursor:pointer;line-height:1}
+  .subtask-del:hover{background:#FFE8EA;color:#D93848}
+  .subtask-add{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+  .subtpl-btn{margin-top:10px;width:100%;justify-content:center;text-align:center;font-size:12.5px}
+  .subedit{display:flex;flex-direction:column;gap:6px}
+  .subedit-row{display:flex;align-items:center;gap:8px}
+  .subedit-row .subedit-input{flex:1 1 auto;min-width:0}
+  .subedit .add-dash{justify-content:center;text-align:center}
+  .typetag{font-size:11px}
+
+  /* ---- 타임라인 말머리 필터 & 카테고리 칩 ---- */
+  .tl-filter{gap:5px;margin:2px 0 4px}
+  .tl-filter .tlchip{min-height:32px;padding:5px 11px;font-size:11.5px}
+  .tl-cat{display:inline-flex;align-items:center;border-radius:999px;padding:2px 8px;font-size:10.5px;font-weight:800;line-height:1.3;white-space:nowrap}
+  .tl-cat.cat-plan{background:#FFF0E1;color:#C25E00}
+  .tl-cat.cat-feed{background:#EFEAFF;color:#6243E8}
+  .tl-cat.cat-edit{background:#FFE8EA;color:#D93848}
+  .tl-cat.cat-ok{background:#E3F9EE;color:#15803D}
+  .tl-cat.cat-sched{background:#F1EFF9;color:#4B5563}
+  .tl-cat.cat-file{background:#F0F9FF;color:#0369A1}
+  .tl-cat.cat-meet{background:#FDF2F8;color:#BE185D}
+  .logrow .tl-cat{flex:0 0 auto}
+  .tl-item{padding:9px 0}
+  .tag-opt.tl-cat-opt{min-height:32px;padding:5px 11px;font-size:11.5px}
+  .tag-opt.tl-cat-opt[aria-pressed="true"]{background:#7C5CFA;border-color:#7C5CFA;color:#fff}
+
+  /* ---- 누구에게 맡길까요? (담당자 카드 선택) ---- */
+  .assign-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:8px}
+  .assign-card{display:flex;align-items:center;gap:9px;text-align:left;background:#fff;border:1.5px solid #ECEAF6;border-radius:14px;padding:9px 11px;min-height:54px;cursor:pointer;min-width:0;transition:border-color .12s,box-shadow .12s,background .12s}
+  .assign-card:hover{border-color:#C9BAFB;background:#FAF8FF}
+  .assign-card.on{border-color:#7C5CFA;background:#F5F3FF;box-shadow:0 0 0 3px rgba(124,92,250,.14)}
+  .assign-card:disabled{opacity:.72;cursor:default}
+  .assign-card.unset{border-style:dashed}
+  .assign-av{flex:0 0 auto;display:inline-flex}
+  .assign-meta{display:flex;flex-direction:column;min-width:0;line-height:1.3;gap:2px}
+  .assign-name{display:flex;align-items:center;gap:5px;min-width:0}
+  .assign-name b{font-size:13px;font-weight:800;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .assign-meta small{font-size:10.5px;font-weight:700;color:#8B87A8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .assign-role{display:inline-flex;align-items:center;flex:0 0 auto;font-size:10px;font-weight:800;padding:1px 6px;border-radius:999px;background:#EFEAFF;color:#6243E8;line-height:1.4}
+  .assign-card .avatar.md{width:34px;height:34px;font-size:13px}
+
+  /* ---- 관리자: 진행 단계 편집 / 업무 성격 템플릿 ---- */
+  .stage-row .stage-ord{flex:0 0 auto;width:24px;height:24px;border-radius:8px;background:#EFEAFF;color:#6243E8;font-size:11.5px;font-weight:800;display:grid;place-items:center}
+  .chip.okchip{background:#E3F9EE;color:#15803D;border:1px solid #8FDDB4}
+  .adm-row .btn[data-act="up"],.adm-row .btn[data-act="down"]{min-width:38px;padding:6px 9px;font-size:14px}
+  .type-row .chip{flex:0 0 auto}
+
+  @media (max-width:720px){
+    .today-strip{padding:14px 14px;gap:12px}
+    .ts-progress{width:100%;justify-content:flex-start}
+    .ts-title{font-size:15.5px}
+    .assign-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .revfld{flex:1 1 130px}
+    #sortSelect{min-width:0;width:100%}
+    .ts-chips{gap:5px}
+  }
+
 </style>
 </head>
 <body>
@@ -1020,9 +1171,16 @@
 (function () {
   "use strict";
 
-  var STAGE_KEYS = ["todo", "mockup", "confirm", "followup", "done"];
-  var STAGE_LABELS_WEB = ["할 일", "시안", "검토", "수정", "완료"];
-  var STAGE_SUBS_WEB = ["요청·대기", "시안·제작중", "검수·검토", "수정·반영", "완료"];
+  var DEFAULT_STAGE_DEFS = [
+    { idx: 0, name: "할 일", sub: "요청·대기", color: "#7C7896", is_done: false, ord: 0 },
+    { idx: 1, name: "시안", sub: "시안·제작중", color: "#C25E00", is_done: false, ord: 1 },
+    { idx: 2, name: "검토", sub: "검수·검토", color: "#6243E8", is_done: false, ord: 2 },
+    { idx: 3, name: "수정", sub: "수정·반영", color: "#D93848", is_done: false, ord: 3 },
+    { idx: 4, name: "완료", sub: "완료", color: "#15803D", is_done: true, ord: 4 }
+  ];
+  var STAGE_COLORS = ["#7C5CFA", "#C25E00", "#6243E8", "#D93848", "#15803D", "#0E9F6E", "#7C7896", "#3B82F6"];
+  var TL_CATS = ["시안", "피드백", "수정", "승인", "일정", "파일", "회의"];
+  var DEPT_SUGGEST = ["고교부", "영어부", "운영팀", "교재팀"]; 
   var ROLE_LABEL = { admin: "팀장", member: "팀원", viewer: "열람" };
   var LEAVE = {
     full: { label: "연차", hours: 8, day: 1 },
@@ -1041,7 +1199,8 @@
   var VIEWMODE = "cards";
   var JUST_MOVED = null;
   var CAL = { y: null, m: null };
-  var F = { stage: "all", cat: "all", who: "all", site: "all", q: "" };
+  var F = { stage: "all", cat: "all", who: "all", site: "all", q: "", status: "all", sort: "default" };
+  var SUB_OPEN = {};
   var MS = { subject: "", body: "", result: null };
   var LF = { member: null, date: "", kind: "full", reason: "", handover: [] };
   var LAST_MAIL = null;
@@ -1215,8 +1374,19 @@
   function deny(msg, status) { return { ok: false, status: status || 403, message: msg || "권한이 없습니다.", code: "forbidden" }; }
 
   // ---- shape helpers
+  function shapeStageDef(s) {
+    return { idx: parseInt(s.idx, 10) || 0, name: String(s.name || "").slice(0, 24), sub: String(s.sub || "").slice(0, 40),
+      color: /^#[0-9a-fA-F]{6}$/.test(String(s.color || "")) ? s.color : "#7C5CFA", is_done: !!s.is_done, ord: Number(s.ord) || 0 };
+  }
+  function shapeTypeTemplate(t) {
+    return { id: String(t.id || ""), name: String(t.name || "").slice(0, 30), color: /^#[0-9a-fA-F]{6}$/.test(String(t.color || "")) ? t.color : "#7C5CFA",
+      subtasks: Array.isArray(t.subtasks) ? t.subtasks.map(function (x) { return String(x || "").slice(0, 80); }).filter(Boolean) : [], ord: Number(t.ord) || 0 };
+  }
+  function shapeSubtask(s) {
+    return { id: String(s.id || ""), task_id: String(s.task_id || ""), title: String(s.title || "").slice(0, 80), done: !!s.done, ord: Number(s.ord) || 0, created_by: s.created_by || "" };
+  }
   function emptyStages() {
-    return [0, 1, 2, 3, 4].map(function (i) { return { stage: i, start: null, end: null, issue: false, note: "" }; });
+    return stageDefsList().map(function (d) { return { stage: d.idx, start: null, end: null, issue: false, note: "" }; });
   }
   function shapeMember(m) {
     return {
@@ -1234,12 +1404,15 @@
       return a.name < b.name ? -1 : a.name > b.name ? 1 : 0;
     });
   }
-  function shapeTask(t, smap) {
+  function shapeTask(t, smap, subtasks) {
     return {
       id: t.id, title: t.title || "", site: t.site || "공통", category: t.category || "ui",
       assignee: t.assignee || "", stage: Number(t.stage) || 0, priority: t.priority || "normal",
       created: t.created || "", due: t.due || "", draft_start_date: t.draft_start_date || "",
       tags: Array.isArray(t.tags) ? t.tags.slice() : [],
+      request_dept: t.request_dept || "", revision_round: Number(t.revision_round) || 0, task_type: t.task_type || "",
+      hold: !!t.hold, delay_kind: t.delay_kind || "", delay_reason: t.delay_reason || "",
+      subtasks: Array.isArray(subtasks) ? subtasks.slice() : [],
       source: t.source || "board", updated: t.updated || "", ord: Number(t.ord) || 0,
       stages: (smap && smap[t.id]) || emptyStages()
     };
@@ -1275,18 +1448,27 @@
     };
   }
   function cleanStages(raw) {
-    var out = [];
-    for (var i = 0; i < 5; i++) {
+    return stageDefsList().map(function (d) {
       var item = null;
-      (raw || []).forEach(function (s) { if (item === null && parseInt(s.stage, 10) === i) item = s; });
-      out.push({
-        stage: i,
+      (raw || []).forEach(function (s) { if (item === null && parseInt(s.stage, 10) === d.idx) item = s; });
+      return {
+        stage: d.idx,
         start: ((item || {}).start || null),
         end: ((item || {}).end || null),
         issue: !!(item || {}).issue,
         note: String((item || {}).note || "").slice(0, 500)
-      });
-    }
+      };
+    });
+  }
+  function cleanSubtasks(raw) {
+    var out = [];
+    if (typeof raw === "string") raw = raw.split(/[\n,，]/);
+    if (!Array.isArray(raw)) return out;
+    raw.forEach(function (x) {
+      var title = typeof x === "string" ? x : (x && (x.title || x.text)) || "";
+      title = String(title).trim().slice(0, 80);
+      if (title && out.length < 30) out.push(title);
+    });
     return out;
   }
   function cleanTags(raw) {
@@ -1333,14 +1515,33 @@
   function isAdmin() { return !!(ME && ME.role === "admin"); }
 
   function autoStage(stages, target, today) {
-    if (target < 0 || target > 4) return stages;
-    for (var i = 0; i < target; i++) {
-      if (!stages[i].start) stages[i].start = today;
-      if (!stages[i].end) stages[i].end = today;
+    var td = stageDef(target);
+    if (!td) return stages;
+    var prevIdxs = prevStageIdxs(target);
+    prevIdxs.forEach(function (i) {
+      var s = stState(stages, i);
+      if (!s) return;
+      if (!s.start) s.start = today;
+      if (!s.end) s.end = today;
+    });
+    var ts = stState(stages, target);
+    if (ts) {
+      if (!ts.start) ts.start = today;
+      if (td.is_done && !ts.end) ts.end = today;
     }
-    if (!stages[target].start) stages[target].start = today;
-    if (target === 4 && !stages[target].end) stages[target].end = today;
     return stages;
+  }
+
+  async function fetchSubtasksOf(taskId) {
+    var r = await sb.from("task_subtasks").select("*").eq("task_id", taskId).order("ord", { ascending: true }).order("created_at", { ascending: true });
+    if (r.error) throw r.error;
+    return (r.data || []).map(shapeSubtask);
+  }
+  function syncTaskSubtasks(taskId, arr) {
+    if (!D) return;
+    D.subtasks = D.subtasks || {};
+    D.subtasks[taskId] = arr;
+    D.tasks.forEach(function (t) { if (t.id === taskId) t.subtasks = arr; });
   }
 
   async function fetchTaskWithStages(id) {
@@ -1349,13 +1550,14 @@
     if (!taskRes.data) return null;
     var stRes = await sb.from("stages").select("*").eq("task_id", id).order("stage", { ascending: true });
     if (stRes.error) throw stRes.error;
+    var subs = await fetchSubtasksOf(id);
     var arr = emptyStages();
     (stRes.data || []).forEach(function (s) {
-      var i = Number(s.stage);
-      if (i >= 0 && i <= 4) arr[i] = { stage: i, start: s.start_date || null, end: s.end_date || null, issue: !!s.issue, note: s.note || "" };
+      var slot = stState(arr, s.stage);
+      if (slot) { slot.start = s.start_date || null; slot.end = s.end_date || null; slot.issue = !!s.issue; slot.note = s.note || ""; }
     });
     var map = {}; map[id] = arr;
-    return shapeTask(taskRes.data, map);
+    return shapeTask(taskRes.data, map, subs);
   }
   async function saveStages(taskId, stages) {
     var rows = stages.map(function (s) {
@@ -1415,22 +1617,30 @@
       sb.from("settings").select("*"),
       sb.from("meta").select("*"),
       sb.from("name_tags").select("*").order("ord", { ascending: true }).order("created_at", { ascending: true }),
-      sb.from("top_alerts").select("*").order("created_at", { ascending: false })
+      sb.from("top_alerts").select("*").order("created_at", { ascending: false }),
+      sb.from("workflow_stages").select("*").order("ord", { ascending: true }).order("idx", { ascending: true }),
+      sb.from("task_subtasks").select("*").order("ord", { ascending: true }).order("created_at", { ascending: true }),
+      sb.from("task_type_templates").select("*").order("ord", { ascending: true })
     ]);
     res.forEach(function (r) { if (r.error) throw r.error; });
     var members = shapeMembers(unwrap(res[0]));
+    var stageRows = unwrap(res[10]) || [];
+    var stageDefs = stageRows.length ? stageRows.map(shapeStageDef).sort(function (a, b) { return (a.ord - b.ord) || (a.idx - b.idx); }) : DEFAULT_STAGE_DEFS.slice();
+    var subsByTask = {};
+    (unwrap(res[11]) || []).map(shapeSubtask).forEach(function (s) { (subsByTask[s.task_id] = subsByTask[s.task_id] || []).push(s); });
+    var typeTemplates = (unwrap(res[12]) || []).map(shapeTypeTemplate).sort(function (a, b) { return (a.ord - b.ord) || (a.id < b.id ? -1 : 1); });
     var smap = {};
     (unwrap(res[2]) || []).forEach(function (s) {
       var m = smap[s.task_id] = smap[s.task_id] || {};
       var i = Number(s.stage);
-      if (i >= 0 && i <= 4) m[i] = { stage: i, start: s.start_date || null, end: s.end_date || null, issue: !!s.issue, note: s.note || "" };
+      if (i >= 0) m[i] = { stage: i, start: s.start_date || null, end: s.end_date || null, issue: !!s.issue, note: s.note || "" };
     });
     var tasks = (unwrap(res[1]) || []).map(function (t) {
       var m = smap[t.id];
-      var arr = emptyStages();
+      var arr = stageDefs.map(function (d) { return { stage: d.idx, start: null, end: null, issue: false, note: "" }; });
       if (m) { arr = arr.map(function (d) { return m[d.stage] || d; }); }
       var mm = {}; mm[t.id] = arr;
-      return shapeTask(t, mm);
+      return shapeTask(t, mm, subsByTask[t.id] || []);
     });
     var st = settingsMap(unwrap(res[6]));
     var metaRows = unwrap(res[7]) || [];
@@ -1447,8 +1657,9 @@
           ui: { label: "화면 UI 디자인", short: "화면 UI" }
         },
         settings: { annual_base: st.annual_base, hours_per_day: st.hours_per_day },
-        stage_labels: STAGE_LABELS_WEB,
-        stage_subs: STAGE_SUBS_WEB,
+        stage_defs: stageDefs,
+        subtasks: subsByTask,
+        task_type_templates: typeTemplates,
         tasks: tasks,
         leaves: shapeLeaves(unwrap(res[3])),
         notices: shapeNotices(unwrap(res[4])),
@@ -1549,7 +1760,7 @@
     var site = String(body.site || "공통").trim().slice(0, 20);
     var category = (body.category === "promo" || body.category === "ui") ? body.category : "ui";
     var stage = parseInt(body.stage, 10);
-    if (isNaN(stage) || stage < 0 || stage > 4) stage = 0;
+    if (isNaN(stage) || !stageDef(stage)) stage = firstStageIdx();
     var stages = body.stages ? cleanStages(body.stages) : emptyStages();
     autoStage(stages, stage, TODAY);
     var draftStart = String(body.draft_start_date || "").trim().slice(0, 10);
@@ -1557,16 +1768,39 @@
     var due = String(body.due || "").trim().slice(0, 10);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(due)) due = "";
     var tags = cleanTags(body.tags);
+    var requestDept = String(body.request_dept || "").trim().slice(0, 40);
+    var revisionRound = parseInt(body.revision_round, 10);
+    if (isNaN(revisionRound) || revisionRound < 0) revisionRound = 0;
+    if (revisionRound > 99) revisionRound = 99;
+    var taskType = String(body.task_type || "").trim().slice(0, 40);
+    var hold = !!body.hold;
+    var delayKind = (body.delay_kind === "issue" || body.delay_kind === "external") ? body.delay_kind : "";
+    var delayReason = String(body.delay_reason || "").trim().slice(0, 200);
+    // 하위업무: body.subtasks 가 없고 업무 성격이 있으면 성격별 기본 템플릿으로 채움
+    var subsIn = body.subtasks;
+    if (subsIn === undefined && taskType && D && D.task_type_templates) {
+      D.task_type_templates.forEach(function (tt) { if (tt.name === taskType) subsIn = tt.subtasks; });
+    }
+    var subTitles = cleanSubtasks(subsIn);
     var maxRes = await sb.from("tasks").select("ord").order("ord", { ascending: false }).limit(1);
     if (maxRes.error) throw maxRes.error;
     var ordn = (maxRes.data && maxRes.data.length ? Number(maxRes.data[0].ord) || 0 : 0) + 1;
     var ins = await sb.from("tasks").insert({
       id: newId, title: title, site: site, category: category, assignee: assignee, stage: stage,
       priority: body.priority || "normal", created: body.created || todayISO(), due: due,
-      draft_start_date: draftStart, tags: tags, source: source, updated: nowStamp(), ord: ordn
+      draft_start_date: draftStart, tags: tags, source: source, updated: nowStamp(), ord: ordn,
+      request_dept: requestDept, revision_round: revisionRound, task_type: taskType,
+      hold: hold, delay_kind: delayKind, delay_reason: delayReason
     });
     if (ins.error) throw ins.error;
     await saveStages(newId, stages);
+    if (subTitles.length) {
+      var subRows = subTitles.map(function (tt, i) {
+        return { id: "s" + randHex(10), task_id: newId, title: tt, done: false, ord: i + 1, created_by: ME.name || "" };
+      });
+      var si = await sb.from("task_subtasks").insert(subRows);
+      if (si.error) throw si.error;
+    }
     var task = await fetchTaskWithStages(newId);
     return { ok: true, status: 200, data: { id: newId, task: task } };
   }
@@ -1598,13 +1832,24 @@
     }
     if (body.category === "promo" || body.category === "ui") upd.category = body.category;
     if (body.tags !== undefined) upd.tags = cleanTags(body.tags);
+    if (body.request_dept !== undefined) upd.request_dept = String(body.request_dept || "").trim().slice(0, 40);
+    if (body.revision_round !== undefined) {
+      var rr = parseInt(body.revision_round, 10);
+      if (isNaN(rr) || rr < 0) rr = 0;
+      if (rr > 99) rr = 99;
+      upd.revision_round = rr;
+    }
+    if (body.task_type !== undefined) upd.task_type = String(body.task_type || "").trim().slice(0, 40);
+    if (body.hold !== undefined) upd.hold = !!body.hold;
+    if (body.delay_kind !== undefined) upd.delay_kind = (body.delay_kind === "issue" || body.delay_kind === "external") ? body.delay_kind : "";
+    if (body.delay_reason !== undefined) upd.delay_reason = String(body.delay_reason || "").trim().slice(0, 200);
     var stageChanged = false;
     if (body.stage !== undefined) {
       var st = parseInt(body.stage, 10);
-      if (!isNaN(st) && st >= 0 && st <= 4 && st !== Number(cur.stage)) { upd.stage = st; stageChanged = true; }
+      if (!isNaN(st) && stageDef(st) && st !== Number(cur.stage)) { upd.stage = st; stageChanged = true; }
     }
-    // 시안 단계 이상으로 넘어가면 시안 시작일이 비어 있을 때 오늘로 채움
-    if (stageChanged && upd.stage >= 1 && !upd.draft_start_date && !cur.draft_start_date) {
+    // 첫 단계를 지나 시안 등 뒤 단계로 넘어가면 시안 시작일이 비어 있을 때 오늘로 채움
+    if (stageChanged && stagePos(upd.stage) > 0 && !upd.draft_start_date && !cur.draft_start_date) {
       upd.draft_start_date = TODAY;
     }
     if (Object.keys(upd).length) {
@@ -1618,6 +1863,10 @@
       await saveStages(id, stg);
     }
     var task = await fetchTaskWithStages(id);
+    if (task && D) {
+      D.tasks = D.tasks.map(function (x) { return x.id === id ? task : x; });
+      syncTaskSubtasks(id, task.subtasks || []);
+    }
     return { ok: true, status: 200, data: { task: task } };
   }
 
@@ -1629,14 +1878,14 @@
     if (!canEditTask(cur)) return deny("이 업무를 수정할 권한이 없습니다.");
     var st = parseInt(cur.stage, 10) || 0;
     var tg = parseInt(target, 10);
-    if (isNaN(tg) || tg < 0 || tg > 4) return { ok: false, status: 400, message: "단계가 올바르지 않습니다." };
+    if (isNaN(tg) || !stageDef(tg)) return { ok: false, status: 400, message: "단계가 올바르지 않습니다." };
     var task = await fetchTaskWithStages(id);
     if (tg !== st) {
       var stg = task.stages.map(function (s) { return { stage: s.stage, start: s.start || "", end: s.end || "", issue: !!s.issue, note: s.note || "" }; });
       autoStage(stg, tg, TODAY);
       await saveStages(id, stg);
       var upd = { stage: tg, updated: nowStamp() };
-      if (tg >= 1 && !cur.draft_start_date) upd.draft_start_date = TODAY;
+      if (stagePos(tg) > 0 && !cur.draft_start_date) upd.draft_start_date = TODAY;
       var u = await sb.from("tasks").update(upd).eq("id", id);
       if (u.error) throw u.error;
       task = await fetchTaskWithStages(id);
@@ -1649,13 +1898,14 @@
     if (curRes.error) throw curRes.error;
     if (!curRes.data) return { ok: false, status: 404, message: "업무를 찾을 수 없습니다." };
     var st = parseInt(curRes.data.stage, 10) || 0;
-    if (st >= 4) {
+    var nx = nextStageIdx(st);
+    if (nx === null || isDoneStage(st)) {
       var t0 = await fetchTaskWithStages(id);
       return { ok: true, status: 200, data: { task: t0, at_end: true, from_stage: st, to_stage: st } };
     }
-    var r = await apiTaskStage(id, st + 1);
+    var r = await apiTaskStage(id, nx);
     if (!r.ok) return r;
-    return { ok: true, status: 200, data: { task: r.data.task, at_end: false, from_stage: st, to_stage: st + 1 } };
+    return { ok: true, status: 200, data: { task: r.data.task, at_end: false, from_stage: st, to_stage: nx } };
   }
 
   async function apiTaskDelete(id) {
@@ -1677,8 +1927,10 @@
     if (!canWriteBoard()) return deny("코멘트를 쓸 권한이 없습니다.");
     var text = String((body && body.body) || "").trim().slice(0, 2000);
     if (!text) return { ok: false, status: 400, message: "코멘트 내용을 입력하세요." };
+    var cat = String((body && body.category) || "피드백");
+    if (TL_CATS.indexOf(cat) < 0) cat = "피드백";
     var cid = "c" + randHex(10);
-    var ins = await sb.from("task_comments").insert({ id: cid, task_id: id, author: ME.name, body: text });
+    var ins = await sb.from("task_comments").insert({ id: cid, task_id: id, author: ME.name, body: text, category: cat });
     if (ins.error) throw ins.error;
     return await apiTaskComments(id);
   }
@@ -1691,6 +1943,173 @@
     var r = await sb.from("task_logs").select("*").eq("task_id", id).order("created_at", { ascending: false }).limit(100);
     if (r.error) throw r.error;
     return { ok: true, status: 200, data: { logs: r.data || [] } };
+  }
+
+  // ---- 하위업무(체크리스트) API
+  async function apiSubtaskAdd(taskId, body) {
+    if (!canWriteBoard()) return deny("하위업무를 추가할 권한이 없습니다.");
+    var items = [];
+    if (body && Array.isArray(body.items)) items = cleanSubtasks(body.items);
+    else if (body && body.title) items = cleanSubtasks([body.title]);
+    if (!items.length) return { ok: false, status: 400, message: "하위업무 내용을 입력하세요." };
+    var ex = await fetchSubtasksOf(taskId);
+    var maxOrd = ex.reduce(function (m, s) { return Math.max(m, s.ord || 0); }, 0);
+    var rows = items.map(function (tt, i) {
+      return { id: "s" + randHex(10), task_id: taskId, title: tt, done: false, ord: maxOrd + i + 1, created_by: ME.name || "" };
+    });
+    var ins = await sb.from("task_subtasks").insert(rows);
+    if (ins.error) throw ins.error;
+    var arr = await fetchSubtasksOf(taskId);
+    syncTaskSubtasks(taskId, arr);
+    return { ok: true, status: 200, data: { task_id: taskId, subtasks: arr } };
+  }
+  async function apiSubtaskUpdate(sid, body) {
+    if (!canWriteBoard()) return deny("하위업무를 변경할 권한이 없습니다.");
+    var upd = {};
+    if (body && body.done !== undefined) upd.done = !!body.done;
+    if (body && body.title !== undefined) {
+      var ti = String(body.title || "").trim().slice(0, 80);
+      if (!ti) return { ok: false, status: 400, message: "하위업무 내용을 입력하세요." };
+      upd.title = ti;
+    }
+    if (!Object.keys(upd).length) return { ok: false, status: 400, message: "변경할 내용이 없습니다." };
+    var u = await sb.from("task_subtasks").update(upd).eq("id", sid).select().maybeSingle();
+    if (u.error) throw u.error;
+    var taskId = (u.data && u.data.task_id) || (body && body.task_id) || "";
+    if (!taskId) return { ok: false, status: 404, message: "하위업무를 찾을 수 없습니다." };
+    var arr = await fetchSubtasksOf(taskId);
+    syncTaskSubtasks(taskId, arr);
+    return { ok: true, status: 200, data: { task_id: taskId, subtasks: arr } };
+  }
+  async function apiSubtaskDelete(sid, taskId) {
+    var d = await sb.from("task_subtasks").delete().eq("id", sid).select();
+    if (d.error) throw d.error;
+    if (!d.data || !d.data.length) return deny("하위업무를 삭제할 권한이 없습니다 (편집 권한 또는 담당자만 삭제 가능).");
+    var arr = await fetchSubtasksOf(taskId);
+    syncTaskSubtasks(taskId, arr);
+    return { ok: true, status: 200, data: { task_id: taskId, subtasks: arr } };
+  }
+
+  // ---- 진행 단계(워크플로) API (팀장 전용 쓰기)
+  async function fetchWorkflowStages() {
+    var r = await sb.from("workflow_stages").select("*").order("ord", { ascending: true }).order("idx", { ascending: true });
+    if (r.error) throw r.error;
+    return (r.data || []).map(shapeStageDef).sort(function (a, b) { return (a.ord - b.ord) || (a.idx - b.idx); });
+  }
+  async function apiStageAdd(body) {
+    if (!isAdmin()) return deny("진행 단계는 팀장만 편집할 수 있습니다.");
+    var name = String((body && body.name) || "").trim().slice(0, 24);
+    if (!name) return { ok: false, status: 400, message: "단계 이름을 입력하세요." };
+    var sub = String((body && body.sub) || "").trim().slice(0, 40);
+    var color = /^#[0-9a-fA-F]{6}$/.test(String((body && body.color) || "")) ? body.color : "#7C5CFA";
+    var cur = await fetchWorkflowStages();
+    var maxIdx = cur.reduce(function (m, s) { return Math.max(m, s.idx); }, -1);
+    var done = null;
+    cur.forEach(function (s) { if (s.is_done) done = s; });
+    var maxOrd = cur.reduce(function (m, s) { return Math.max(m, s.ord); }, 0);
+    var newOrd = done ? done.ord : maxOrd + 1;
+    if (done) {
+      var ud = await sb.from("workflow_stages").update({ ord: newOrd + 1 }).eq("idx", done.idx);
+      if (ud.error) throw ud.error;
+    }
+    var ins = await sb.from("workflow_stages").insert({ idx: maxIdx + 1, name: name, sub: sub, color: color, is_done: false, ord: newOrd });
+    if (ins.error) throw ins.error;
+    var defs = await fetchWorkflowStages();
+    if (D) D.stage_defs = defs;
+    return { ok: true, status: 200, data: { stage_defs: defs } };
+  }
+  async function apiStageUpdate(idx, body) {
+    if (!isAdmin()) return deny("진행 단계는 팀장만 편집할 수 있습니다.");
+    idx = parseInt(idx, 10);
+    if (!stageDef(idx)) return { ok: false, status: 404, message: "단계를 찾을 수 없습니다." };
+    var upd = {};
+    if (body && body.name !== undefined) {
+      var n = String(body.name || "").trim().slice(0, 24);
+      if (!n) return { ok: false, status: 400, message: "단계 이름을 입력하세요." };
+      upd.name = n;
+    }
+    if (body && body.sub !== undefined) upd.sub = String(body.sub || "").trim().slice(0, 40);
+    if (body && body.color !== undefined) upd.color = /^#[0-9a-fA-F]{6}$/.test(String(body.color || "")) ? body.color : "#7C5CFA";
+    if (Object.keys(upd).length) {
+      var u = await sb.from("workflow_stages").update(upd).eq("idx", idx);
+      if (u.error) throw u.error;
+    }
+    var defs = await fetchWorkflowStages();
+    if (D) D.stage_defs = defs;
+    return { ok: true, status: 200, data: { stage_defs: defs } };
+  }
+  async function apiStageMove(idx, dir) {
+    if (!isAdmin()) return deny("진행 단계는 팀장만 편집할 수 있습니다.");
+    idx = parseInt(idx, 10);
+    var cur = await fetchWorkflowStages();
+    var pos = -1;
+    cur.forEach(function (s, i) { if (s.idx === idx) pos = i; });
+    if (pos < 0) return { ok: false, status: 404, message: "단계를 찾을 수 없습니다." };
+    var target = pos + (dir === -1 ? -1 : 1);
+    if (target < 0 || target >= cur.length) return { ok: true, status: 200, data: { stage_defs: cur } };
+    var arr = cur.slice();
+    arr[pos] = cur[target];
+    arr[target] = cur[pos];
+    for (var i = 0; i < arr.length; i++) {
+      if (arr[i].ord !== i) {
+        var u = await sb.from("workflow_stages").update({ ord: i }).eq("idx", arr[i].idx);
+        if (u.error) throw u.error;
+      }
+    }
+    var defs = await fetchWorkflowStages();
+    if (D) D.stage_defs = defs;
+    return { ok: true, status: 200, data: { stage_defs: defs } };
+  }
+  async function apiStageDelete(idx) {
+    if (!isAdmin()) return deny("진행 단계는 팀장만 편집할 수 있습니다.");
+    idx = parseInt(idx, 10);
+    var d = stageDef(idx);
+    if (!d) return { ok: false, status: 404, message: "단계를 찾을 수 없습니다." };
+    if (d.is_done) return deny("완료 단계는 삭제할 수 없습니다.");
+    if (stageDefsList().length <= 2) return deny("단계는 최소 2개 이상 있어야 합니다.");
+    var t = await sb.from("tasks").select("id").eq("stage", idx).limit(1);
+    if (t.error) throw t.error;
+    if (t.data && t.data.length) return deny("이 단계에 업무가 있어 삭제할 수 없습니다. 업무를 다른 단계로 옮긴 뒤 삭제해 주세요.");
+    var del = await sb.from("workflow_stages").delete().eq("idx", idx);
+    if (del.error) throw del.error;
+    var defs = await fetchWorkflowStages();
+    if (D) D.stage_defs = defs;
+    return { ok: true, status: 200, data: { stage_defs: defs } };
+  }
+
+  // ---- 업무 성격별 기본 하위업무 템플릿 API (팀장 전용 쓰기)
+  async function apiTypeSave(id, body) {
+    if (!isAdmin()) return deny("업무 성격 템플릿은 팀장만 편집할 수 있습니다.");
+    body = body || {};
+    var name = String(body.name || "").trim().slice(0, 30);
+    if (!name) return { ok: false, status: 400, message: "업무 성격 이름을 입력하세요." };
+    var color = /^#[0-9a-fA-F]{6}$/.test(String(body.color || "")) ? body.color : "#7C5CFA";
+    var subs = cleanSubtasks(body.subtasks);
+    if (!id) {
+      id = "tt" + randHex(8);
+      var maxOrd = 0;
+      (D.task_type_templates || []).forEach(function (t) { if (t.ord > maxOrd) maxOrd = t.ord; });
+      var ins = await sb.from("task_type_templates").insert({ id: id, name: name, color: color, subtasks: subs, ord: maxOrd + 1 });
+      if (ins.error) throw ins.error;
+    } else {
+      var u = await sb.from("task_type_templates").update({ name: name, color: color, subtasks: subs }).eq("id", id);
+      if (u.error) throw u.error;
+    }
+    var r = await sb.from("task_type_templates").select("*").order("ord", { ascending: true });
+    if (r.error) throw r.error;
+    var list = (r.data || []).map(shapeTypeTemplate);
+    if (D) D.task_type_templates = list;
+    return { ok: true, status: 200, data: { task_type_templates: list } };
+  }
+  async function apiTypeDelete(id) {
+    if (!isAdmin()) return deny("업무 성격 템플릿은 팀장만 편집할 수 있습니다.");
+    var del = await sb.from("task_type_templates").delete().eq("id", id);
+    if (del.error) throw del.error;
+    var r = await sb.from("task_type_templates").select("*").order("ord", { ascending: true });
+    if (r.error) throw r.error;
+    var list = (r.data || []).map(shapeTypeTemplate);
+    if (D) D.task_type_templates = list;
+    return { ok: true, status: 200, data: { task_type_templates: list } };
   }
 
   // ---- profile / me API
@@ -1979,6 +2398,16 @@
     else if (m === "POST" && (mm = /^tasks\/([^/]+)\/comments$/.exec(p))) job = apiTaskCommentAdd(decodeURIComponent(mm[1]), body);
     else if (m === "DELETE" && (mm = /^comments\/([^/]+)\/([^/]+)$/.exec(p))) job = apiTaskCommentDelete(decodeURIComponent(mm[1]), decodeURIComponent(mm[2]));
     else if (m === "GET" && (mm = /^tasks\/([^/]+)\/logs$/.exec(p))) job = apiTaskLogs(decodeURIComponent(mm[1]));
+    else if (m === "POST" && (mm = /^tasks\/([^/]+)\/subtasks$/.exec(p))) job = apiSubtaskAdd(decodeURIComponent(mm[1]), body);
+    else if (m === "PATCH" && (mm = /^subtasks\/([^/]+)$/.exec(p))) job = apiSubtaskUpdate(decodeURIComponent(mm[1]), body);
+    else if (m === "DELETE" && (mm = /^subtasks\/([^/]+)\/([^/]+)$/.exec(p))) job = apiSubtaskDelete(decodeURIComponent(mm[1]), decodeURIComponent(mm[2]));
+    else if (m === "POST" && p === "stages") job = apiStageAdd(body);
+    else if (m === "PATCH" && (mm = /^stages\/([^/]+)$/.exec(p))) job = apiStageUpdate(decodeURIComponent(mm[1]), body);
+    else if (m === "POST" && (mm = /^stages\/([^/]+)\/move$/.exec(p))) job = apiStageMove(decodeURIComponent(mm[1]), body && body.dir);
+    else if (m === "DELETE" && (mm = /^stages\/([^/]+)$/.exec(p))) job = apiStageDelete(decodeURIComponent(mm[1]));
+    else if (m === "POST" && p === "task-types") job = apiTypeSave(null, body);
+    else if (m === "PATCH" && (mm = /^task-types\/([^/]+)$/.exec(p))) job = apiTypeSave(decodeURIComponent(mm[1]), body);
+    else if (m === "DELETE" && (mm = /^task-types\/([^/]+)$/.exec(p))) job = apiTypeDelete(decodeURIComponent(mm[1]));
     else if (m === "PATCH" && p === "me/profile") job = apiProfileUpdate(body);
     else if (m === "POST" && p === "me/password") job = apiPasswordChange(body);
     else if (m === "POST" && p === "leaves") job = apiLeaveCreate(body);
@@ -2030,8 +2459,40 @@
     for (var i = 0; i < D.tasks.length; i++) if (D.tasks[i].id === id) return D.tasks[i];
     return null;
   }
-  function stageLabel(i) { return (D.stage_labels && D.stage_labels[i]) || STAGE_KEYS[i]; }
-  function stageSub(i) { return (D.stage_subs && D.stage_subs[i]) || ""; }
+  // ---- 진행 단계 도우미 (편집 가능한 workflow_stages 기반) ----
+  function stageDefsList() {
+    var defs = D && D.stage_defs && D.stage_defs.length ? D.stage_defs : DEFAULT_STAGE_DEFS;
+    return defs.slice().sort(function (a, b) { return ((a.ord || 0) - (b.ord || 0)) || ((a.idx || 0) - (b.idx || 0)); });
+  }
+  function stageDef(i) {
+    var idx = parseInt(i, 10);
+    var defs = stageDefsList();
+    for (var k = 0; k < defs.length; k++) if (defs[k].idx === idx) return defs[k];
+    return null;
+  }
+  function stageLabel(i) { var d = stageDef(i); return d ? d.name : ("단계 " + i); }
+  function stageSub(i) { var d = stageDef(i); return d ? (d.sub || "") : ""; }
+  function firstStageIdx() { var defs = stageDefsList(); return defs.length ? defs[0].idx : 0; }
+  function doneStageIdx() { var defs = stageDefsList(); for (var k = 0; k < defs.length; k++) if (defs[k].is_done) return defs[k].idx; return defs.length ? defs[defs.length - 1].idx : 4; }
+  function isDoneStage(i) { return parseInt(i, 10) === doneStageIdx(); }
+  function taskIsDone(t) { return isDoneStage(t ? t.stage : -1); }
+  function stagePos(i) { var defs = stageDefsList(); for (var k = 0; k < defs.length; k++) if (defs[k].idx === parseInt(i, 10)) return k; return 0; }
+  function nextStageIdx(i) { var defs = stageDefsList(); for (var k = 0; k < defs.length - 1; k++) if (defs[k].idx === parseInt(i, 10)) return defs[k + 1].idx; return null; }
+  function prevStageIdxs(i) { var defs = stageDefsList(); var out = []; for (var k = 0; k < defs.length; k++) { if (defs[k].idx === parseInt(i, 10)) break; out.push(defs[k].idx); } return out; }
+  function stageClass(i) { return "st" + Math.min(4, stagePos(i)); }
+  function stageHex(i) { var d = stageDef(i); return (d && /^#[0-9a-fA-F]{6}$/.test(d.color)) ? d.color : "#7C5CFA"; }
+  function stageCss(i) {
+    var c = stageHex(i);
+    return "--st-c:" + c + ";--st-bg:" + c + "1f;--st-bd:" + c + "66;--st-tint:" + c + "0a";
+  }
+  function stState(stages, idx) {
+    idx = parseInt(idx, 10);
+    for (var k = 0; k < (stages || []).length; k++) if (Number(stages[k].stage) === idx) return stages[k];
+    return null;
+  }
+  function stageBadge(t, extra) {
+    return h("span", { class: "badge-stage " + stageClass(t.stage) + (extra ? " " + extra : ""), style: stageCss(t.stage), text: stageLabel(t.stage) });
+  }
   function r1(x) { return Math.round(x * 10) / 10; }
   function r2(x) { return Math.round(x * 100) / 100; }
   function addMonths(y, m, delta) {
@@ -2055,9 +2516,64 @@
     for (var i = 0; i < t.stages.length; i++) if (t.stages[i].issue) return true;
     return false;
   }
+  // 딜레이/보류/상태 판단 (보류(일정 멈춤) 중인 업무는 지연·마감임박 집계에서 제외)
+  function dueDiff(t) {
+    if (!t.due) return null;
+    var dd = parse(t.due), base = parse(TODAY);
+    return (dd && base) ? Math.round((dd - base) / 86400000) : null;
+  }
+  function taskOverdue(t) { return !taskIsDone(t) && !t.hold && !!t.due && t.due < TODAY; }
+  function taskDueSoon(t) { if (taskIsDone(t) || t.hold) return false; var d = dueDiff(t); return d !== null && d <= 3; }
+  function taskIssueSignal(t) { return !taskIsDone(t) && !t.hold && (taskIssue(t) || t.delay_kind === "issue" || t.delay_kind === "external"); }
+  function taskSmooth(t) { return !taskIsDone(t) && !t.hold && !taskIssueSignal(t) && !taskDueSoon(t); }
+  function inStatus(t, status) {
+    if (!status || status === "all") return true;
+    if (status === "issue") return taskIssueSignal(t);
+    if (status === "due") return taskDueSoon(t);
+    if (status === "ok") return taskSmooth(t);
+    if (status === "hold") return !!t.hold && !taskIsDone(t);
+    return true;
+  }
+  function urgencyScore(t) {
+    if (taskIsDone(t)) return -1;
+    if (t.hold) return 1;
+    var s = 0;
+    var d = dueDiff(t);
+    if (d !== null) {
+      if (d < 0) s += 100 + Math.min(60, -d);
+      else if (d === 0) s += 90;
+      else if (d <= 3) s += 70 - d * 5;
+      else if (d <= 7) s += 30 - (d - 3) * 3;
+    }
+    if (taskIssue(t)) s += 25;
+    if (t.delay_kind === "issue") s += 30;
+    if (t.delay_kind === "external") s += 20;
+    return s;
+  }
+  function sortByUrgency(list) {
+    return list.slice().sort(function (a, b) {
+      var d = urgencyScore(b) - urgencyScore(a);
+      if (d) return d;
+      var da = a.due || "9999-99-99", db = b.due || "9999-99-99";
+      if (da !== db) return da < db ? -1 : 1;
+      return (a.ord || 0) - (b.ord || 0);
+    });
+  }
+  function overallProgress() {
+    var list = D.tasks || [];
+    if (!list.length) return { pct: 0, done: 0, total: 0 };
+    var denom = Math.max(1, stageDefsList().length - 1);
+    var sum = 0, done = 0;
+    list.forEach(function (t) {
+      if (taskIsDone(t)) { sum += 100; done++; }
+      else sum += Math.round(stagePos(t.stage) / denom * 100);
+    });
+    return { pct: Math.round(sum / list.length), done: done, total: list.length };
+  }
   function initial(name) { return name ? String(name).charAt(0) : "?"; }
   function ddayInfo(t) {
-    if (t.stage === 4) return { txt: "완료", cls: "done" };
+    if (taskIsDone(t)) return { txt: "완료", cls: "done" };
+    if (t.hold) return { txt: "보류", cls: "hold" };
     if (!t.due) return { txt: "마감 미정", cls: "none" };
     var dd = parse(t.due), base = parse(TODAY);
     var diff = (dd && base) ? Math.round((dd - base) / 86400000) : null;
@@ -2178,14 +2694,17 @@
   // ================================================================ board
   function filteredTasks() {
     var q = F.q.trim().toLowerCase();
-    return D.tasks.filter(function (t) {
+    var out = D.tasks.filter(function (t) {
       if (F.stage !== "all" && String(t.stage) !== F.stage) return false;
       if (F.cat !== "all" && t.category !== F.cat) return false;
       if (F.who !== "all" && t.assignee !== F.who) return false;
       if (F.site !== "all" && t.site !== F.site) return false;
+      if (!inStatus(t, F.status)) return false;
       if (q && (t.title || "").toLowerCase().indexOf(q) < 0 && (t.assignee || "").toLowerCase().indexOf(q) < 0) return false;
       return true;
     });
+    if (F.sort === "urgent") return sortByUrgency(out);
+    return out;
   }
   function countBy(pred) { return D.tasks.filter(pred).length; }
   function taskStart(t) {
@@ -2195,9 +2714,9 @@
     return best;
   }
   function taskDone(t) {
-    if (t.stage !== 4) return null;
-    var s4 = (t.stages || [])[4] || {};
-    return s4.end || s4.start || null;
+    if (!taskIsDone(t)) return null;
+    var sd = stState(t.stages || [], doneStageIdx()) || {};
+    return sd.end || sd.start || null;
   }
   function taskSpan(t) {
     var starts = [], ends = [];
@@ -2208,7 +2727,7 @@
     starts.sort(); ends.sort();
     var start = taskStart(t) || (starts.length ? starts[0] : null);
     var end = null;
-    if (t.stage === 4) end = taskDone(t) || (ends.length ? ends[ends.length - 1] : null);
+    if (taskIsDone(t)) end = taskDone(t) || (ends.length ? ends[ends.length - 1] : null);
     if (!end && t.due) end = t.due;
     if (!end && ends.length) end = ends[ends.length - 1];
     if (!start && t.due) start = t.due;
@@ -2272,14 +2791,14 @@
         h("button", { class: "ab-link", onclick: function () { view = "leave"; render(); window.scrollTo(0, 0); } }, "휴가 현황")
       ));
     }
-    var dueToday = D.tasks.filter(function (t) { return t.stage < 4 && t.due && t.due === TODAY; });
+    var dueToday = D.tasks.filter(function (t) { return !taskIsDone(t) && !t.hold && t.due && t.due === TODAY; });
     if (dueToday.length) {
       rows.push(h("div", { class: "ab-row" },
         h("span", { class: "ab-tag due", text: "오늘 마감 " + dueToday.length + "건" }),
         h("span", { class: "ab-msg", text: dueToday.slice(0, 3).map(function (t) { return t.title + (t.assignee ? " (" + t.assignee + ")" : ""); }).join(", ") + (dueToday.length > 3 ? " 외 " + (dueToday.length - 3) + "건" : "") })
       ));
     }
-    var overdue = D.tasks.filter(function (t) { return t.stage < 4 && t.due && t.due < TODAY; });
+    var overdue = D.tasks.filter(taskOverdue);
     if (overdue.length) {
       rows.push(h("div", { class: "ab-row" },
         h("span", { class: "ab-tag late", text: "지연 " + overdue.length + "건" }),
@@ -2300,29 +2819,81 @@
     );
   }
 
+  function tsChip(label, n, cls, status) {
+    return h("button", { type: "button", class: "ts-chip " + cls + (n ? " on" : ""), "data-status": status,
+      onclick: function () { F.status = (F.status === status) ? "all" : status; if (F.status !== "all") F.stage = "all"; renderView(); } },
+      label + " ", h("b", { text: String(n) }), "건");
+  }
+  function todayStrip() {
+    var overdue = countBy(taskOverdue);
+    var dueToday = countBy(function (t) { return !taskIsDone(t) && !t.hold && t.due === TODAY; });
+    var issue = countBy(function (t) { return !taskIsDone(t) && !t.hold && t.delay_kind === "issue"; });
+    var ext = countBy(function (t) { return !taskIsDone(t) && !t.hold && t.delay_kind === "external"; });
+    var hold = countBy(function (t) { return !!t.hold && !taskIsDone(t); });
+    var issueAll = countBy(taskIssueSignal);
+    var dueSoon = countBy(taskDueSoon);
+    var upcoming = countBy(function (t) { var d = dueDiff(t); return !taskIsDone(t) && !t.hold && d !== null && d >= 1 && d <= 3; });
+    var prog = overallProgress();
+    var urgent = countBy(function (t) {
+      if (taskOverdue(t) || taskIssueSignal(t)) return true;
+      if (taskIsDone(t) || t.hold) return false;
+      if (t.due === TODAY) return true;
+      var d = dueDiff(t);
+      return d !== null && d >= 1 && d <= 3;
+    });
+    var clear = urgent === 0;
+    var main = h("div", { class: "ts-main" },
+      h("div", { class: "ts-row1" },
+        h("span", { class: "ts-ic" + (clear ? " ok" : ""), html: clear ? ICON.done : ICON.alert }),
+        h("div", { style: "min-width:0" },
+          h("div", { class: "ts-title" + (clear ? " ok" : ""), id: "todayStripTitle", text: clear ? "오늘 챙길 일 끝! 순조로워요 ✨" : "오늘 챙길 일 " + urgent + "건" }),
+          h("div", { class: "ts-sub", text: clear ? "지연·오늘 마감·이슈 업무가 없습니다. 지금 흐름 그대로 좋아요." : "지연·오늘 마감·이슈·마감 임박을 먼저 챙겨 주세요." })
+        )
+      ),
+      h("div", { class: "ts-chips" },
+        tsChip("지연", overdue, "late", "due"),
+        tsChip("오늘 마감", dueToday, "due", "due"),
+        tsChip("이슈", issueAll, "issue", "issue"),
+        tsChip("타 파트 자료 대기", ext, "wait", "issue"),
+        tsChip("마감 임박", dueSoon, "soon", "due"),
+        tsChip("보류", hold, "hold", "hold")
+      )
+    );
+    var right = h("div", { class: "ts-progress", id: "overallProgress", "data-pct": String(prog.pct) },
+      ringSvg(prog.pct, "#7C5CFA"),
+      h("div", { style: "min-width:0" },
+        h("div", { class: "ts-p-label", text: "전체 진척률" }),
+        h("div", { class: "ts-p-sub", text: prog.done + " / " + prog.total + "건 완료" })
+      )
+    );
+    return h("section", { class: "today-strip" + (clear ? " clear" : ""), id: "todayStrip", "aria-label": "오늘 챙길 일 요약" }, main, right);
+  }
+
   function viewBoard(root) {
     var total = D.tasks.length;
-    var done = countBy(function (t) { return t.stage === 4; });
+    var done = countBy(taskIsDone);
     var open = total - done;
-    var overdue = countBy(function (t) { return t.due && t.due < TODAY && t.stage < 4; });
+    var overdue = countBy(taskOverdue);
     var monthPrefix = TODAY.slice(0, 7);
-    var dueMonth = countBy(function (t) { return (t.due || "").slice(0, 7) === monthPrefix && t.stage < 4; });
+    var dueMonth = countBy(function (t) { return (t.due || "").slice(0, 7) === monthPrefix && !taskIsDone(t) && !t.hold; });
     var dueWeek = countBy(function (t) {
-      if (!t.due || t.stage === 4 || t.due < TODAY) return false;
-      var dd = parse(t.due); var diff = dd ? Math.round((dd - parse(TODAY)) / 86400000) : 99;
-      return diff >= 0 && diff <= 7;
+      if (!t.due || taskIsDone(t) || t.hold) return false;
+      var diff = dueDiff(t);
+      return diff !== null && diff >= 0 && diff <= 7;
     });
     var pctDone = total ? Math.round(done / total * 100) : 0;
     var pctOver = total ? Math.round(overdue / total * 100) : 0;
+    var holdCnt = countBy(function (t) { return !!t.hold && !taskIsDone(t); });
+    var extCnt = countBy(function (t) { return !taskIsDone(t) && !t.hold && t.delay_kind === "external"; });
 
     root.appendChild(h("section", { class: "hero" },
       h("div", { class: "grow" },
         h("h1", { text: "안녕하세요" + (ME.name ? ", " + ME.name + "님" : "") + " 👋" }),
-        h("p", { class: "hero-sub", text: dateLabel(TODAY) + " · 오늘 마감 " + countBy(function (t) { return t.due === TODAY && t.stage < 4; }) + "건 · 지연 " + overdue + "건 · 이번 주 마감 " + dueWeek + "건" })
+        h("p", { class: "hero-sub", text: dateLabel(TODAY) + " · 오늘 마감 " + countBy(function (t) { return t.due === TODAY && !taskIsDone(t) && !t.hold; }) + "건 · 지연 " + overdue + "건 · 이번 주 마감 " + dueWeek + "건" })
       ),
       h("div", { class: "hero-act" },
         canWriteBoard()
-          ? h("button", { class: "btn primary", onclick: function () { openNewTask(0); } }, "＋ 업무 등록")
+          ? h("button", { class: "btn primary", id: "newTaskBtn", onclick: function () { openNewTask(firstStageIdx()); } }, "＋ 업무 등록")
           : null
       )
     ));
@@ -2330,11 +2901,16 @@
     var ab = alertBanner();
     if (ab) root.appendChild(ab);
 
+    root.appendChild(todayStrip());
+
+    var stageCountSub = stageDefsList().filter(function (d) { return !d.is_done; })
+      .map(function (d) { return d.name + " " + countBy(function (t) { return t.stage === d.idx; }); }).join(" · ");
+
     root.appendChild(h("section", { class: "kpis", "aria-label": "업무 요약" },
       kpiCard({ icon: "folder", color: "blue", label: "전체 업무", value: total, unit: "건", sub: "이번 달 마감 " + dueMonth + "건 대기" }),
-      kpiCard({ icon: "clock", color: "amber", label: "진행 중", value: open, unit: "건", sub: "할 일 " + countBy(function (t) { return t.stage === 0; }) + " · 시안 " + countBy(function (t) { return t.stage === 1; }) + " · 검토 " + countBy(function (t) { return t.stage === 2; }) + " · 수정 " + countBy(function (t) { return t.stage === 3; }) }),
+      kpiCard({ icon: "clock", color: "amber", label: "진행 중", value: open, unit: "건", sub: stageCountSub }),
       kpiCard({ icon: "done", color: "green", label: "완료", value: done, unit: "건", sub: "완료율 " + pctDone + "%", ring: pctDone, ringColor: "#10B981" }),
-      kpiCard({ icon: "alert", color: overdue ? "red" : "violet", label: "지연 업무", value: overdue, unit: "건", sub: overdue ? "마감 지난 진행 업무" : "지연 없음 — 모든 일정 정상", ring: pctOver, ringColor: overdue ? "#EF4444" : "#8B5CF6" })
+      kpiCard({ icon: "alert", color: overdue ? "red" : "violet", label: "지연 업무", value: overdue, unit: "건", sub: overdue ? ("마감 지난 진행 업무" + (holdCnt ? " · 보류 " + holdCnt + "건" : "") + (extCnt ? " · 자료 대기 " + extCnt + "건" : "")) : ("지연 없음 — 모든 일정 정상" + (holdCnt ? " · 보류 " + holdCnt + "건" : "")), ring: pctOver, ringColor: overdue ? "#EF4444" : "#8B5CF6" })
     ));
 
     var views = [["cards", "카드형", "cards"], ["list", "리스트형", "list"], ["calendar", "캘린더·휴가", "cal"]];
@@ -2349,17 +2925,36 @@
       h("div", { class: "seg-meta" }, "총 ", h("b", { text: String(total) }), "건"))
     );
 
+    // --- 상태 빠른 필터 5종 (전체 · 이슈 있음 · 마감 임박 · 순조로움 · 보류)
+    var statusDefs = [
+      ["all", "전체", null],
+      ["issue", "이슈 있음", "issue"],
+      ["due", "마감 임박", "due"],
+      ["ok", "순조로움", "ok"],
+      ["hold", "보류", "hold"]
+    ];
+    var statusChips = h("div", { class: "fchips qchips", id: "statusChips", role: "group", "aria-label": "상태 빠른 필터" });
+    statusDefs.forEach(function (sd) {
+      var n = sd[0] === "all" ? total : countBy(function (t) { return inStatus(t, sd[0]); });
+      statusChips.appendChild(h("button", {
+        type: "button", class: "fchip " + (sd[2] || "all"), "data-status": sd[0],
+        "aria-pressed": F.status === sd[0] ? "true" : "false",
+        onclick: function () { F.status = sd[0]; renderView(); }
+      }, sd[1] + " ", h("span", { class: "n", text: "(" + n + ")" })));
+    });
+
+    // --- 단계 칩 (편집 가능한 진행단계 기준)
     var stageChips = h("div", { class: "fchips", role: "group", "aria-label": "단계 필터" });
     stageChips.appendChild(h("button", {
       class: "fchip", "aria-pressed": F.stage === "all" ? "true" : "false",
       onclick: function () { F.stage = "all"; renderView(); }
-    }, "전체 ", h("span", { class: "n", text: "(" + total + ")" })));
-    STAGE_KEYS.forEach(function (k, i) {
+    }, "단계 전체 ", h("span", { class: "n", text: "(" + total + ")" })));
+    stageDefsList().forEach(function (d) {
       stageChips.appendChild(h("button", {
-        class: "fchip", "aria-pressed": F.stage === String(i) ? "true" : "false",
-        style: "--st-c:var(--st" + i + ")",
-        onclick: function () { F.stage = String(i); renderView(); }
-      }, h("i", {}), stageLabel(i) + " ", h("span", { class: "n", text: "(" + countBy(function (t) { return t.stage === i; }) + ")" })));
+        class: "fchip", "aria-pressed": F.stage === String(d.idx) ? "true" : "false",
+        style: "--st-c:" + d.color,
+        onclick: function () { F.stage = String(d.idx); renderView(); }
+      }, h("i", {}), d.name + " ", h("span", { class: "n", text: "(" + countBy(function (t) { return t.stage === d.idx; }) + ")" })));
     });
 
     var who = h("select", { "aria-label": "담당자", onchange: function (e) { F.who = e.target.value; renderBoardBody(); } },
@@ -2381,14 +2976,19 @@
       h("option", { value: "promo" }, "프로모션·이벤트"),
       h("option", { value: "ui" }, "화면 UI"));
     if (F.cat !== "all") catSel.value = F.cat;
+    var sortSel = h("select", { id: "sortSelect", "aria-label": "정렬", onchange: function (e) { F.sort = e.target.value; renderBoardBody(); } },
+      h("option", { value: "default" }, "기본 순서"),
+      h("option", { value: "urgent" }, "챙길 일 많은 순"));
+    sortSel.value = F.sort;
     var search = h("input", {
       type: "text", placeholder: "업무명·담당자 검색", "aria-label": "업무명 검색", value: F.q,
       oninput: function (e) { F.q = e.target.value; renderBoardBody(); }
     });
 
     root.appendChild(h("section", { class: "filterbar" },
+      h("div", { class: "qrow" }, statusChips),
       stageChips,
-      h("div", { class: "frow" }, who, site, catSel,
+      h("div", { class: "frow" }, who, site, catSel, sortSel,
         h("div", { class: "searchbox" }, h("span", { html: ICON.search, style: "display:contents" }), search))
     ));
 
@@ -2407,16 +3007,42 @@
     if (!list.length) box.appendChild(h("div", { class: "empty", text: "조건에 맞는 업무가 없습니다." }));
   }
 
+  // ---- 하위업무 vs 단독 업무 표시 도우미
+  function subStats(t) {
+    var s = t.subtasks || [];
+    var d = 0;
+    s.forEach(function (x) { if (x.done) d++; });
+    return { list: s, total: s.length, done: d };
+  }
+  function subtaskPill(t) {
+    var st = subStats(t);
+    if (!st.total) return h("span", { class: "solopill", title: "하위업무 없이 단독으로 마무리하는 업무" }, "단독");
+    return h("span", { class: "subpill" + (st.done === st.total ? " done" : ""), title: "하위업무 " + st.done + "/" + st.total + " 완료" },
+      h("span", { class: "subpill-ic", html: ICON.check }), st.done + "/" + st.total);
+  }
+  function subtaskPreview(t, max, expandable) {
+    var all = t.subtasks || [];
+    if (!all.length) return null;
+    var list = all.slice(0, max || 3);
+    var box = h("ul", { class: "subprev" + (expandable ? " expandable" : "") });
+    list.forEach(function (s) {
+      box.appendChild(h("li", { class: s.done ? "done" : "" },
+        h("span", { class: "subprev-box", text: s.done ? "✓" : "" }), s.title));
+    });
+    if (all.length > list.length) box.appendChild(h("li", { class: "more", text: "+" + (all.length - list.length) + "개 더" }));
+    return box;
+  }
+
   // ---- 카드형 (단계별 컬러 칸반)
   function cardView(list) {
     var board = h("div", { class: "board" });
-    STAGE_KEYS.forEach(function (k, i) {
-      var ts = list.filter(function (t) { return t.stage === i; });
-      var col = h("section", { class: "col st" + i },
+    stageDefsList().forEach(function (d) {
+      var ts = list.filter(function (t) { return t.stage === d.idx; });
+      var col = h("section", { class: "col " + stageClass(d.idx), "data-stage": String(d.idx), style: stageCss(d.idx) },
         h("div", { class: "col-h" },
           h("div", { style: "min-width:0" },
-            h("div", { class: "col-t" }, h("span", { class: "col-dot", style: "display:inline-block;vertical-align:1px;margin-right:7px" }), stageLabel(i)),
-            h("div", { class: "col-sub", text: stageSub(i) })
+            h("div", { class: "col-t" }, h("span", { class: "col-dot", style: "display:inline-block;vertical-align:1px;margin-right:7px" }), d.name),
+            h("div", { class: "col-sub", text: d.sub || "" })
           ),
           h("span", { class: "col-c", text: ts.length + "건" })
         )
@@ -2426,7 +3052,7 @@
       ts.forEach(function (t) { body.appendChild(taskCard(t)); });
       col.appendChild(body);
       if (canWriteBoard()) {
-        col.appendChild(h("button", { class: "col-add", onclick: function () { openNewTask(i); } }, "＋ " + stageLabel(i) + " 업무 추가"));
+        col.appendChild(h("button", { class: "col-add", onclick: function () { openNewTask(d.idx); } }, "＋ " + d.name + " 업무 추가"));
       }
       board.appendChild(col);
     });
@@ -2434,32 +3060,40 @@
   }
 
   function taskCard(t) {
-    var overdue = t.due && t.due < TODAY && t.stage < 4;
     var dur = totalDays(t);
     var editable = canEditTask(t);
-    var cls = "tcard st" + t.stage + (JUST_MOVED === t.id ? " card-anim" : "");
+    var nx = nextStageIdx(t.stage);
+    var done = taskIsDone(t);
+    var sig = taskIssue(t) || t.delay_kind === "issue";
+    var cls = "tcard " + stageClass(t.stage) + (t.hold ? " holdcard" : "") + (JUST_MOVED === t.id ? " card-anim" : "");
     if (JUST_MOVED === t.id) setTimeout(function () { JUST_MOVED = null; }, 600);
-    return h("article", { class: cls, tabindex: "0", "data-task": t.id,
+    return h("article", { class: cls, tabindex: "0", "data-task": t.id, style: stageCss(t.stage),
       onclick: function () { openTask(t.id); },
       onkeydown: function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openTask(t.id); } } },
       h("div", { class: "tcard-top" },
-        h("span", { class: "badge-stage", text: stageLabel(t.stage) }),
+        stageBadge(t),
         h("span", { class: "chip " + t.category, text: catShort(t.category) }),
-        editable && t.stage < 4 ? h("button", {
+        t.hold ? h("span", { class: "chip holdpill", title: t.delay_reason || "일정 멈춤", text: "보류" }) : null,
+        t.delay_kind === "external" ? h("span", { class: "chip waitpill", title: t.delay_reason || "타 파트 자료 대기", text: "자료 대기" }) : null,
+        sig ? h("span", { class: "iss", title: t.delay_reason || "딜레이 이슈", text: "이슈" }) : null,
+        editable && !done && nx !== null ? h("button", {
           class: "adv-btn", type: "button",
-          "aria-label": stageLabel(t.stage) + " 완료 → " + stageLabel(t.stage + 1) + "로 이동",
-          title: "누르면 " + stageLabel(t.stage) + " 완료 → " + stageLabel(t.stage + 1) + "로 이동",
+          "aria-label": stageLabel(t.stage) + " 완료 → " + stageLabel(nx) + "로 이동",
+          title: "누르면 " + stageLabel(t.stage) + " 완료 → " + stageLabel(nx) + "로 이동",
           html: ICON.check,
           onclick: function (e) { e.stopPropagation(); advanceTask(t); }
         }) : null
       ),
-      h("h3", { class: "tcard-title", text: t.title }),
+      h("h3", { class: "tcard-title", text: t.title, title: t.delay_reason || null }),
       h("div", { class: "tcard-meta" },
         h("span", { class: "chip line", text: t.site }),
-        taskIssue(t) ? h("span", { class: "iss", text: "이슈" }) : null,
+        t.request_dept ? h("span", { class: "chip line reqchip", text: "요청 " + t.request_dept }) : null,
+        t.revision_round > 0 ? h("span", { class: "chip line revchip", text: "수정 " + t.revision_round + "회차" }) : null,
+        subtaskPill(t),
         tagRow(t.tags, true),
         dur ? h("span", { class: "chip line", text: "총 " + dur + "일" }) : null
       ),
+      subtaskPreview(t, 3),
       h("div", { class: "tcard-foot" },
         h("span", { class: "tcard-who" + (t.assignee ? "" : " unset") },
           avatarNode(t.assignee, "xs"),
@@ -2498,18 +3132,19 @@
       h("span", { class: "cup-dates" }, h("span", { text: "시안 시작일" }), h("span", { text: "완료 예정일" })),
       h("span", { text: "상태" })
     ));
-    STAGE_KEYS.forEach(function (k, i) {
-      var ts = list.filter(function (t) { return t.stage === i; }).slice().sort(function (a, b) { return (a.ord || 0) - (b.ord || 0); });
-      var open = LG_OPEN[i] !== false;
-      var grp = h("section", { class: "cup-group st" + i, "data-stage": String(i) });
+    stageDefsList().forEach(function (d) {
+      var ts = list.filter(function (t) { return t.stage === d.idx; });
+      ts = F.sort === "urgent" ? sortByUrgency(ts) : ts.slice().sort(function (a, b) { return (a.ord || 0) - (b.ord || 0); });
+      var open = LG_OPEN[d.idx] !== false;
+      var grp = h("section", { class: "cup-group " + stageClass(d.idx), "data-stage": String(d.idx), style: stageCss(d.idx) });
       grp.appendChild(h("button", {
         class: "cup-ghead", type: "button", "aria-expanded": open ? "true" : "false",
-        onclick: function () { LG_OPEN[i] = !open; renderBoardBody(); }
+        onclick: function () { LG_OPEN[d.idx] = !open; renderBoardBody(); }
       },
         h("span", { class: "cup-gdot" }),
-        h("span", { class: "cup-gtitle", text: stageLabel(i) }),
+        h("span", { class: "cup-gtitle", text: d.name }),
         h("span", { class: "cup-gcount", text: ts.length + "건" }),
-        h("span", { class: "cup-gsub", text: stageSub(i) }),
+        h("span", { class: "cup-gsub", text: d.sub || "" }),
         h("span", { class: "cup-gtoggle", "aria-hidden": "true", text: open ? "−" : "+" })
       ));
       if (open) {
@@ -2517,7 +3152,7 @@
         ts.forEach(function (t) { body.appendChild(listRow(t)); });
         if (!ts.length) body.appendChild(h("div", { class: "cup-empty", text: "이 단계에 업무가 없습니다" }));
         if (canWriteBoard()) {
-          body.appendChild(h("button", { class: "cup-add", type: "button", onclick: function () { openNewTask(i); } }, "＋ 업무 추가"));
+          body.appendChild(h("button", { class: "cup-add", type: "button", onclick: function () { openNewTask(d.idx); } }, "＋ 업무 추가"));
         }
         grp.appendChild(body);
       }
@@ -2527,29 +3162,53 @@
   }
 
   function listRow(t) {
-    var overdue = t.due && t.due < TODAY && t.stage < 4;
     var editable = canEditTask(t);
+    var done = taskIsDone(t);
+    var nx = nextStageIdx(t.stage);
+    var sig = taskIssue(t) || t.delay_kind === "issue";
+    var st = subStats(t);
     var checkBtn;
-    if (t.stage === 4) {
+    if (done) {
       checkBtn = h("button", { class: "cup-check done", type: "button", disabled: true, "aria-label": "완료됨", html: ICON.check });
-    } else if (editable) {
+    } else if (editable && nx !== null) {
       checkBtn = h("button", {
         class: "cup-check", type: "button",
-        "aria-label": stageLabel(t.stage) + " 완료 → " + stageLabel(t.stage + 1) + "로 이동",
-        title: "완료 체크 → " + stageLabel(t.stage + 1) + "로 이동",
+        "aria-label": stageLabel(t.stage) + " 완료 → " + stageLabel(nx) + "로 이동",
+        title: "완료 체크 → " + stageLabel(nx) + "로 이동",
         html: ICON.check,
         onclick: function (e) { e.stopPropagation(); advanceTask(t); }
       });
     } else {
       checkBtn = h("button", { class: "cup-check disabled", type: "button", disabled: true, "aria-label": "체크 권한 없음", html: ICON.check });
     }
-    return h("div", { class: "cup-row st" + t.stage, "data-task": t.id, tabindex: "0",
+    var subBits = [t.site, catShort(t.category)];
+    if (t.request_dept) subBits.push("요청 " + t.request_dept);
+    if (t.revision_round > 0) subBits.push("수정 " + t.revision_round + "회차");
+    if (t.hold) subBits.push("보류");
+    if (t.delay_kind === "external") subBits.push("자료 대기");
+    if (sig) subBits.push("이슈");
+    var pillEl;
+    if (st.total) {
+      pillEl = h("button", {
+        type: "button", class: "subpill" + (st.done === st.total ? " done" : ""), "data-toggle-sub": t.id,
+        "aria-expanded": SUB_OPEN[t.id] ? "true" : "false",
+        title: "하위업무 " + st.done + "/" + st.total + " 완료 — 눌러서 미리보기",
+        onclick: function (e) { e.stopPropagation(); SUB_OPEN[t.id] = !SUB_OPEN[t.id]; renderBoardBody(); }
+      }, h("span", { class: "subpill-ic", html: ICON.check }), st.done + "/" + st.total);
+    } else {
+      pillEl = h("span", { class: "solopill", title: "하위업무 없이 단독으로 마무리하는 업무" }, "단독");
+    }
+    return h("div", { class: "cup-row " + stageClass(t.stage), "data-task": t.id, tabindex: "0", style: stageCss(t.stage),
       onclick: function () { openTask(t.id); },
       onkeydown: function (e) { if (e.key === "Enter") openTask(t.id); } },
       checkBtn,
       h("div", { class: "cup-title-wrap" },
-        h("div", { class: "cup-title", text: t.title }),
-        h("div", { class: "cup-sub", text: t.site + " · " + catShort(t.category) + (taskIssue(t) ? " · 이슈" : "") })
+        h("div", { class: "cup-title-line" },
+          h("div", { class: "cup-title", text: t.title }),
+          pillEl
+        ),
+        h("div", { class: "cup-sub", text: subBits.join(" · ") }),
+        SUB_OPEN[t.id] ? subtaskPreview(t, 8, true) : null
       ),
       h("span", { class: "cup-who" + (t.assignee ? "" : " unset") },
         avatarNode(t.assignee, "xs"), t.assignee || "미지정"
@@ -2559,7 +3218,7 @@
         h("span", { class: "cup-date" + (t.draft_start_date ? "" : " empty"), text: t.draft_start_date ? md(t.draft_start_date) : "—" }),
         h("span", { class: "cup-date" + (ddayInfo(t).cls === "late" ? " late" : (ddayInfo(t).cls === "soon" ? " soon" : "")), text: ddayInfo(t).cls === "none" ? "—" : ddayInfo(t).txt, title: t.due ? ("완료 예정일 " + t.due) : "완료 예정일 미정" })
       ),
-      h("span", { class: "cup-stage badge-stage", text: stageLabel(t.stage) })
+      h("span", { class: "cup-stage badge-stage", style: stageCss(t.stage), text: stageLabel(t.stage) })
     );
   }
 
@@ -2583,10 +3242,10 @@
       }
     }
     list.forEach(function (t) {
-      if (t.due && t.stage < 4) add(t.due, { key: "due-" + t.id, kind: "due", t: t });
-      if (t.stage === 4) { var dn = taskDone(t); if (dn) add(dn, { key: "done-" + t.id, kind: "done", t: t }); }
-      if (t.stage < 4) {
-        var cs = (t.stages || [])[t.stage] || {};
+      if (t.due && !taskIsDone(t)) add(t.due, { key: "due-" + t.id, kind: "due", t: t });
+      if (taskIsDone(t)) { var dn = taskDone(t); if (dn) add(dn, { key: "done-" + t.id, kind: "done", t: t }); }
+      if (!taskIsDone(t)) {
+        var cs = stState(t.stages || [], t.stage) || {};
         if (cs.start) eachDay(cs.start, cs.end || cs.start, function (d) { add(d, { key: "run-" + t.id, kind: "run", t: t }); });
       }
     });
@@ -2746,6 +3405,59 @@
     showModal(title, content);
   }
 
+  // ================================================================ 누구에게 맡길까요? (담당자 선택)
+  function assigneePicker(selected, onChange, opts) {
+    opts = opts || {};
+    var allowUnset = opts.allowUnset !== false;
+    var wrap = h("div", { class: "assign-grid" + (opts.id ? "" : ""), id: opts.id || null, role: "group", "aria-label": "누구에게 맡길까요?" });
+    function activeCount(name) {
+      return D.tasks.filter(function (t) { return t.assignee === name && !taskIsDone(t); }).length;
+    }
+    function paint() {
+      clear(wrap);
+      if (allowUnset) {
+        var un = !selected;
+        wrap.appendChild(h("button", { type: "button", class: "assign-card unset" + (un ? " on" : ""), "aria-pressed": un ? "true" : "false", "data-member": "",
+          disabled: !!opts.disabled, onclick: function () { if (opts.disabled) return; selected = ""; paint(); onChange(""); } },
+          h("span", { class: "assign-av" }, h("span", { class: "avatar md none", text: "?" })),
+          h("span", { class: "assign-meta" }, h("b", { text: "미지정" }), h("small", { text: "나중에 배정" }))
+        ));
+      }
+      D.members.filter(function (m) { return m.status !== "disabled" && (m.can_view || m.name === selected); }).forEach(function (m) {
+        var on = selected === m.name;
+        var cnt = activeCount(m.name);
+        wrap.appendChild(h("button", { type: "button", class: "assign-card" + (on ? " on" : ""), "aria-pressed": on ? "true" : "false", "data-member": m.name,
+          disabled: !!opts.disabled, onclick: function () { if (opts.disabled) return; selected = m.name; paint(); onChange(m.name); } },
+          h("span", { class: "assign-av" }, avatarNode(m.name, "md")),
+          h("span", { class: "assign-meta" },
+            h("span", { class: "assign-name" }, h("b", { text: m.name }), h("span", { class: "assign-role", text: roleLabel(m.role) })),
+            h("small", { text: "진행 중 " + cnt + "건" + (m.duty ? " · " + m.duty : ""), title: (m.duty || roleLabel(m.role)) + " · 진행 중 " + cnt + "건" })
+          )
+        ));
+      });
+    }
+    paint();
+    return { el: wrap, get: function () { return selected; }, set: function (v) { selected = v; paint(); }, repaint: paint };
+  }
+
+  function tlCatSlug(cat) {
+    return { "시안": "plan", "피드백": "feed", "수정": "edit", "승인": "ok", "일정": "sched", "파일": "file", "회의": "meet" }[cat] || "feed";
+  }
+  function logCatOf(l) {
+    var a = l.action || "";
+    if (a === "create") return "시안";
+    if (a === "stage") return "승인";
+    if (a === "date" || a === "hold" || a === "delay") return "일정";
+    return "피드백";
+  }
+  function logIconOf(action) {
+    if (action === "create") return ICON.done;
+    if (action === "stage" || action === "hold") return ICON.check;
+    if (action === "tags") return ICON.tag;
+    if (action === "date" || action === "delay") return ICON.clock;
+    return ICON.history;
+  }
+
   // ================================================================ task detail
   function openTask(id) {
     var t = taskById(id);
@@ -2754,22 +3466,33 @@
       id: t.id, title: t.title, site: t.site, category: t.category, assignee: t.assignee,
       priority: t.priority, draft_start_date: t.draft_start_date || "", due: t.due || "", stage: t.stage,
       tags: (t.tags || []).slice(),
-      stages: t.stages.map(function (s) {
+      request_dept: t.request_dept || "", revision_round: t.revision_round || 0, task_type: t.task_type || "",
+      hold: !!t.hold, delay_kind: t.delay_kind || "", delay_reason: t.delay_reason || "",
+      stages: cleanStages((t.stages || []).map(function (s) {
         return { stage: s.stage, start: s.start || "", end: s.end || "", issue: !!s.issue, note: s.note || "" };
-      })
+      }))
     };
     var editable = canEditTask(t);
     var body = h("div");
     var box = openSheet("업무 상세", body);
 
     // 상단 요약 + 진행 바 + 미니 스탯 + 안내 스트립 + 완료 체크(다음 단계로 이동)
-    var tOver = t.due && t.due < TODAY && t.stage < 4;
-    var pct = Math.round(((t.stage + 1) / 5) * 100);
+    var defs = stageDefsList();
+    var tDone = taskIsDone(t);
+    var nxT = nextStageIdx(t.stage);
+    var pct = Math.round(((stagePos(t.stage) + 1) / Math.max(1, defs.length)) * 100);
     var di = ddayInfo(t);
+    var sigT = taskIssue(t) || t.delay_kind === "issue";
     var callout;
-    if (t.stage === 4) {
+    if (tDone) {
       callout = h("div", { class: "callout mint", text: "완료된 업무입니다" + (taskDone(t) ? " · 완료일 " + taskDone(t) : "") });
-    } else if (tOver) {
+    } else if (t.hold) {
+      callout = h("div", { class: "callout amber", text: "보류(일정 멈춤) 상태입니다" + (t.delay_reason ? " — " + t.delay_reason : "") + " · 해제하면 일정을 다시 이어서 계산합니다." });
+    } else if (t.delay_kind === "external") {
+      callout = h("div", { class: "callout amber", text: "타 파트 자료 대기 중입니다" + (t.delay_reason ? " — " + t.delay_reason : "") + " (" + t.due + " 기준 일정 표시)" });
+    } else if (t.delay_kind === "issue") {
+      callout = h("div", { class: "callout coral", text: "딜레이 이슈가 있는 업무입니다" + (t.delay_reason ? " — " + t.delay_reason : "") });
+    } else if (taskOverdue(t)) {
       var lateDays = Math.round((parse(TODAY) - parse(t.due)) / 86400000);
       callout = h("div", { class: "callout coral", text: "완료 예정일(" + t.due + ")이 " + lateDays + "일 지났습니다. 일정을 조정하거나 완료 처리해 주세요." });
     } else if (t.due === TODAY) {
@@ -2777,17 +3500,23 @@
     } else {
       callout = h("div", { class: "callout lav", text: "단계를 누르면 이전 단계가 자동으로 완료되고 완료 날짜가 기록됩니다." });
     }
-    box.appendChild(h("div", { class: "card-box" },
+    box.appendChild(h("div", { class: "card-box", id: "taskSummary" },
       h("div", { class: "row", style: "gap:6px" },
-        h("span", { class: "badge-stage", style: "--st-bg:var(--st" + t.stage + "-bg);--st-c:var(--st" + t.stage + ")", text: stageLabel(t.stage) }),
+        stageBadge(t),
         h("span", { class: "chip " + t.category, text: catLabel(t.category) }),
         h("span", { class: "chip line", text: t.site }),
+        t.task_type ? h("span", { class: "chip typetag", text: t.task_type }) : null,
+        t.request_dept ? h("span", { class: "chip line reqchip", text: "요청 " + t.request_dept }) : null,
+        t.revision_round > 0 ? h("span", { class: "chip line revchip", text: "수정 " + t.revision_round + "회차" }) : null,
+        t.hold ? h("span", { class: "chip holdpill", text: "보류" }) : null,
+        t.delay_kind === "external" ? h("span", { class: "chip waitpill", text: "자료 대기" }) : null,
+        sigT ? h("span", { class: "iss", text: "이슈" }) : null,
         h("span", { class: "tcard-who" + (t.assignee ? "" : " unset"), style: "margin-left:auto" },
           avatarNode(t.assignee, "xs"), t.assignee || "담당 미지정")
       ),
       h("div", { style: "font-size:19px;font-weight:700;letter-spacing:-.3px;line-height:1.45;margin:10px 0 12px;word-break:break-word", text: t.title }),
       h("div", { class: "row", style: "gap:8px;margin-bottom:6px" },
-        h("span", { class: "tiny muted", style: "font-weight:800", text: "단계 진행 " + (t.stage + 1) + "/5 · " + stageLabel(t.stage) }),
+        h("span", { class: "tiny muted", style: "font-weight:800", text: "단계 진행 " + (stagePos(t.stage) + 1) + "/" + defs.length + " · " + stageLabel(t.stage) }),
         h("span", { class: "dday " + di.cls, style: "margin-left:auto", text: di.txt })
       ),
       h("div", { class: "pbar", role: "progressbar", "aria-valuenow": String(pct), "aria-valuemin": "0", "aria-valuemax": "100" }, h("i", { style: "width:" + pct + "%" })),
@@ -2798,30 +3527,23 @@
       ),
       callout,
       editable ? h("div", { style: "margin-top:12px" },
-        t.stage < 4
-          ? h("button", { class: "advance-big", id: "taskAdvanceBtn", onclick: function () { advanceTask(t, { reopen: true }); } },
-              h("span", { html: ICON.check, style: "display:inline-flex;width:18px;height:18px" }),
-              stageLabel(t.stage) + " 완료 체크 → " + stageLabel(t.stage + 1) + " 단계로 이동")
-          : h("button", { class: "advance-big done", disabled: true },
+        tDone
+          ? h("button", { class: "advance-big done", disabled: true },
               h("span", { html: ICON.done, style: "display:inline-flex;width:18px;height:18px" }), "완료된 업무입니다")
+          : (nxT !== null ? h("button", { class: "advance-big", id: "taskAdvanceBtn", onclick: function () { advanceTask(t, { reopen: true }); } },
+              h("span", { html: ICON.check, style: "display:inline-flex;width:18px;height:18px" }),
+              stageLabel(t.stage) + " 완료 체크 → " + stageLabel(nxT) + " 단계로 이동") : null)
       ) : null
     ));
 
-    // 필드 편집 (날짜는 시안 시작일 / 완료 예정일 2개만)
-    var titleInput = h("input", { type: "text", value: draft.title, maxlength: "200", disabled: !editable,
+    // 필드 편집
+    var titleInput = h("input", { type: "text", id: "taskTitleInput", value: draft.title, maxlength: "200", disabled: !editable,
       oninput: function (e) { draft.title = e.target.value; } });
-    var siteSel = h("select", { disabled: !editable, onchange: function (e) { draft.site = e.target.value; } });
+    var siteSel = h("select", { id: "taskSiteSelect", disabled: !editable, onchange: function (e) { draft.site = e.target.value; } });
     D.sites.forEach(function (s) {
       var o = h("option", { value: s }, s);
       if (draft.site === s) o.selected = true;
       siteSel.appendChild(o);
-    });
-    var whoSel = h("select", { disabled: !editable || !ME.can_edit, onchange: function (e) { draft.assignee = e.target.value; } });
-    whoSel.appendChild(h("option", { value: "" }, "담당 미지정"));
-    D.members.forEach(function (m) {
-      var o = h("option", { value: m.name }, m.name + " (" + (m.duty || "") + ")");
-      if (draft.assignee === m.name) o.selected = true;
-      whoSel.appendChild(o);
     });
     var draftStartInput = h("input", { type: "date", value: draft.draft_start_date, disabled: !editable, id: "draftStartInput",
       oninput: function (e) { draft.draft_start_date = e.target.value; } });
@@ -2841,6 +3563,45 @@
         }
       }, (c === "promo" ? "🎨 " : "🖥️ ") + catLabel(c)));
     });
+
+    // 업무 성격(유형)
+    var typeSel = h("select", { id: "taskTypeSelect", disabled: !editable, onchange: function (e) { draft.task_type = e.target.value; } });
+    typeSel.appendChild(h("option", { value: "" }, "업무 성격 없음"));
+    var typeNames = [];
+    (D.task_type_templates || []).forEach(function (tt) {
+      typeNames.push(tt.name);
+      typeSel.appendChild(h("option", { value: tt.name }, tt.name + (tt.subtasks.length ? " · 기본 하위업무 " + tt.subtasks.length + "개" : " · 단독 업무")));
+    });
+    if (draft.task_type && typeNames.indexOf(draft.task_type) < 0) typeSel.appendChild(h("option", { value: draft.task_type }, draft.task_type));
+    typeSel.value = draft.task_type;
+
+    // 요청 부서 / 수정 회차
+    var deptInput = h("input", { type: "text", id: "taskDeptInput", list: "deptSuggestList", value: draft.request_dept, maxlength: "40", disabled: !editable,
+      placeholder: "예) 고교부", oninput: function (e) { draft.request_dept = e.target.value; } });
+    var revInput = h("input", { type: "number", id: "taskRevisionInput", min: "0", max: "99", value: String(draft.revision_round || 0), disabled: !editable,
+      oninput: function (e) { draft.revision_round = Math.max(0, Math.min(99, parseInt(e.target.value, 10) || 0)); } });
+
+    // 담당자 — 누구에게 맡길까요?
+    var picker = assigneePicker(draft.assignee, function (v) { draft.assignee = v; },
+      { id: "taskAssigneePicker", disabled: !editable || !ME.can_edit });
+
+    // 보류 · 딜레이 사유
+    var holdCb = h("input", { type: "checkbox", id: "taskHoldToggle", disabled: !editable });
+    holdCb.checked = !!draft.hold;
+    holdCb.addEventListener("change", function () { draft.hold = holdCb.checked; });
+    var delaySeg = h("div", { class: "seg delayseg", id: "delayKindSeg" });
+    [["", "해당 없음"], ["issue", "딜레이 이슈"], ["external", "타 파트 자료 대기"]].forEach(function (dk) {
+      var b = h("button", { type: "button", "data-delay": dk[0], "aria-pressed": (draft.delay_kind || "") === dk[0] ? "true" : "false",
+        disabled: !editable,
+        onclick: function () {
+          if (!editable) return;
+          draft.delay_kind = dk[0];
+          Array.prototype.forEach.call(delaySeg.children, function (x) { x.setAttribute("aria-pressed", x.getAttribute("data-delay") === dk[0] ? "true" : "false"); });
+        } }, dk[1]);
+      delaySeg.appendChild(b);
+    });
+    var reasonInput = h("input", { type: "text", id: "delayReasonInput", value: draft.delay_reason, maxlength: "200", disabled: !editable,
+      placeholder: "사유 (예: 고교부 최종 원고 대기, 12/22 예정)", oninput: function (e) { draft.delay_reason = e.target.value; } });
 
     // 네임태그 선택
     var tagPicker = h("div", { class: "tag-picker", id: "taskTagPicker" });
@@ -2869,55 +3630,76 @@
     var steps = h("div", { class: "steps" });
     var timeline = h("div", { class: "timeline", id: "stageTimeline" });
     function paintStage() {
-      Array.prototype.forEach.call(steps.children, function (x, j) {
-        x.setAttribute("aria-pressed", draft.stage === j ? "true" : "false");
-        if (j < draft.stage) x.classList.add("done"); else x.classList.remove("done");
+      Array.prototype.forEach.call(steps.children, function (x) {
+        var sidx = parseInt(x.getAttribute("data-idx"), 10);
+        var curPos = stagePos(draft.stage);
+        var p = stagePos(sidx);
+        x.setAttribute("aria-pressed", draft.stage === sidx ? "true" : "false");
+        if (p < curPos) x.classList.add("done"); else x.classList.remove("done");
       });
       clear(timeline);
-      for (var i = 0; i < 5; i++) {
-        var s = draft.stages[i] || {};
-        var st = i < draft.stage ? "done" : (i === draft.stage ? (i === 4 ? "done" : "now") : "todo");
+      var curPos = stagePos(draft.stage);
+      defs.forEach(function (def, pos) {
+        var s = stState(draft.stages, def.idx) || {};
+        var st = pos < curPos ? "done" : (pos === curPos ? (def.is_done ? "done" : "now") : "todo");
         var meta = "";
         if (st === "done") meta = "완료" + (s.end ? " · " + md(s.end) : (s.start ? " · " + md(s.start) : ""));
         else if (st === "now") meta = "진행 중" + (s.start ? " · 시작 " + md(s.start) : "");
         else meta = "예정";
         if (s.issue) meta += " · ⚠ 이슈";
         if (s.note) meta += " · " + s.note;
-        timeline.appendChild(h("div", { class: "tl-row " + st },
-          h("span", { class: "tl-dot", html: st === "done" ? ICON.check : (st === "now" ? "●" : String(i + 1)) }),
+        timeline.appendChild(h("div", { class: "tl-row " + st, style: st === "now" || st === "done" ? stageCss(def.idx) : null },
+          h("span", { class: "tl-dot", html: st === "done" ? ICON.check : (st === "now" ? "●" : String(pos + 1)) }),
           h("div", { style: "min-width:0" },
-            h("div", { class: "tl-name", text: stageLabel(i) }),
+            h("div", { class: "tl-name", text: def.name }),
             h("div", { class: "tl-meta", text: meta })
           )
         ));
-      }
+      });
     }
-    STAGE_KEYS.forEach(function (k, i) {
+    defs.forEach(function (def, pos) {
       steps.appendChild(h("button", {
-        type: "button", class: "st" + i, id: "stageStep" + i,
-        "aria-pressed": draft.stage === i ? "true" : "false",
+        type: "button", class: (pos === 4 ? "st4" : "st" + pos) + " " + stageClass(def.idx), id: "stageStep" + def.idx, "data-idx": String(def.idx),
+        style: stageCss(def.idx), "aria-pressed": draft.stage === def.idx ? "true" : "false",
         onclick: function (e) {
           e.stopPropagation();
-          if (!editable || draft.stage === i) return;
-          draft.stage = i;
-          autoStage(draft.stages, i, TODAY);
+          if (!editable || draft.stage === def.idx) return;
+          draft.stage = def.idx;
+          autoStage(draft.stages, def.idx, TODAY);
           paintStage();
         }
-      }, (i + 1) + ". " + stageLabel(i)));
+      }, (pos + 1) + ". " + def.name));
     });
     paintStage();
+
+    var dl = h("datalist", { id: "deptSuggestList" });
+    DEPT_SUGGEST.forEach(function (d) { dl.appendChild(h("option", { value: d })); });
+    box.appendChild(dl);
 
     box.appendChild(h("div", { class: "card-box stack", style: "margin-top:12px" },
       h("label", { class: "fld" }, h("span", { text: "업무명" }), titleInput),
       h("div", { class: "subhead", text: "디자인 갈래" }),
       catRow,
       h("div", { class: "row", style: "margin-top:10px" },
-        h("label", { class: "fld grow" }, h("span", { text: "사이트" }), siteSel),
-        h("label", { class: "fld grow" }, h("span", { text: "담당자" + (editable && !ME.can_edit ? " (본인만)" : "") }), whoSel)
+        h("label", { class: "fld grow" }, h("span", { text: "업무 성격 · 유형" }), typeSel),
+        h("label", { class: "fld grow" }, h("span", { text: "사이트" }), siteSel)
       ),
+      h("div", { class: "row" },
+        h("label", { class: "fld grow" }, h("span", { text: "요청 부서" }), deptInput),
+        h("label", { class: "fld revfld" }, h("span", { text: "수정 회차" }), h("div", { class: "revwrap" }, revInput, h("span", { class: "tiny muted", text: "회차" })))
+      ),
+      h("div", { class: "subhead", text: "누구에게 맡길까요?" + (editable && !ME.can_edit ? " (담당자 변경은 본인만)" : "") }),
+      picker.el,
       h("div", { class: "row" },
         h("label", { class: "fld grow" }, h("span", { text: "시안 시작일" }), draftStartInput),
         h("label", { class: "fld grow" }, h("span", { text: "완료 예정일" }), dueInput)
+      ),
+      h("div", { class: "subhead", text: "상태 · 일정 사유" }),
+      h("div", { class: "flagbox" },
+        h("label", { class: "flagline" }, holdCb, h("span", { class: "flagtitle", text: "보류(일정 멈춤)" }), h("span", { class: "tiny muted", text: "일정을 멈추고 지연·마감임박 집계에서 뺍니다" })),
+        h("div", { class: "subhead", style: "margin-top:6px", text: "딜레이 구분" }),
+        delaySeg,
+        h("label", { class: "fld", style: "margin-top:8px" }, h("span", { text: "보류 · 딜레이 사유" }), reasonInput)
       ),
       h("div", { class: "subhead", text: "네임태그 · 툴팁" }),
       tagPicker,
@@ -2926,6 +3708,80 @@
       h("p", { class: "tiny muted", style: "margin:8px 0 4px", text: "단계를 누르면 이전 단계가 자동으로 완료 처리되고 완료 날짜가 기록됩니다. 날짜 입력은 시안 시작일·완료 예정일 두 가지만 사용합니다." }),
       timeline
     ));
+
+    // --- 하위업무(체크리스트) 카드
+    var subWrap = h("div", { id: "subtaskBox" });
+    function paintSubtasks() {
+      clear(subWrap);
+      var tt = taskById(draft.id) || t;
+      var list = tt.subtasks || [];
+      var st = subStats(tt);
+      subWrap.appendChild(h("div", { class: "row", style: "gap:8px;align-items:center" },
+        h("b", { text: "☑ 하위업무" }),
+        list.length
+          ? h("span", { class: "substate has", id: "subtaskState", text: "하위작업 있음 · " + st.done + "/" + st.total + " 완료" })
+          : h("span", { class: "substate solo", id: "subtaskState", text: "단독 업무 · 하위업무 없음" })
+      ));
+      if (list.length) {
+        subWrap.appendChild(h("div", { class: "pbar", style: "margin:8px 0 2px" }, h("i", { style: "width:" + Math.round(st.done / st.total * 100) + "%" })));
+        var ul = h("div", { class: "subtask-list" });
+        list.forEach(function (s) {
+          var canCheck = canWriteBoard();
+          ul.appendChild(h("div", { class: "subtask-row" + (s.done ? " done" : ""), "data-subtask": s.id },
+            h("button", { type: "button", class: "subcheck" + (s.done ? " on" : ""), disabled: !canCheck, "aria-pressed": s.done ? "true" : "false",
+              "aria-label": (s.done ? "완료 해제: " : "완료 체크: ") + s.title,
+              onclick: function () {
+                if (!canCheck) return;
+                api("PATCH", "api/subtasks/" + encodeURIComponent(s.id), { done: !s.done, task_id: draft.id }).then(function (r) {
+                  if (!r.ok) return toast(r.message);
+                  paintSubtasks();
+                });
+              } }, s.done ? "✓" : ""),
+            h("span", { class: "subtask-title", text: s.title }),
+            editable ? h("button", { type: "button", class: "subtask-del", "aria-label": "하위업무 삭제: " + s.title, title: "하위업무 삭제",
+              onclick: function () {
+                api("DELETE", "api/subtasks/" + encodeURIComponent(s.id) + "/" + encodeURIComponent(draft.id)).then(function (r) {
+                  if (!r.ok) return toast(r.message);
+                  toast("하위업무를 삭제했습니다"); paintSubtasks();
+                });
+              } }, "✕") : null
+          ));
+        });
+        subWrap.appendChild(ul);
+      }
+      // 업무 성격 템플릿 불러오기
+      var tpl = null;
+      (D.task_type_templates || []).forEach(function (x) { if (x.name === tt.task_type) tpl = x; });
+      if (tpl && tpl.subtasks && tpl.subtasks.length && canWriteBoard()) {
+        var existing = list.map(function (s) { return s.title; });
+        var addMissing = tpl.subtasks.filter(function (x) { return existing.indexOf(x) < 0; });
+        if (addMissing.length) {
+          subWrap.appendChild(h("button", { type: "button", class: "btn small add-dash subtpl-btn", id: "applyTemplateBtn",
+            "data-type": tpl.name,
+            onclick: function () {
+              api("POST", "api/tasks/" + encodeURIComponent(draft.id) + "/subtasks", { items: addMissing }).then(function (r) {
+                if (!r.ok) return toast(r.message);
+                toast("업무 성격 기본 하위업무를 추가했습니다"); paintSubtasks();
+              });
+            } }, "＋ " + tpl.name + " 기본 하위업무 불러오기 (" + addMissing.join(", ") + ")"));
+        }
+      }
+      if (canWriteBoard()) {
+        var inp = h("input", { type: "text", id: "subtaskAddInput", placeholder: "새 하위업무 (예: 모바일 화면 작업)", maxlength: "80", style: "flex:1 1 180px;min-width:0" });
+        var addFn = function () {
+          var v = inp.value.trim();
+          if (!v) return toast("하위업무 내용을 입력하세요");
+          api("POST", "api/tasks/" + encodeURIComponent(draft.id) + "/subtasks", { title: v }).then(function (r) {
+            if (!r.ok) return toast(r.message);
+            inp.value = ""; paintSubtasks(); toast("하위업무를 추가했습니다");
+          });
+        };
+        inp.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); addFn(); } });
+        subWrap.appendChild(h("div", { class: "subtask-add" }, inp, h("button", { type: "button", class: "btn primary small", id: "subtaskAddBtn", onclick: addFn }, "추가")));
+      }
+    }
+    paintSubtasks();
+    box.appendChild(h("div", { class: "card-box stack", style: "margin-top:12px", id: "taskSubtasks" }, subWrap));
 
     if (editable) {
       var delBtn = h("button", { class: "btn danger", text: "업무 삭제", id: "taskDeleteBtn" });
@@ -2948,7 +3804,9 @@
           var payload = {
             title: draft.title, site: draft.site, category: draft.category, assignee: editable ? draft.assignee : t.assignee,
             priority: draft.priority, draft_start_date: draft.draft_start_date, due: draft.due,
-            stage: draft.stage, tags: draft.tags, stages: draft.stages
+            stage: draft.stage, tags: draft.tags, stages: draft.stages,
+            request_dept: draft.request_dept, revision_round: draft.revision_round, task_type: draft.task_type,
+            hold: draft.hold, delay_kind: draft.delay_kind, delay_reason: draft.delay_reason
           };
           api("PATCH", "api/tasks/" + encodeURIComponent(draft.id), payload).then(function (r) {
             if (!r.ok) return toast(r.message);
@@ -2963,90 +3821,126 @@
         text: "이 업무를 수정할 권한이 없습니다 (보기 전용)." }));
     }
 
-    // 코멘트
-    var cmtList = h("div", { id: "taskComments" }, h("div", { class: "tiny muted", text: "불러오는 중…" }));
-    var cmtInput = h("textarea", { id: "commentInput", placeholder: canWriteBoard() ? "코멘트를 입력하세요" : "쓰기 권한이 없습니다", maxlength: "2000", disabled: !canWriteBoard(), style: "min-height:70px" });
-    function renderComments(comments) {
-      clear(cmtList);
-      if (!comments || !comments.length) {
-        cmtList.appendChild(h("div", { class: "tiny muted", text: "아직 코멘트가 없습니다." }));
+    // --- 타임라인(코멘트 + 활동 로그) + 말머리 필터
+    var allComments = [];
+    var allLogs = [];
+    var tlCat = "all";
+    var draftCommentCat = "피드백";
+    var tlFilterEl = h("div", { class: "fchips tl-filter", id: "timelineFilter", role: "group", "aria-label": "타임라인 말머리 필터" });
+    var tlListEl = h("div", { id: "taskTimeline" }, h("div", { class: "tiny muted", text: "불러오는 중…" }));
+    var cmtCatChips = h("div", { class: "tag-picker", id: "commentCats", role: "group", "aria-label": "코멘트 말머리" });
+    function paintCommentCats() {
+      clear(cmtCatChips);
+      TL_CATS.forEach(function (cat) {
+        var on = draftCommentCat === cat;
+        cmtCatChips.appendChild(h("button", {
+          type: "button", class: "tag-opt tl-cat-opt cat-" + tlCatSlug(cat), "data-cat": cat, "aria-pressed": on ? "true" : "false",
+          onclick: function () { draftCommentCat = cat; paintCommentCats(); }
+        }, cat));
+      });
+    }
+    function paintTimeline() {
+      var entries = [];
+      (allComments || []).forEach(function (c) { entries.push({ kind: "comment", time: c.created_at || "", cat: c.category || "피드백", c: c }); });
+      (allLogs || []).forEach(function (l) { entries.push({ kind: "log", time: l.created_at || "", cat: logCatOf(l), l: l }); });
+      entries.sort(function (a, b) { return a.time < b.time ? 1 : (a.time > b.time ? -1 : 0); });
+      clear(tlFilterEl);
+      [{ v: "all", label: "전체" }].concat(TL_CATS.map(function (c) { return { v: c, label: c }; })).forEach(function (cc) {
+        var n = cc.v === "all" ? entries.length : entries.filter(function (e) { return e.cat === cc.v; }).length;
+        tlFilterEl.appendChild(h("button", { type: "button", class: "fchip tlchip", "data-tlcat": cc.v,
+          "aria-pressed": tlCat === cc.v ? "true" : "false",
+          onclick: function () { tlCat = cc.v; paintTimeline(); } }, cc.label + " ", h("span", { class: "n", text: String(n) })));
+      });
+      clear(tlListEl);
+      if (!entries.length) {
+        tlListEl.appendChild(h("div", { class: "tiny muted", text: "아직 타임라인 기록이 없습니다. 코멘트를 남기거나 업무를 수정하면 자동으로 기록됩니다." }));
         return;
       }
-      comments.forEach(function (c) {
-        var canDel = c.author_id === ME.user_id || isAdmin();
-        cmtList.appendChild(h("div", { class: "cmt", "data-comment": c.id },
-          avatarNode(c.author, "xs"),
-          h("div", { class: "cmt-main" },
-            h("div", { class: "cmt-head" },
-              h("b", { text: c.author || "팀원" }), h("span", { text: tsLabel(c.created_at) }),
-              canDel ? h("button", { class: "btn small ghost cmt-del", style: "min-height:0;padding:2px 6px;font-size:11.5px;color:var(--muted)", text: "삭제",
-                onclick: function () {
-                  api("DELETE", "api/comments/" + encodeURIComponent(c.id) + "/" + encodeURIComponent(draft.id)).then(function (r) {
-                    if (!r.ok) return toast(r.message);
-                    renderComments(r.data.comments);
-                  });
-                } }) : null
-            ),
-            h("div", { class: "cmt-body", text: c.body })
-          )
-        ));
+      var visible = entries.filter(function (e) { return tlCat === "all" || e.cat === tlCat; });
+      if (!visible.length) {
+        tlListEl.appendChild(h("div", { class: "tiny muted", text: "‘" + tlCat + "’ 말머리 기록이 없습니다." }));
+        return;
+      }
+      visible.forEach(function (e) {
+        if (e.kind === "comment") {
+          var c = e.c;
+          var canDel = c.author_id === ME.user_id || isAdmin();
+          tlListEl.appendChild(h("div", { class: "cmt tl-item", "data-comment": c.id, "data-cat": e.cat },
+            avatarNode(c.author, "xs"),
+            h("div", { class: "cmt-main" },
+              h("div", { class: "cmt-head" },
+                h("b", { text: c.author || "팀원" }),
+                h("span", { class: "tl-cat cat-" + tlCatSlug(e.cat), text: e.cat }),
+                h("span", { text: tsLabel(c.created_at) }),
+                canDel ? h("button", { class: "btn small ghost cmt-del", style: "min-height:0;padding:2px 6px;font-size:11.5px;color:var(--muted)", text: "삭제",
+                  onclick: function () {
+                    api("DELETE", "api/comments/" + encodeURIComponent(c.id) + "/" + encodeURIComponent(draft.id)).then(function (r) {
+                      if (!r.ok) return toast(r.message);
+                      allComments = r.data.comments || [];
+                      paintTimeline();
+                    });
+                  } }) : null
+              ),
+              h("div", { class: "cmt-body", text: c.body })
+            )
+          ));
+        } else {
+          var l = e.l;
+          tlListEl.appendChild(h("div", { class: "logrow tl-item", "data-action": l.action, "data-cat": e.cat },
+            h("span", { class: "log-ic " + (l.action || ""), html: logIconOf(l.action) }),
+            h("span", { class: "who", text: l.actor }),
+            h("span", { class: "what", text: l.detail }),
+            h("span", { class: "tl-cat cat-" + tlCatSlug(e.cat), text: e.cat }),
+            h("span", { class: "when", text: tsLabel(l.created_at) })
+          ));
+        }
       });
     }
-    function loadComments() {
-      api("GET", "api/tasks/" + encodeURIComponent(draft.id) + "/comments").then(function (r) {
-        if (!r.ok) { clear(cmtList); cmtList.appendChild(h("div", { class: "tiny muted", text: r.message })); return; }
-        renderComments(r.data.comments);
+    function loadTimeline() {
+      Promise.all([
+        api("GET", "api/tasks/" + encodeURIComponent(draft.id) + "/comments"),
+        api("GET", "api/tasks/" + encodeURIComponent(draft.id) + "/logs")
+      ]).then(function (rs) {
+        allComments = (rs[0] && rs[0].ok) ? (rs[0].data.comments || []) : [];
+        allLogs = (rs[1] && rs[1].ok) ? (rs[1].data.logs || []) : [];
+        paintTimeline();
       });
     }
+    var cmtInput = h("textarea", { id: "commentInput", placeholder: canWriteBoard() ? "코멘트를 입력하세요 (Ctrl+Enter로 등록)" : "쓰기 권한이 없습니다", maxlength: "2000", disabled: !canWriteBoard(), style: "min-height:70px" });
     function addComment() {
       var txt = cmtInput.value.trim();
       if (!txt) return toast("코멘트 내용을 입력하세요");
-      api("POST", "api/tasks/" + encodeURIComponent(draft.id) + "/comments", { body: txt }).then(function (r) {
+      api("POST", "api/tasks/" + encodeURIComponent(draft.id) + "/comments", { body: txt, category: draftCommentCat }).then(function (r) {
         if (!r.ok) return toast(r.message);
         cmtInput.value = "";
-        renderComments(r.data.comments);
-        toast("코멘트를 등록했습니다");
+        allComments = r.data.comments || [];
+        paintTimeline();
+        toast("코멘트를 등록했습니다 (" + draftCommentCat + ")");
       });
     }
     cmtInput.addEventListener("keydown", function (e) {
       if ((e.ctrlKey || e.metaKey) && e.key === "Enter") addComment();
     });
-    box.appendChild(h("div", { class: "card-box stack", style: "margin-top:12px" },
-      h("div", { class: "row" }, h("b", { text: "💬 코멘트" }), h("span", { class: "tiny muted", text: "업무에 대한 대화·메모" })),
-      cmtList,
+    paintCommentCats();
+    paintTimeline();
+    box.appendChild(h("div", { class: "card-box stack", style: "margin-top:12px", id: "taskTimelineBox" },
+      h("div", { class: "row" }, h("b", { text: "🕘 타임라인 · 코멘트" }), h("span", { class: "tiny muted", text: "자동 기록 + 코멘트 · 최신순" })),
+      tlFilterEl,
+      tlListEl,
+      h("div", { class: "hr", style: "margin:10px 0 4px" }),
+      h("div", { class: "subhead", text: "코멘트 말머리" }),
+      cmtCatChips,
       cmtInput,
       h("div", { class: "row" }, h("button", { class: "btn primary small", id: "commentAddBtn", disabled: !canWriteBoard(), onclick: addComment }, "코멘트 등록"))
     ));
-    loadComments();
-
-    // 활동 로그
-    var logList = h("div", { id: "taskLogs" }, h("div", { class: "tiny muted", text: "불러오는 중…" }));
-    api("GET", "api/tasks/" + encodeURIComponent(draft.id) + "/logs").then(function (r) {
-      clear(logList);
-      if (!r.ok) { logList.appendChild(h("div", { class: "tiny muted", text: r.message })); return; }
-      var logs = r.data.logs || [];
-      if (!logs.length) { logList.appendChild(h("div", { class: "tiny muted", text: "아직 활동 기록이 없습니다. 업무 생성·단계 이동·날짜·담당자·태그 변경이 자동으로 기록됩니다." })); return; }
-      logs.forEach(function (l) {
-        var ic = l.action === "stage" || l.action === "create" ? (l.action === "create" ? ICON.done : ICON.check) : (l.action === "tags" ? ICON.tag : (l.action === "date" ? ICON.clock : ICON.history));
-        logList.appendChild(h("div", { class: "logrow", "data-action": l.action },
-          h("span", { class: "log-ic " + l.action, html: ic }),
-          h("span", { class: "who", text: l.actor }),
-          h("span", { class: "what", text: l.detail }),
-          h("span", { class: "when", text: tsLabel(l.created_at) })
-        ));
-      });
-    });
-    box.appendChild(h("div", { class: "card-box stack", style: "margin-top:12px" },
-      h("div", { class: "row" }, h("b", { text: "🕘 활동 로그" }), h("span", { class: "tiny muted", text: "자동 기록 · 최신순" })),
-      logList
-    ));
+    loadTimeline();
   }
 
   function openNewTask(stageIdx) {
     var body = h("div");
     var box = openSheet("업무 등록", body);
     var titleInput = h("input", { type: "text", id: "newTitle", placeholder: "예) [고교] 1월 프로모션 배너", maxlength: "200" });
-    var siteSel = h("select");
+    var siteSel = h("select", { id: "newSite" });
     D.sites.forEach(function (s) { siteSel.appendChild(h("option", { value: s }, s)); });
     var cat = "ui";
     var catRow = h("div", { class: "seg" });
@@ -3056,10 +3950,50 @@
         onclick: function () { cat = c; Array.prototype.forEach.call(catRow.children, function (b, i) { b.setAttribute("aria-pressed", (i === 0 ? "promo" : "ui") === c ? "true" : "false"); }); }
       }, (c === "promo" ? "🎨 " : "🖥️ ") + catLabel(c)));
     });
-    var whoSel = h("select");
-    whoSel.appendChild(h("option", { value: "" }, "담당 미지정"));
-    D.members.forEach(function (m) { whoSel.appendChild(h("option", { value: m.name }, m.name)); });
-    if (ME.name) whoSel.value = ME.name;
+
+    // 업무 성격(유형) + 기본 하위업무 템플릿
+    var typeSel = h("select", { id: "newTaskType" });
+    typeSel.appendChild(h("option", { value: "" }, "선택 안 함 (직접 설정)"));
+    (D.task_type_templates || []).forEach(function (tt) {
+      typeSel.appendChild(h("option", { value: tt.name }, tt.name + (tt.subtasks.length ? " · 기본 하위업무 " + tt.subtasks.length + "개" : " · 단독 업무")));
+    });
+    var subList = [];
+    var subBox = h("div", { class: "subedit", id: "newSubtasks" });
+    function paintSubEdit() {
+      clear(subBox);
+      subBox.appendChild(h("div", { class: "row", style: "gap:8px;align-items:center" },
+        subList.length
+          ? h("span", { class: "substate has", id: "newSubState", text: "하위작업 있음 · " + subList.length + "개" })
+          : h("span", { class: "substate solo", id: "newSubState", text: "단독 업무 · 하위업무 없음" })
+      ));
+      subList.forEach(function (tt, i) {
+        var inp = h("input", { type: "text", class: "subedit-input", value: tt, maxlength: "80", "aria-label": "하위업무 " + (i + 1),
+          oninput: function (e) { subList[i] = e.target.value; } });
+        subBox.appendChild(h("div", { class: "subedit-row" },
+          h("span", { class: "subprev-box", text: "" }),
+          inp,
+          h("button", { type: "button", class: "subtask-del", "aria-label": "하위업무 삭제", onclick: function () { subList.splice(i, 1); paintSubEdit(); } }, "✕")
+        ));
+      });
+      subBox.appendChild(h("button", { type: "button", class: "btn small add-dash", id: "newSubAddBtn",
+        onclick: function () { subList.push(""); paintSubEdit(); var ins = subBox.querySelectorAll(".subedit-input"); if (ins.length) ins[ins.length - 1].focus(); } }, "＋ 하위업무 추가"));
+    }
+    function applyTemplate(name) {
+      var tpl = null;
+      (D.task_type_templates || []).forEach(function (x) { if (x.name === name) tpl = x; });
+      subList = tpl ? tpl.subtasks.slice() : [];
+      paintSubEdit();
+      if (tpl) toast(tpl.subtasks.length ? ("‘" + name + "’ 기본 하위업무 " + tpl.subtasks.length + "개를 채웠습니다") : ("‘" + name + "’은(는) 단독 업무로 하위업무가 없습니다"));
+    }
+    typeSel.addEventListener("change", function () { applyTemplate(typeSel.value); });
+    paintSubEdit();
+
+    var deptInput = h("input", { type: "text", id: "newRequestDept", list: "deptSuggestList", placeholder: "예) 고교부 (직접 입력 가능)", maxlength: "40" });
+    var revInput = h("input", { type: "number", id: "newRevisionRound", min: "0", max: "99", value: "0", style: "max-width:110px" });
+
+    var assignee = ME.name || "";
+    var picker = assigneePicker(assignee, function (v) { assignee = v; }, { id: "assigneePicker" });
+
     var draftStartInput = h("input", { type: "date", id: "newDraftStart" });
     var dueInput = h("input", { type: "date", id: "newDue" });
     var tags = [];
@@ -3081,16 +4015,29 @@
       if (!D.name_tags || !D.name_tags.length) tagPicker.appendChild(h("span", { class: "tiny muted", text: "등록된 네임태그가 없습니다." }));
     }
     paintTagPicker();
-    var stg = parseInt(stageIdx || 0, 10) || 0;
+    var stg = parseInt(stageIdx, 10);
+    if (isNaN(stg) || !stageDef(stg)) stg = firstStageIdx();
+
+    var dl = h("datalist", { id: "deptSuggestList" });
+    DEPT_SUGGEST.forEach(function (d) { dl.appendChild(h("option", { value: d })); });
+    body.appendChild(dl);
 
     box.appendChild(h("div", { class: "card-box stack" },
       h("label", { class: "fld" }, h("span", { text: "업무명" }), titleInput),
       h("div", { class: "subhead", text: "디자인 갈래" }),
       catRow,
       h("div", { class: "row", style: "margin-top:10px" },
-        h("label", { class: "fld grow" }, h("span", { text: "사이트" }), siteSel),
-        h("label", { class: "fld grow" }, h("span", { text: "담당자" }), whoSel)
+        h("label", { class: "fld grow" }, h("span", { text: "업무 성격 · 유형 (기본 하위업무 자동 채움)" }), typeSel),
+        h("label", { class: "fld grow" }, h("span", { text: "사이트" }), siteSel)
       ),
+      h("div", { class: "subhead", text: "하위업무 (체크리스트)" }),
+      subBox,
+      h("div", { class: "row" },
+        h("label", { class: "fld grow" }, h("span", { text: "요청 부서" }), deptInput),
+        h("label", { class: "fld revfld" }, h("span", { text: "수정 회차" }), h("div", { class: "revwrap" }, revInput, h("span", { class: "tiny muted", text: "회차" })))
+      ),
+      h("div", { class: "subhead", text: "누구에게 맡길까요?" }),
+      picker.el,
       h("div", { class: "row" },
         h("label", { class: "fld grow" }, h("span", { text: "시안 시작일" }), draftStartInput),
         h("label", { class: "fld grow" }, h("span", { text: "완료 예정일" }), dueInput)
@@ -3105,10 +4052,14 @@
         if (!titleInput.value.trim()) return toast("업무명을 입력하세요");
         var stages = emptyStages();
         autoStage(stages, stg, TODAY);
+        var subTitles = subList.map(function (x) { return String(x).trim(); }).filter(Boolean);
         var postBody = {
           title: titleInput.value.trim(), site: siteSel.value, category: cat,
-          assignee: whoSel.value, due: dueInput.value, draft_start_date: draftStartInput.value,
-          stage: stg, stages: stages, tags: tags, source: "board"
+          assignee: assignee, due: dueInput.value, draft_start_date: draftStartInput.value,
+          stage: stg, stages: stages, tags: tags, source: "board",
+          task_type: typeSel.value, request_dept: deptInput.value,
+          revision_round: parseInt(revInput.value, 10) || 0,
+          subtasks: subTitles
         };
         api("POST", "api/tasks", postBody).then(function (r) {
           if (!r.ok) return toast(r.message);
@@ -3657,7 +4608,7 @@
   function myTasks() {
     return D.tasks.filter(function (t) { return t.assignee === ME.name; })
       .slice().sort(function (a, b) {
-        if ((a.stage === 4) !== (b.stage === 4)) return a.stage === 4 ? 1 : -1;
+        if (taskIsDone(a) !== taskIsDone(b)) return taskIsDone(a) ? 1 : -1;
         var da = a.due || "9999-99-99", db = b.due || "9999-99-99";
         if (da !== db) return da < db ? -1 : 1;
         return (a.ord || 0) - (b.ord || 0);
@@ -3669,8 +4620,8 @@
     root.appendChild(h("p", { class: "sub", text: "내 네임카드와 내 담당 업무, 휴가 현황·신청을 한곳에서 관리합니다. 팀원 네임카드는 보기만 가능하고 수정은 본인만 할 수 있습니다." }));
 
     var m = memberOf(ME.name) || { name: ME.name, duty: ME.duty, role: ME.role, email: ME.email, status_msg: "", main_sites: "", phone_ext: "", avatar_url: "" };
-    var activeCount = D.tasks.filter(function (t) { return t.assignee === ME.name && t.stage < 4; }).length;
-    var doneCount = D.tasks.filter(function (t) { return t.assignee === ME.name && t.stage === 4; }).length;
+    var activeCount = D.tasks.filter(function (t) { return t.assignee === ME.name && !taskIsDone(t); }).length;
+    var doneCount = D.tasks.filter(function (t) { return t.assignee === ME.name && taskIsDone(t); }).length;
 
     // --- 내 네임카드
     var card = h("div", { class: "card-box", id: "myNamecard" });
@@ -3775,13 +4726,13 @@
     var mt = myTasks();
     if (!mt.length) myBox.appendChild(h("div", { class: "empty", text: "담당 중인 업무가 없습니다." }));
     mt.forEach(function (t) {
-      var overdue = t.due && t.due < TODAY && t.stage < 4;
+      var nx = nextStageIdx(t.stage);
       myBox.appendChild(h("div", { class: "myrow", "data-task": t.id, onclick: function () { openTask(t.id); } },
-        h("span", { class: "badge-stage", style: "--st-bg:var(--st" + t.stage + "-bg);--st-c:var(--st" + t.stage + ")", text: stageLabel(t.stage) }),
+        h("span", { class: "badge-stage " + stageClass(t.stage), style: stageCss(t.stage), text: stageLabel(t.stage) }),
         h("span", { class: "t", text: t.title }),
         h("span", { class: "tiny muted", text: t.site }),
         h("span", { class: "dday " + ddayInfo(t).cls, text: ddayInfo(t).txt, title: t.due ? ("완료 예정일 " + t.due) : "완료 예정일 미정" }),
-        t.stage < 4 ? h("button", { class: "adv-btn", style: "width:30px;height:30px", "aria-label": "다음 단계로", title: "완료 체크 → " + stageLabel(t.stage + 1), html: ICON.check,
+        (!taskIsDone(t) && nx !== null) ? h("button", { class: "adv-btn", style: "width:30px;height:30px", "aria-label": "다음 단계로", title: "완료 체크 → " + stageLabel(nx), html: ICON.check,
           onclick: function (e) { e.stopPropagation(); advanceTask(t); } }) : null
       ));
     });
@@ -3808,7 +4759,7 @@
   }
 
   function namecardCard(mm) {
-    var cnt = D.tasks.filter(function (t) { return t.assignee === mm.name && t.stage < 4; }).length;
+    var cnt = D.tasks.filter(function (t) { return t.assignee === mm.name && !taskIsDone(t); }).length;
     return h("div", { class: "dir-card", "data-member": mm.name, tabindex: "0", role: "button",
       onclick: function () { openNamecard(mm.name); },
       onkeydown: function (e) { if (e.key === "Enter") openNamecard(mm.name); } },
@@ -3829,8 +4780,8 @@
   function openNamecard(name) {
     var mm = memberOf(name);
     if (!mm) return;
-    var cnt = D.tasks.filter(function (t) { return t.assignee === mm.name && t.stage < 4; }).length;
-    var done = D.tasks.filter(function (t) { return t.assignee === mm.name && t.stage === 4; }).length;
+    var cnt = D.tasks.filter(function (t) { return t.assignee === mm.name && !taskIsDone(t); }).length;
+    var done = D.tasks.filter(function (t) { return t.assignee === mm.name && taskIsDone(t); }).length;
     var content = h("div");
     content.appendChild(h("div", { class: "me-head", style: "margin-bottom:10px" },
       avatarNode(mm.name, "lg"),
@@ -3904,7 +4855,7 @@
       return;
     }
     root.appendChild(h("h2", { class: "page", text: "팀원 · 권한 관리" }));
-    root.appendChild(h("p", { class: "sub", text: "팀장만 보이는 화면입니다. 팀원 초대·역할(팀장/팀원/열람)·권한 토글(보기/쓰기/편집·삭제)·비밀번호 초기화·접속 차단/복구, 네임태그·툴팁과 상단 고정 알림을 관리합니다." }));
+    root.appendChild(h("p", { class: "sub", text: "팀장만 보이는 화면입니다. 팀원 초대·역할(팀장/팀원/열람)·권한 토글(보기/쓰기/편집·삭제)·비밀번호 초기화·접속 차단/복구, 진행 단계 편집, 업무 성격별 기본 하위업무 템플릿, 네임태그·툴팁과 상단 고정 알림을 관리합니다." }));
 
     var resultBox = h("div", { id: "adminResult" });
     root.appendChild(resultBox);
@@ -3917,6 +4868,53 @@
     var grid = h("div", { class: "adm-grid", id: "adminMembers" });
     D.members.forEach(function (m) { grid.appendChild(adminMemberCard(m)); });
     root.appendChild(grid);
+
+    // --- 진행 단계 편집 (팀장 전용)
+    root.appendChild(h("h2", { class: "page", text: "진행 단계 편집" }));
+    root.appendChild(h("p", { class: "sub", text: "업무 진행 단계의 이름·부제·색상·순서를 팀장이 직접 편집합니다. 새 단계는 완료 단계 바로 앞에 추가됩니다. 단계별 색상은 보드 카드·배지·타임라인에 바로 반영됩니다." }));
+    var stageBox = h("div", { class: "card-box", id: "adminStages" });
+    var sdefs = stageDefsList();
+    sdefs.forEach(function (def, pos) { stageBox.appendChild(adminStageRow(def, pos, sdefs.length)); });
+    var newStageName = h("input", { type: "text", id: "newStageName", placeholder: "새 단계 이름 (예: 컴펌)", maxlength: "24", style: "flex:1 1 120px;min-width:100px" });
+    var newStageSub = h("input", { type: "text", id: "newStageSub", placeholder: "부제 (선택)", maxlength: "40", style: "flex:1 1 120px;min-width:100px" });
+    var newStageColor = h("input", { type: "color", id: "newStageColor", value: "#7C5CFA", class: "tagcolor" });
+    stageBox.appendChild(h("div", { class: "adm-row", style: "margin-top:6px" },
+      h("span", { class: "tiny muted", style: "font-weight:800", text: "새 단계" }),
+      newStageColor, newStageName, newStageSub,
+      h("button", { type: "button", class: "btn small primary", id: "addStageBtn", onclick: function () {
+        api("POST", "api/stages", { name: newStageName.value, sub: newStageSub.value, color: newStageColor.value }).then(function (r) {
+          if (!r.ok) return toast(r.message);
+          toast("진행 단계를 추가했습니다"); render();
+        });
+      } }, "단계 추가")
+    ));
+    var ssw = h("div", { class: "row", style: "margin-top:8px" });
+    STAGE_COLORS.forEach(function (c) {
+      ssw.appendChild(h("button", { type: "button", "aria-label": "단계 색상 " + c, style: "width:24px;height:24px;min-height:0;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line);background:" + c + ";padding:0", onclick: function () { newStageColor.value = c; } }));
+    });
+    stageBox.appendChild(h("div", { class: "row", style: "margin-top:8px" }, h("span", { class: "tiny muted", text: "빠른 색상" }), ssw));
+    root.appendChild(stageBox);
+
+    // --- 업무 성격별 기본 하위업무 템플릿 (팀장 전용)
+    root.appendChild(h("h2", { class: "page", text: "업무 성격별 기본 하위업무 템플릿" }));
+    root.appendChild(h("p", { class: "sub", text: "업무를 새로 등록할 때 업무 성격(이벤트·강좌·단독 배너·단순 수정 등)을 고르면 기본 하위업무(체크리스트)가 자동으로 채워집니다. 쉼표나 줄바꿈으로 구분해 입력하세요. 비우면 단독 업무로 등록됩니다." }));
+    var typeBox = h("div", { class: "card-box", id: "adminTaskTypes" });
+    (D.task_type_templates || []).forEach(function (tt) { typeBox.appendChild(adminTypeRow(tt)); });
+    if (!(D.task_type_templates || []).length) typeBox.appendChild(h("p", { class: "tiny muted", text: "등록된 업무 성격 템플릿이 없습니다." }));
+    var newTypeName = h("input", { type: "text", id: "newTypeName", placeholder: "업무 성격 (예: 상세페이지)", maxlength: "30", style: "flex:1 1 100px;min-width:90px" });
+    var newTypeColor = h("input", { type: "color", id: "newTypeColor", value: "#7C5CFA", class: "tagcolor" });
+    var newTypeSubs = h("input", { type: "text", id: "newTypeSubs", placeholder: "기본 하위업무 (쉼표 구분 · 예: PC 시안, 모바일 화면 작업, 배너 작업)", style: "flex:2 1 220px;min-width:160px" });
+    typeBox.appendChild(h("div", { class: "adm-row", style: "margin-top:6px" },
+      h("span", { class: "tiny muted", style: "font-weight:800", text: "새 업무 성격" }),
+      newTypeColor, newTypeName, newTypeSubs,
+      h("button", { type: "button", class: "btn small primary", id: "addTypeBtn", onclick: function () {
+        api("POST", "api/task-types", { name: newTypeName.value, color: newTypeColor.value, subtasks: newTypeSubs.value }).then(function (r) {
+          if (!r.ok) return toast(r.message);
+          toast("업무 성격 템플릿을 추가했습니다"); render();
+        });
+      } }, "추가")
+    ));
+    root.appendChild(typeBox);
 
     // --- 네임태그 · 툴팁 편집
     root.appendChild(h("h2", { class: "page", text: "네임태그 · 툴팁" }));
@@ -4106,6 +5104,63 @@
     showModal("팀원 초대", content);
   }
 
+  function adminStageRow(def, pos, total) {
+    var nameI = h("input", { type: "text", value: def.name, maxlength: "24", style: "flex:1 1 110px;min-width:90px", "aria-label": "단계 이름" });
+    var subI = h("input", { type: "text", value: def.sub, maxlength: "40", placeholder: "부제 (예: 검수·검토)", style: "flex:1 1 120px;min-width:90px", "aria-label": "단계 부제" });
+    var colorI = h("input", { type: "color", value: /^#[0-9a-fA-F]{6}$/.test(def.color) ? def.color : "#7C5CFA", class: "tagcolor", "aria-label": "단계 색상" });
+    return h("div", { class: "adm-row stage-row", "data-stage-idx": String(def.idx) },
+      h("span", { class: "stage-ord", text: String(pos + 1) }),
+      colorI, nameI, subI,
+      def.is_done ? h("span", { class: "chip okchip", text: "완료 단계" }) : null,
+      h("button", { type: "button", class: "btn small", "data-act": "up", disabled: pos === 0, title: "위로", onclick: function () { moveStage(def.idx, -1); } }, "↑"),
+      h("button", { type: "button", class: "btn small", "data-act": "down", disabled: pos === total - 1, title: "아래로", onclick: function () { moveStage(def.idx, 1); } }, "↓"),
+      h("button", { type: "button", class: "btn small", "data-act": "save", onclick: function () {
+        api("PATCH", "api/stages/" + encodeURIComponent(def.idx), { name: nameI.value, sub: subI.value, color: colorI.value }).then(function (r) {
+          if (!r.ok) return toast(r.message);
+          toast("진행 단계를 저장했습니다"); render();
+        });
+      } }, "저장"),
+      def.is_done ? null : h("button", { type: "button", class: "btn small danger", "data-act": "delete", onclick: function () {
+        confirmDialog("단계 삭제", "'" + def.name + "' 단계를 삭제합니다. 이 단계에 업무가 있으면 삭제할 수 없습니다.", "삭제", true, function () {
+          api("DELETE", "api/stages/" + encodeURIComponent(def.idx)).then(function (r) {
+            if (!r.ok) return toast(r.message);
+            toast("진행 단계를 삭제했습니다"); render();
+          });
+        });
+      } }, "삭제")
+    );
+  }
+  function moveStage(idx, dir) {
+    api("POST", "api/stages/" + encodeURIComponent(idx) + "/move", { dir: dir }).then(function (r) {
+      if (!r.ok) return toast(r.message);
+      toast("단계 순서를 변경했습니다"); render();
+    });
+  }
+
+  function adminTypeRow(tt) {
+    var nameI = h("input", { type: "text", value: tt.name, maxlength: "30", style: "flex:1 1 90px;min-width:80px", "aria-label": "업무 성격 이름" });
+    var colorI = h("input", { type: "color", value: /^#[0-9a-fA-F]{6}$/.test(tt.color) ? tt.color : "#7C5CFA", class: "tagcolor", "aria-label": "색상" });
+    var subI = h("input", { type: "text", value: tt.subtasks.join(", "), placeholder: "기본 하위업무 (쉼표 구분 · 비우면 단독 업무)", style: "flex:2 1 220px;min-width:160px", "aria-label": "기본 하위업무" });
+    return h("div", { class: "adm-row type-row", "data-type": tt.id },
+      colorI, nameI, subI,
+      h("span", { class: "chip line", text: tt.subtasks.length ? "하위업무 " + tt.subtasks.length + "개" : "단독 업무" }),
+      h("button", { type: "button", class: "btn small", "data-act": "save", onclick: function () {
+        api("PATCH", "api/task-types/" + encodeURIComponent(tt.id), { name: nameI.value, color: colorI.value, subtasks: subI.value }).then(function (r) {
+          if (!r.ok) return toast(r.message);
+          toast("업무 성격 템플릿을 저장했습니다"); render();
+        });
+      } }, "저장"),
+      h("button", { type: "button", class: "btn small danger", "data-act": "delete", onclick: function () {
+        confirmDialog("업무 성격 삭제", "'" + tt.name + "' 템플릿을 삭제합니다. 이미 등록된 업무의 하위업무는 그대로 남습니다.", "삭제", true, function () {
+          api("DELETE", "api/task-types/" + encodeURIComponent(tt.id)).then(function (r) {
+            if (!r.ok) return toast(r.message);
+            toast("업무 성격 템플릿을 삭제했습니다"); render();
+          });
+        });
+      } }, "삭제")
+    );
+  }
+
   function adminTagRow(tg) {
     var colorI = h("input", { type: "color", value: /^#[0-9a-fA-F]{6}$/.test(tg.color) ? tg.color : "#3B6CF6", class: "tagcolor" });
     var labelI = h("input", { type: "text", value: tg.label, maxlength: "24", style: "flex:1 1 110px;min-width:90px", "aria-label": "태그 이름" });
@@ -4162,7 +5217,7 @@
       return;
     }
     root.appendChild(h("h2", { class: "page", text: "프로그램 설정" }));
-    root.appendChild(h("p", { class: "sub", text: "팀장 전용 화면입니다. 팀원·권한 관리는 [팀원 · 권한 관리] 탭에서, 평가·근태·평가보고서는 팀장 전용 별도 앱에서 관리합니다." }));
+    root.appendChild(h("p", { class: "sub", text: "팀장 전용 화면입니다. 팀원·권한 관리와 진행 단계 편집·업무 성격별 하위업무 템플릿은 [팀원 · 권한 관리] 탭에서, 평가·근태·평가보고서는 팀장 전용 별도 앱에서 관리합니다." }));
 
     var base = h("input", { type: "text", inputmode: "numeric", value: String(D.settings.annual_base || 16) });
     var phr = h("input", { type: "text", inputmode: "numeric", value: String(D.settings.hours_per_day || 8) });
