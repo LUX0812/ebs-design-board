@@ -2073,6 +2073,13 @@
     var del = await sb.from("workflow_stages").delete().eq("idx", idx);
     if (del.error) throw del.error;
     var defs = await fetchWorkflowStages();
+    for (var k = 0; k < defs.length; k++) {
+      if (defs[k].ord !== k) {
+        var u = await sb.from("workflow_stages").update({ ord: k }).eq("idx", defs[k].idx);
+        if (u.error) throw u.error;
+      }
+    }
+    defs = await fetchWorkflowStages();
     if (D) D.stage_defs = defs;
     return { ok: true, status: 200, data: { stage_defs: defs } };
   }
