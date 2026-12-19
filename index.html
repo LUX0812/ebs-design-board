@@ -2712,14 +2712,14 @@
     root.appendChild(mTable);
 
     // connected users
-    root.appendChild(h("div", { class: "subhead", text: "접속자 (초대된 픽클 사용자)" }));
+    root.appendChild(h("div", { class: "subhead", text: "접속자 (웹 접속 기기)" }));
     var uBox2 = h("div", { class: "card-box" }, h("p", { class: "tiny muted", text: "불러오는 중입니다…" }));
     root.appendChild(uBox2);
     api("GET", "api/owner/users").then(function (r) {
       clear(uBox2);
       if (!r.ok) { uBox2.appendChild(h("p", { class: "tiny muted", text: r.message })); return; }
       if (!r.data.users.length) {
-        uBox2.appendChild(h("p", { class: "tiny muted", text: "아직 초대한 팀원이 접속하지 않았습니다. 공유는 앱의 ⋯ 메뉴에서 초대합니다." }));
+        uBox2.appendChild(h("p", { class: "tiny muted", text: "아직 접속한 기기가 없습니다." }));
         return;
       }
       r.data.users.forEach(function (u) {
