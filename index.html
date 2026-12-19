@@ -940,6 +940,15 @@
 
   /* ---- 상단 알림 배너: 라벤더 그라데이션 + 오늘 하루 보지 않기 ---- */
   .alertbanner{background:linear-gradient(180deg,#EDE9FE 0%,#F5F3FF 100%);border:1px solid #DDD3FB;border-radius:18px;padding:14px 18px 15px;box-shadow:var(--shadow-sm)}
+  .alertbanner .ab-tag{flex:0 0 auto;display:inline-flex;align-items:center;font-size:11px;font-weight:700;line-height:1.3;border-radius:999px;padding:4px 10px;white-space:nowrap;border:0;box-shadow:none;margin:0;height:auto;min-height:0}
+  .alertbanner .ab-tag.urgent{background:#FFE8EA;color:#D93848}
+  .alertbanner .ab-tag.notice{background:#EFEAFF;color:#6243E8}
+  .alertbanner .ab-tag.leave{background:#EFEAFF;color:#6243E8}
+  .alertbanner .ab-tag.due{background:#FFF0E1;color:#C25E00}
+  .alertbanner .ab-tag.late{background:#FFE8EA;color:#D93848}
+  .tag-opt{position:relative}
+  .tag-opt[data-tip]:hover::after,.tag-opt[data-tip]:focus::after{content:attr(data-tip);position:absolute;left:50%;transform:translateX(-50%);bottom:calc(100% + 7px);background:var(--ink);color:#fff;font-size:11.5px;font-weight:700;line-height:1.45;padding:7px 10px;border-radius:9px;white-space:normal;width:max-content;max-width:230px;text-align:center;z-index:80;box-shadow:0 8px 20px rgba(15,23,42,.28);pointer-events:none}
+  .tag-opt[data-tip]:hover::before,.tag-opt[data-tip]:focus::before{content:"";position:absolute;left:50%;transform:translateX(-50%);bottom:calc(100% + 1px);border:5px solid transparent;border-top-color:var(--ink);z-index:81;pointer-events:none}
   .ab-head{color:#6243E8;font-size:13.5px;font-weight:700;align-items:center}
   .ab-head-act{margin-left:auto;display:inline-flex;align-items:center;gap:10px}
   .ab-dismiss-text{background:none;border:0;color:#6B6785;font-size:12px;font-weight:600;text-decoration:underline;text-underline-offset:2px;min-height:0;padding:0 2px;cursor:pointer}
@@ -2841,15 +2850,15 @@
         var on = draft.tags.indexOf(tg.id) >= 0;
         var b = h("button", {
           type: "button", class: "tag-opt", "aria-pressed": on ? "true" : "false",
-          style: on ? "background:" + tg.color : "",
-          title: tg.tooltip || undefined,
+          style: on ? "background:" + tg.color + ";border-color:" + tg.color : "",
+          title: tg.tooltip || undefined, "data-tip": tg.tooltip || null,
           onclick: function () {
             if (!editable) return;
             var i = draft.tags.indexOf(tg.id);
             if (i >= 0) draft.tags.splice(i, 1); else draft.tags.push(tg.id);
             paintTagPicker();
           }
-        }, tg.label + (tg.tooltip ? h("span", { style: "font-weight:600;opacity:.75;margin-left:4px;font-size:11px", text: "· " + tg.tooltip.slice(0, 16) + (tg.tooltip.length > 16 ? "…" : "") }) : null));
+        }, tg.label);
         tagPicker.appendChild(b);
       });
       if (!D.name_tags || !D.name_tags.length) tagPicker.appendChild(h("span", { class: "tiny muted", text: "등록된 네임태그가 없습니다. (팀장이 [팀원 · 권한 관리]에서 추가)" }));
@@ -2904,7 +2913,7 @@
       catRow,
       h("div", { class: "row", style: "margin-top:10px" },
         h("label", { class: "fld grow" }, h("span", { text: "사이트" }), siteSel),
-        h("label", { class: "fld grow" }, h("span", { text: "담당자" }) + (editable && !ME.can_edit ? " (본인만)" : ""), whoSel)
+        h("label", { class: "fld grow" }, h("span", { text: "담당자" + (editable && !ME.can_edit ? " (본인만)" : "") }), whoSel)
       ),
       h("div", { class: "row" },
         h("label", { class: "fld grow" }, h("span", { text: "시안 시작일" }), draftStartInput),
@@ -3061,7 +3070,7 @@
         var on = tags.indexOf(tg.id) >= 0;
         tagPicker.appendChild(h("button", {
           type: "button", class: "tag-opt", "aria-pressed": on ? "true" : "false",
-          style: on ? "background:" + tg.color : "", title: tg.tooltip || undefined,
+          style: on ? "background:" + tg.color + ";border-color:" + tg.color : "", title: tg.tooltip || undefined, "data-tip": tg.tooltip || null,
           onclick: function () {
             var i = tags.indexOf(tg.id);
             if (i >= 0) tags.splice(i, 1); else tags.push(tg.id);
