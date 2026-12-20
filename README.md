@@ -1,4 +1,4 @@
-# EBS 공교육디자인팀 공유 보드 — 웹 버전 (v13 · ClickUp형 통합)
+# EBS 공교육디자인팀 공유 보드 — 웹 버전 (v14 · ClickUp형 통합 · LUX 보안 잠금 · 우선순위 깃발)
 
 EBS 공교육디자인팀의 업무·일정·휴가 공유 보드를 **GitHub Pages + Supabase**로 옮긴 웹버전입니다.
 **단일 페이지**: ClickUp형 워크스페이스 셸(좌측 사이드바 · 상단 뷰 바 · 툴바 · 5단계 접기/펴기 리스트) + v12 기능(캘린더 메모 팝오버 · 연차 3열 · 휴가 규정 카드 DB 편집 등)을 하나로 통합했습니다. 2026-12-20 비교용으로 띄웠던 `ebs-design-board-clickup` 저장소/사이트는 이 페이지로 흡수하고 제거했습니다.
@@ -25,7 +25,17 @@ EBS 공교육디자인팀의 업무·일정·휴가 공유 보드를 **GitHub Pa
 | `supabase/migration_v10.sql` | v9 → v10 증분 마이그레이션(`leader_ui_pins` 일괄 검토 수명주기: `status`·`version_note` + 동기화 트리거) |
 | `supabase/migration_v11.sql` | v10 → v11 증분 마이그레이션(`is_lux_owner()` 완재 전용 잠금 · `leaves.approval_status` 승인/반려 · `members.must_change_password` 첫 로그인 강제 변경 · `tasks.completed_at` 실제 완료일 · `notice_reads` 공지 읽음 확인) |
 | `supabase/migration_v12.sql` | v11 → v12 증분 마이그레이션(`leave_policy_cards` 휴가 규정 카드 DB 저장·팀장 편집 + 기존 6개 시드 · `leave_slots()` 승인 상태 포함) |
-| `supabase/functions/admin-members/index.ts` | 팀장(활성 admin) JWT를 검증하는 Edge Function: invite / set_status / reset_password / update_permissions / update_member |
+| `supabase/migration_v14.sql` | v13 → v14 증분 마이그레이션(LUX 소유자 `auth_user_id` 고정 `lux_config` · `admin_audit_logs` · `admin_set_permissions` 보호 강화 · 휴가 승인 LUX 전용 + 기본 자동 승인 `leave_auto_approve` · 우선순위 4단계 체크 + `task_logs` 기록) |
+| `supabase/functions/admin-members/index.ts` | 팀장(활성 admin) JWT 검증 Edge Function: invite / set_status / reset_password / update_permissions / update_member / delete(LUX). **v14**: LUX 계정(`lux_config.lux_auth_uid`)은 LUX 본인만, 팀장 승격·해제는 LUX만, LUX 이메일 선점 금지, 모든 관리 작업 `admin_audit_logs` 기록 |
+
+## v14 변경 요약 (2026-12-20)
+
+- **🔒 LUX 보안 잠금 (1단계)**: `is_lux_owner()`를 이메일 문자열이 아니라 불변 `auth_user_id`(`lux_config.lux_auth_uid`, Supabase 대시보드 SQL에서만 변경)로 고정. `admin-members` Edge Function과 `admin_set_permissions` RPC 모두에서 LUX 계정은 LUX만 관리·팀장 승격/해제는 LUX만·누구의 이메일도 LUX 이메일로 변경 불가(403). 모든 구성원 관리 작업은 `admin_audit_logs`에 기록(LUX 전용 읽기, [팀구성원 → 관리 기록]).
+- **휴가 승인 LUX 전용 + 기본 자동 승인**: `leaves.approval_status` 변경은 LUX만 가능(트리거). `설정 → 휴가 승인 설정`의 LUX 전용 체크박스 **휴가 신청 시 기본 자동 승인**(`settings.leave_auto_approve`, 기본 ON)이 켜지면 새 신청은 `approved`, 꺼지면 `pending`으로 저장됩니다(DB BEFORE INSERT 트리거가 강제 — 비LUX는 승인 상태 위조 불가).
+- **우선순위 4단계 깃발**: `긴급(빨강) · 높음(주황) · 보통(파랑) · 낮음(연회색)`. 업무 등록·상세 모달 선택, 클릭업형 리스트 `우선순위` 열(권한자 인라인 변경), 칸반 카드 배지, 필터 바 `우선순위 높은 순` 정렬 토글. 변경은 `task_logs`(`priority`)에 자동 기록.
+- **UI 폴리시**: 보라 팔레트(#7C5CFA · #F6F5FC) 유지 + 본문 Regular 400 기본·명확한 글자 위계(페이지 18–20/600 · 섹션 13–14/500–600 · 리스트 13/400 · 메타 11–12/400–500), 14–16px 아이콘, 4px 그리드 여백. 필터 바 한 줄(상태 좌 / 단계 우), 연도 선택 셀렉트(전체 제거), 행 선택 버튼 16×16 사각 라운드, 아바타 링 제거·프로필 사진 원형 채움(object-fit) 수정, 주요 알림 필 칩·Regular, LNB 업무리스트/보드/캘린더 숫자 배지 제거.
+- **📌 화면 메모**: 핀은 자기 탭/뷰에서만 표시(뷰 전환 시 자동 숨김, `my→me`·board_mode 정규화), [📋 목록]은 모든 탭의 열린 메모를 계속 표시.
+- **v14 일괄 반영 화면 메모 10건** 완료 처리.
 
 ## ClickUp형 워크스페이스 셸 (v13 단일 통합)
 
@@ -166,7 +176,7 @@ EBS 공교육디자인팀의 업무·일정·휴가 공유 보드를 **GitHub Pa
 - v7 → v8: `supabase/migration_v8.sql` (레거시 `can_edit` 정리 + `guard_task_owner_scope` 트리거).
 - v8 → v9: `supabase/migration_v9.sql` (본인 담당 업무만 수정 · 업무 삭제/타인 업무 편집/공지·문서/메일 규칙/주요 알림은 팀장 전용).
 - v9 → v10: `supabase/migration_v10.sql` (`leader_ui_pins.status` · `version_note` + `resolved` 동기화 트리거).
-- v10 → v11: `supabase/migration_v11.sql`, v11 → v12: `supabase/migration_v12.sql` (`leave_policy_cards` · `leave_slots()` approval_status).
+- v10 → v11: `supabase/migration_v11.sql`, v11 → v12: `supabase/migration_v12.sql` (`leave_policy_cards` · `leave_slots()` approval_status), v13 → v14: `supabase/migration_v14.sql` (`lux_config` · `admin_audit_logs` · `leave_auto_approve` · priority).
 - `leave_policy_cards` 컬럼: `id`, `ord`, `title`, `subtitle`, `chip`, `note`, `layout`(list/units/steps/table/clauses), `items`(jsonb), `clauses`(jsonb), `wide`, `updated_by`, `created_at`, `updated_at` — SELECT 활성 팀원(`is_active_member()`), INSERT/UPDATE/DELETE 팀장(`is_admin()`).
 - `leader_ui_pins` 컬럼: `id`, `tab`, `tab_label`, `viewmode`(pc/mobile), `board_mode`, `x_pct`/`y_pct`(문서 기준 상대 좌표), `section`/`spot`(가까운 섹션·요소), `text`, `status`(open/resolved), `resolved`, `version_note`, `created_by`, `created_at`, `updated_at`, `resolved_at`.
 - 활동 로그(`task_logs`)는 DB 트리거 `log_task_change`가 자동 기록(생성·단계 이동·담당자 변경·날짜 변경·업무명·태그 등)하며 클라이언트 쓰기는 불가합니다.

@@ -1,13 +1,23 @@
-// EBS 공교육디자인팀 공유 보드 — 팀장(관리자) 전용 구성원 관리 Edge Function
+// EBS 공교육디자인팀 공유 보드 — 팀장(관리자) 전용 구성원 관리 Edge Function (v14)
 // ---------------------------------------------------------------------------
 // 호출자 JWT가 활성 'admin' 구성원인지 서버에서 확인한 뒤,
-//  1) invite          : 새 팀원 초대(임시 비밀번호로 Auth 계정 생성 + members 행 연결)
-//  2) set_status      : 접속 차단/복구 (members.status + Auth ban/unban)
-//  3) reset_password  : 임시 비밀번호 발급
-//  4) update_permissions : 역할(팀장/팀원/열람) + 권한 토글(보기/쓰기/편집·삭제)
-//  5) update_member   : 직책·메모·휴가 수신자·연차 증감 등 구성원 정보 수정
-// 를 수행합니다. SUPABASE_SERVICE_ROLE_KEY는 Edge Function 런타임 환경변수에만
-// 있으며 저장소/프런트엔드에는 절대 들어가지 않습니다.
+//  1) invite             : 새 팀원 초대(임시 비밀번호로 Auth 계정 생성 + members 행 연결)
+//  2) set_status         : 접속 차단/복구 (members.status + Auth ban/unban)
+//  3) reset_password     : 임시 비밀번호 발급
+//  4) update_permissions : 역할(팀장/팀원/열람) + 권한 토글(보기/쓰기/편집·삭제/업무배정)
+//  5) update_member      : 직책·메모·휴가 수신자·연차 증감·이메일 등 구성원 정보 수정
+//  6) delete             : 구성원 삭제 (LUX 전용)
+// 를 수행합니다.
+//
+// v14 LUX 소유자 잠금 (Supabase 대시보드에서만 바꿀 수 있는 lux_config.lux_auth_uid 기준):
+//  · 대상이 LUX 계정(auth_user_id)이면 LUX 본인만 모든 작업 가능 (다른 admin 포함 403)
+//  · 누구의 이메일도 LUX 계정 이메일로 바꿀 수 없음 (invite·update_member 모두 403)
+//  · 팀장 역할 부여/회수(승격·강등)는 LUX 호출자만 가능 (403)
+//  · 다른 팀장(admin) 계정의 상태·권한 변경도 LUX 호출자만 가능 (403)
+//  · 모든 구성원 관리 작업(초대·비번 초기화·역할/권한 변경·차단/복구·삭제)을
+//    admin_audit_logs 에 기록 (읽기는 LUX 계정만)
+// SUPABASE_SERVICE_ROLE_KEY는 Edge Function 런타임 환경변수에만 있으며 저장소/프런트엔드에
+// 절대 들어가지 않습니다.
 // ---------------------------------------------------------------------------
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
@@ -65,6 +75,38 @@ Deno.serve(async (req) => {
     return json({ ok: false, error: "팀장(관리자)만 사용할 수 있습니다." }, 403);
   }
 
+  // ---- LUX 소유자 고정 ID (lux_config 1행 · 대시보드에서만 변경) ----
+  const { data: cfg, error: cfgErr } = await admin
+    .from("lux_config").select("lux_auth_uid, lux_email").eq("id", 1).maybeSingle();
+  if (cfgErr) return json({ ok: false, error: "LUX 소유자 설정을 확인하지 못했습니다." }, 500);
+  const LUX_UID: string = String(cfg?.lux_auth_uid || "");
+  if (!LUX_UID) return json({ ok: false, error: "LUX 소유자 설정(lux_config)이 비어 있습니다." }, 500);
+
+  const { data: luxMember } = await admin
+    .from("members").select("name,email").eq("auth_user_id", LUX_UID).maybeSingle();
+  const LUX_EMAIL = String(luxMember?.email || cfg?.lux_email || "").trim().toLowerCase();
+  const callerIsLux = caller.auth_user_id === LUX_UID;
+  const isLuxAuth = (uid: any) => !!uid && String(uid) === LUX_UID;
+  const isLuxEmail = (em: any) => !!em && String(em).trim().toLowerCase() === LUX_EMAIL;
+
+  async function audit(action: string, target: any, detail: Record<string, any>) {
+    try {
+      await admin.from("admin_audit_logs").insert({
+        actor_name: caller.name || "",
+        actor_auth_uid: caller.auth_user_id || null,
+        actor_email: caller.email || "",
+        action,
+        target_name: target?.name || "",
+        target_auth_uid: target?.auth_user_id || null,
+        detail: detail || {},
+      });
+    } catch (_) { /* 감사 로그 실패가 본 작업을 막지 않도록 */ }
+  }
+
+  const DENY_LUX = "LUX(완재) 계정은 LUX 본인만 관리할 수 있습니다.";
+  const DENY_ADMIN_ROLE = "팀장 역할 부여·회수는 LUX(완재) 계정만 할 수 있습니다.";
+  const DENY_OTHER_ADMIN = "다른 팀장 계정은 LUX(완재) 계정만 관리할 수 있습니다.";
+
   let body: Record<string, any> = {};
   try { body = await req.json(); } catch (_) { /* empty */ }
   const action = String(body.action || "");
@@ -84,14 +126,23 @@ Deno.serve(async (req) => {
       if (name.length > 20) return json({ ok: false, error: "이름은 20자 이내로 입력하세요." }, 400);
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ ok: false, error: "올바른 이메일을 입력하세요." }, 400);
 
+      // 규칙 2: 누구의 이메일도 LUX 이메일로 바꿀 수 없음
+      if (isLuxEmail(email)) return json({ ok: false, error: "LUX(완재) 계정의 이메일은 다른 구성원에게 사용할 수 없습니다." }, 403);
+      // 규칙 3: 팀장으로 초대(승격)는 LUX만
+      if (role === "admin" && !callerIsLux) return json({ ok: false, error: DENY_ADMIN_ROLE }, 403);
+
       const { data: dupEmail } = await admin.from("members").select("name").eq("email", email).maybeSingle();
       if (dupEmail && dupEmail.name !== name) return json({ ok: false, error: "이미 다른 구성원이 쓰는 이메일입니다." }, 409);
       const { data: dupName } = await admin.from("members").select("*").eq("name", name).maybeSingle();
+      // 규칙 1: 대상이 LUX 계정이면 LUX 본인만
+      if (dupName && isLuxAuth(dupName.auth_user_id) && !callerIsLux) return json({ ok: false, error: DENY_LUX }, 403);
+      if (dupName && dupName.role === "admin" && !callerIsLux) return json({ ok: false, error: DENY_OTHER_ADMIN }, 403);
       if (dupName && dupName.auth_user_id) return json({ ok: false, error: "이미 로그인 계정이 연결된 이름입니다. 다른 이름을 쓰거나 [비번 초기화]를 이용하세요." }, 409);
 
       const { data: existingUsers, error: listErr } = await admin.auth.admin.listUsers({ page: 1, perPage: 1000 });
       if (listErr) return json({ ok: false, error: "Auth 사용자 목록을 확인하지 못했습니다." }, 500);
       const sameEmail = (existingUsers?.users || []).find((u: any) => (u.email || "").toLowerCase() === email);
+      if (sameEmail && isLuxAuth(sameEmail.id) && !callerIsLux) return json({ ok: false, error: DENY_LUX }, 403);
 
       const pw = tempPassword();
       let authUser: any = null;
@@ -145,6 +196,7 @@ Deno.serve(async (req) => {
         }
         memberRow = insRow;
       }
+      await audit("invite", memberRow, { email, role, can_view: canView, can_write: canWrite, can_assign: canAssign, duty });
       return json({ ok: true, member: memberRow, email, temp_password: pw });
     }
 
@@ -154,6 +206,32 @@ Deno.serve(async (req) => {
     const { data: target, error: targetErr } = await admin.from("members").select("*").eq("name", name).maybeSingle();
     if (targetErr) return json({ ok: false, error: "구성원을 찾지 못했습니다." }, 500);
     if (!target) return json({ ok: false, error: "해당 이름의 구성원이 없습니다." }, 404);
+
+    // 규칙 1: 대상이 LUX 계정이면 LUX 본인만 (다른 admin 포함 403)
+    if (isLuxAuth(target.auth_user_id) && !callerIsLux) return json({ ok: false, error: DENY_LUX }, 403);
+    // 다른 팀장(admin) 계정의 상태·권한·비번·정보 변경은 LUX만
+    if (target.role === "admin" && target.name !== caller.name && !callerIsLux) {
+      return json({ ok: false, error: DENY_OTHER_ADMIN }, 403);
+    }
+
+    // ------------------------------------------------------------ delete (LUX 전용)
+    if (action === "delete") {
+      if (!callerIsLux) return json({ ok: false, error: "구성원 삭제는 LUX(완재) 계정만 할 수 있습니다." }, 403);
+      if (target.name === caller.name) return json({ ok: false, error: "본인(팀장) 계정은 삭제할 수 없습니다." }, 400);
+      if (target.role === "admin") {
+        const { count } = await admin.from("members").select("name", { count: "exact", head: true })
+          .eq("role", "admin").eq("status", "active");
+        if ((count || 0) <= 1) return json({ ok: false, error: "마지막 팀장 계정은 삭제할 수 없습니다." }, 400);
+      }
+      if (target.auth_user_id) {
+        const { error: delAuthErr } = await admin.auth.admin.deleteUser(target.auth_user_id);
+        if (delAuthErr) return json({ ok: false, error: "Auth 계정을 삭제하지 못했습니다: " + delAuthErr.message }, 500);
+      }
+      const { error: delRowErr } = await admin.from("members").delete().eq("name", target.name);
+      if (delRowErr) return json({ ok: false, error: "구성원을 삭제하지 못했습니다: " + delRowErr.message }, 500);
+      await audit("delete", target, { email: target.email, role: target.role });
+      return json({ ok: true, deleted: target.name });
+    }
 
     // ------------------------------------------------------------ set_status
     if (action === "set_status") {
@@ -177,6 +255,7 @@ Deno.serve(async (req) => {
       const { data: row, error: updErr } = await admin.from("members")
         .update({ status: newStatus }).eq("name", target.name).select().single();
       if (updErr) return json({ ok: false, error: "구성원 상태를 바꾸지 못했습니다: " + updErr.message }, 500);
+      await audit(status === "disabled" ? "ban" : "unban", target, { from: target.status, to: newStatus });
       return json({ ok: true, member: row });
     }
 
@@ -187,6 +266,7 @@ Deno.serve(async (req) => {
       const { error: pwErr } = await admin.auth.admin.updateUserById(target.auth_user_id, { password: pw, user_metadata: { name: target.name, must_change_password: true } });
       if (pwErr) return json({ ok: false, error: "비밀번호를 초기화하지 못했습니다: " + pwErr.message }, 500);
       await admin.from("members").update({ must_change_password: true }).eq("name", target.name);
+      await audit("password_reset", target, { email: target.email });
       return json({ ok: true, email: target.email, temp_password: pw });
     }
 
@@ -201,15 +281,26 @@ Deno.serve(async (req) => {
       if (target.name === caller.name && (role !== "admin" || !canView)) {
         return json({ ok: false, error: "본인(팀장) 계정의 팀장 권한·보기 권한은 해제할 수 없습니다." }, 400);
       }
+      // 규칙 3: 팀장 승격(admin 으로 변경) / 팀장 강등(admin 에서 변경)은 LUX만
+      if (role !== target.role && (role === "admin" || target.role === "admin") && !callerIsLux) {
+        return json({ ok: false, error: DENY_ADMIN_ROLE }, 403);
+      }
       if (target.role === "admin" && role !== "admin") {
         const { count } = await admin.from("members").select("name", { count: "exact", head: true })
           .eq("role", "admin").eq("status", "active");
         if ((count || 0) <= 1) return json({ ok: false, error: "마지막 팀장 계정은 팀장 권한을 해제할 수 없습니다." }, 400);
       }
+      const changed = role !== target.role || canView !== target.can_view || canWrite !== target.can_write
+        || canEdit !== target.can_edit || canAssign !== !!target.can_assign;
+      if (!changed) return json({ ok: true, member: target });
       const { data: row, error: updErr } = await admin.from("members").update({
         role, can_view: canView, can_write: canWrite, can_edit: canEdit, can_assign: canAssign,
       }).eq("name", target.name).select().single();
       if (updErr) return json({ ok: false, error: "권한을 저장하지 못했습니다: " + updErr.message }, 500);
+      await audit(role !== target.role ? "role_change" : "permission_change", target, {
+        before: { role: target.role, can_view: target.can_view, can_write: target.can_write, can_edit: target.can_edit, can_assign: target.can_assign },
+        after: { role, can_view: canView, can_write: canWrite, can_edit: canEdit, can_assign: canAssign },
+      });
       return json({ ok: true, member: row });
     }
 
@@ -225,10 +316,13 @@ Deno.serve(async (req) => {
         upd.adjust = Math.max(-30, Math.min(30, a));
       }
       if (body.adjust_note !== undefined) upd.adjust_note = String(body.adjust_note || "").slice(0, 120);
+      let emailFrom = "", emailTo = "";
       if (body.email !== undefined) {
         const em = String(body.email || "").trim().toLowerCase();
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) return json({ ok: false, error: "올바른 이메일을 입력하세요." }, 400);
         if (em !== (target.email || "").toLowerCase()) {
+          // 규칙 2: 누구의 이메일도 LUX 이메일로 바꿀 수 없음
+          if (isLuxEmail(em)) return json({ ok: false, error: "누구의 이메일도 LUX(완재) 계정의 이메일로 바꿀 수 없습니다." }, 403);
           const { data: dupEmail } = await admin.from("members").select("name").eq("email", em).maybeSingle();
           if (dupEmail && dupEmail.name !== target.name) return json({ ok: false, error: "이미 다른 구성원이 쓰는 이메일입니다." }, 409);
           if (target.auth_user_id) {
@@ -236,11 +330,19 @@ Deno.serve(async (req) => {
             if (emErr) return json({ ok: false, error: "로그인 이메일을 바꾸지 못했습니다: " + emErr.message }, 500);
           }
           upd.email = em;
+          emailFrom = target.email || "";
+          emailTo = em;
         }
       }
       if (!Object.keys(upd).length) return json({ ok: true, member: target });
       const { data: row, error: updErr } = await admin.from("members").update(upd).eq("name", target.name).select().single();
       if (updErr) return json({ ok: false, error: "구성원 정보를 저장하지 못했습니다: " + updErr.message }, 500);
+      await audit("member_update", target, {
+        fields: Object.keys(upd),
+        ...(emailTo ? { email_from: emailFrom, email_to: emailTo } : {}),
+        ...(upd.duty !== undefined ? { duty: upd.duty } : {}),
+        ...(upd.adjust !== undefined ? { adjust: upd.adjust } : {}),
+      });
       return json({ ok: true, member: row });
     }
 
