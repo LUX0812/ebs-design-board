@@ -1918,6 +1918,319 @@
   body.preview-mode .adv-btn,body.preview-mode .col-add,body.preview-mode .cup-add,body.preview-mode #newTaskBtn{pointer-events:none}
   body.preview-mode .tcard,body.preview-mode .cup-row{cursor:default}
 
+  /* ================================================================
+     PAGE 2 — ClickUp형 워크스페이스 셸 (cu-v2 · v12 통합)
+     · 워크스페이스 셸(좌측 사이드바 + 상단 뷰 바 + 툴바)
+     · ClickUp형 그룹 리스트(cu2) — 단계 접기/펴기 · 하위업무 펼침
+     · 버튼/입력 비율 정규화 (텍스트 12~13.5px에 맞춘 30~36px 컨트롤)
+     ※ v12 통합 단일 페이지 — ClickUp형 셸 + v12 기능(캘린더 메모 팝오버·연차 3열·규정 카드 DB 편집)
+     ================================================================ */
+  body.cu-v2{font-size:14px;line-height:1.5}
+  .cu-shell{display:flex;width:100%;min-height:100vh}
+  .cu-scrim{display:none}
+
+  /* ---- 좌측 사이드바 ---- */
+  .cu-side{position:sticky;top:0;align-self:flex-start;height:100vh;width:236px;flex:0 0 236px;display:flex;flex-direction:column;
+           background:#FBFAFF;border-right:1px solid var(--line);z-index:46;padding-top:env(safe-area-inset-top)}
+  .cu-ws{display:flex;align-items:center;gap:9px;padding:13px 14px 12px;border-bottom:1px solid var(--line2)}
+  .cu-ws-logo{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#9B83FF,#6F4FF2);color:#fff;display:grid;place-items:center;
+              font-weight:800;font-size:13px;flex:0 0 auto;box-shadow:0 4px 10px rgba(124,92,250,.25)}
+  .cu-ws-txt{min-width:0}
+  .cu-ws-txt b{display:block;font-size:13.5px;font-weight:800;letter-spacing:-.2px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cu-ws-txt span{display:block;font-size:11px;font-weight:600;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cu-team{flex:1 1 auto;overflow-y:auto;padding:10px 8px 14px}
+  .cu-team-t{display:flex;align-items:center;gap:8px;padding:4px 8px 6px}
+  .cu-team-mark{width:26px;height:26px;border-radius:8px;background:#EFEAFF;color:#6243E8;display:grid;place-items:center;font-weight:800;font-size:12px;flex:0 0 auto}
+  .cu-team-t b{display:block;font-size:12.5px;font-weight:800;color:var(--ink)}
+  .cu-team-t span{display:block;font-size:10.5px;font-weight:600;color:var(--muted)}
+  .cu-side-lbl{font-size:10.5px;font-weight:800;color:#9A96B8;letter-spacing:.03em;padding:12px 10px 4px}
+  .cu-sidenav{display:flex;flex-direction:column;gap:2px}
+  .cu-snav{display:flex;align-items:center;gap:8px;width:100%;min-height:32px;padding:0 10px;border:0;border-radius:9px;background:transparent;
+           text-align:left;font-size:13px;font-weight:700;color:#4B4B63;cursor:pointer;line-height:1.2}
+  .cu-snav:hover{background:#F1EFF9;color:var(--ink)}
+  .cu-snav[aria-current="page"]{background:#EFEAFF;color:#6243E8}
+  .cu-snav-ic{display:inline-flex;width:15px;height:15px;flex:0 0 auto;opacity:.8}
+  .cu-snav-ic svg,.cu-vtab-ic svg{width:15px;height:15px;display:block}
+  .cu-snav-lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cu-sn-sep{height:1px;background:var(--line2);margin:8px 6px}
+  .cu-sn-dot{margin-left:auto;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:#7C5CFA;color:#fff;font-size:10.5px;font-weight:800;
+             display:inline-flex;align-items:center;justify-content:center;line-height:1}
+  .cu-sn-dot.plain{min-width:7px;width:7px;height:7px;padding:0;background:#F59E0B}
+  .cu-side-foot{border-top:1px solid var(--line2);padding:10px 10px calc(12px + env(safe-area-inset-bottom))}
+  .cu-side-user{display:flex;align-items:center;gap:9px;width:100%;min-width:0;border:0;border-radius:11px;background:transparent;padding:6px 8px;text-align:left;cursor:pointer}
+  .cu-side-user:hover{background:#F1EFF9}
+  .cu-side-user-t{min-width:0}
+  .cu-side-user-t b{display:block;font-size:12.5px;font-weight:800;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cu-side-user-t span{display:block;font-size:10.5px;font-weight:600;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+  /* ---- 본문 셸 + 상단(브레드크럼 · 뷰 탭 · 툴바) ---- */
+  .cu-body{flex:1 1 auto;min-width:0;display:flex;flex-direction:column}
+  .cu-top{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.95);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+          border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+  .cu-toprow{display:flex;align-items:center;gap:10px;padding:9px 22px 5px}
+  .cu-burger{display:none;width:32px;height:32px;border:1px solid var(--line);background:#fff;border-radius:9px;align-items:center;justify-content:center;
+             color:var(--ink2);flex:0 0 auto;padding:0}
+  .cu-burger svg{width:16px;height:16px}
+  .cu-crumb{display:flex;align-items:center;gap:6px;min-width:0;font-size:12.5px;font-weight:700;color:var(--muted);white-space:nowrap;overflow:hidden}
+  .cu-crumb i{font-style:normal;color:#C4C0DA}
+  .cu-crumb b{color:var(--ink);font-weight:800}
+  .cu-toprow .topright{margin-left:auto;display:flex;align-items:center;gap:6px;flex-wrap:nowrap}
+  .cu-viewbar{display:flex;align-items:center;gap:1px;padding:0 18px;border-top:1px solid var(--line2);overflow-x:auto;scrollbar-width:none}
+  .cu-viewbar::-webkit-scrollbar{display:none}
+  .cu-vtab{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:0 11px;border:0;border-bottom:2px solid transparent;
+           border-radius:8px 8px 0 0;background:transparent;color:#6B6785;font-size:13px;font-weight:700;white-space:nowrap;cursor:pointer;line-height:1.2}
+  .cu-vtab:hover{color:#6243E8;background:#FAF8FF}
+  .cu-vtab[aria-selected="true"]{color:#6243E8;border-bottom-color:#7C5CFA;font-weight:800}
+  .cu-vtab-ic{display:inline-flex;opacity:.85}
+  .cu-vb{margin-left:2px;min-width:17px;height:17px;padding:0 5px;border-radius:999px;background:#E5485B;color:#fff;font-size:10px;font-weight:800;
+         display:inline-flex;align-items:center;justify-content:center;line-height:1}
+  .cu-vb.plain{min-width:7px;width:7px;height:7px;padding:0;background:#F59E0B}
+  .cu-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:46px;padding:7px 22px;border-top:1px solid var(--line2);background:#fff}
+  .cu-tb-l,.cu-tb-r{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+  .cu-tb-r{margin-left:auto}
+  .cu-tb-group{display:inline-flex;align-items:center;gap:5px;min-height:30px;padding:0 10px;border:1px solid var(--line);border-radius:8px;
+               background:#fff;font-size:12px;font-weight:700;color:#4B4B63;white-space:nowrap}
+  .cu-tb-ic{font-size:13px;color:#7C5CFA;line-height:1}
+  .cu-tb-count{font-size:12px;font-weight:700;color:var(--muted);white-space:nowrap}
+  .cu-tb-count b{color:var(--ink);font-weight:800}
+  .cu-tb-searchbox{position:relative;display:inline-flex;align-items:center}
+  .cu-tb-searchic{position:absolute;left:9px;top:50%;transform:translateY(-50%);width:14px;height:14px;color:var(--faint);display:inline-flex;pointer-events:none}
+  .cu-tb-searchic svg{width:14px;height:14px;display:block}
+  .cu-tb-search{width:190px;min-height:30px !important;height:30px;padding:0 10px 0 28px !important;font-size:12.5px !important;border-radius:9px !important;
+                background:#F7F6FB !important;border:1px solid var(--line) !important}
+  .cu-newbtn{min-height:36px !important;padding:0 15px !important;font-size:13.5px !important;border-radius:11px !important}
+  .cu-main{flex:1 1 auto;width:100%;max-width:none;margin:0;padding:0 22px 26px}
+  .cu-body>footer.foot{width:100%;max-width:none;margin:0;padding:8px 22px 26px;text-align:left}
+
+  /* ---- 페이지 머리 + 슬림 필터 바 ---- */
+  .cu-pagehead{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap;padding:14px 0 0}
+  .cu-pagehead h2.page{margin:0;font-size:18px;font-weight:800;letter-spacing:-.3px}
+  .cu-pagehead p.sub{margin:2px 0 0;font-size:12.5px}
+  .cu-filterbar{display:flex;flex-direction:column;gap:6px;margin:8px 0 10px;padding:8px 10px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow-sm)}
+  .cu-filterbar .qrow{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;padding-bottom:0}
+  .cu-filterbar .fchips{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none}
+  .cu-filterbar .fchip{min-height:29px;padding:0 10px;font-size:12px;font-weight:700;border-radius:999px;gap:5px}
+  .cu-frow{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap}
+  .cu-frow .fchips{flex:1 1 300px;min-width:0}
+  .cu-fsel{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-left:auto}
+  .cu-filterbar select{width:auto;min-height:30px;height:30px;padding:0 25px 0 10px;font-size:12px;font-weight:700;border-radius:9px;border:1px solid var(--line);
+    color:#4B4B63;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%238B87A8'/%3E%3C/svg%3E") no-repeat right 9px center/8px 5px}
+
+  /* ---- ClickUp형 그룹 리스트 (cu2) ---- */
+  .cu2-board{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow-sm);overflow:hidden}
+  .cu2-thead,.cu2-row{display:grid;grid-template-columns:26px minmax(200px,1.7fr) 136px 104px 72px 104px 116px 122px;column-gap:10px;align-items:center}
+  .cu2-thead{padding:8px 16px;border-bottom:1px solid var(--line);background:#FCFBFF;font-size:11px;font-weight:800;color:#8B87A8}
+  .cu2-group{border-bottom:1px solid var(--line)}
+  .cu2-group:last-child{border-bottom:0}
+  .cu2-ghead{display:flex;align-items:center;gap:8px;width:100%;border:0;background:#FBFAFF;padding:0 16px;min-height:40px;text-align:left;cursor:pointer;
+             font-size:13px;font-weight:800;color:var(--ink)}
+  .cu2-ghead:hover{background:#F6F4FE}
+  .cu2-gchev{display:inline-block;width:14px;font-size:11px;color:#8B87A8;transition:transform .15s;text-align:center}
+  .cu2-ghead[aria-expanded="false"] .cu2-gchev{transform:rotate(-90deg)}
+  .cu2-statuspill{display:inline-flex;align-items:center;gap:5px;padding:3px 10px 3px 8px;border-radius:7px;background:var(--st-bg,#EFEAFF);color:var(--st-c,#7C5CFA);
+                  font-size:11.5px;font-weight:800;line-height:1.3;white-space:nowrap}
+  .cu2-sdot{width:7px;height:7px;border-radius:50%;background:var(--st-c,#7C5CFA);flex:0 0 auto}
+  .cu2-gcount{font-size:12px;font-weight:800;color:#8B87A8}
+  .cu2-gsub{font-size:11.5px;font-weight:600;color:#9CA3AF;margin-left:2px}
+  .cu2-row{min-height:42px;padding:6px 16px;border-top:1px solid #F1EFF9;cursor:pointer;transition:background .12s;min-width:0}
+  .cu2-gbody>.cu2-row:first-child{border-top:0}
+  .cu2-row:hover{background:#FAF9FE}
+  .cu2-row.moved{animation:cu2flash .9s ease}
+  @keyframes cu2flash{0%{background:#EFEAFF}100%{background:transparent}}
+  .cu2-check{display:inline-grid;place-items:center;width:20px;height:20px;padding:0;border-radius:50%;border:1.6px solid var(--st-c,var(--st0));background:#fff;
+             color:var(--st-c,var(--st0));cursor:pointer}
+  .cu2-check svg{width:11px;height:11px;opacity:0;transition:opacity .1s}
+  .cu2-check:hover{background:var(--st-c,var(--st0));color:#fff}
+  .cu2-check:hover svg{opacity:1}
+  .cu2-check.done{background:#15803D;border-color:#15803D;color:#fff}
+  .cu2-check.done svg{opacity:1}
+  .cu2-check.disabled{border-color:#E7E3F6;color:#C9C5DD;background:#FBFAFF;cursor:default}
+  .cu2-namecell{display:flex;align-items:center;gap:5px;min-width:0;overflow:hidden}
+  .cu2-subtoggle{display:inline-flex;align-items:center;gap:2px;flex:0 0 auto;border:1px solid var(--line);background:#fff;border-radius:6px;padding:0 5px;
+                 min-height:20px;height:20px;font-size:10.5px;font-weight:800;color:#6B6785;cursor:pointer;line-height:1}
+  .cu2-subtoggle:hover{border-color:#C9BAFB;color:#6243E8}
+  .cu2-subtoggle.open{border-color:#C9BAFB;background:#F5F3FF;color:#6243E8}
+  .cu2-subtoggle .cu2-subn.done{color:#15803D}
+  .cu2-subchev{font-size:9px;line-height:1}
+  .cu2-title{min-width:0;font-size:13px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.1px}
+  .cu2-row.isdone .cu2-title{color:#8B87A8;text-decoration:line-through;font-weight:600}
+  .cu2-tags{display:inline-flex;gap:3px;flex:0 0 auto;margin:0}
+  .cu2-tags .tagchip{font-size:10px;padding:2px 7px;border-radius:999px;line-height:1.25}
+  .cu2-sitecell{display:flex;align-items:center;gap:4px;min-width:0;overflow:hidden}
+  .cu2-sitecell .chip{padding:2px 7px;font-size:10.5px;font-weight:700;border-radius:7px;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+  .cu2-cat.promo{background:#FFF0E1;color:#C25E00}
+  .cu2-cat.ui{background:#EFEAFF;color:#6243E8}
+  .cu2-who{display:inline-flex;align-items:center;gap:5px;min-width:0;font-size:12px;font-weight:700;color:var(--ink2);white-space:nowrap;overflow:hidden}
+  .cu2-who-name{overflow:hidden;text-overflow:ellipsis}
+  .cu2-who.unset{color:#C25E00}
+  .cu2-date{font-size:12px;font-weight:700;color:var(--ink2);white-space:nowrap}
+  .cu2-date.is-none{color:#B8B4CC;font-weight:600}
+  .cu2-due{display:inline-flex;align-items:baseline;gap:4px;font-size:12px;font-weight:700;color:var(--ink2);white-space:nowrap}
+  .cu2-due b{font-weight:800}
+  .cu2-due.late b{color:#D93848}
+  .cu2-due.soon b{color:#C25E00}
+  .cu2-due.done b{color:#15803D}
+  .cu2-due.is-none{color:#B8B4CC;font-weight:600}
+  .cu2-due.hold{color:#8B87A8}
+  .cu2-due-sub{font-size:10px;font-weight:700;color:#15803D}
+  .cu2-stagecell{display:flex;min-width:0}
+  .cu2-stage-sel{width:auto;max-width:100%;min-height:24px !important;height:24px;padding:0 20px 0 8px !important;border-radius:7px !important;
+    border:1px solid var(--st-bd,var(--line)) !important;color:var(--st-c,#7C5CFA) !important;font-size:11px !important;font-weight:800 !important;line-height:1;
+    box-shadow:none !important;cursor:pointer;appearance:none;-webkit-appearance:none;
+    background:var(--st-bg,#EFEAFF) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5'%3E%3Cpath d='M0 0l4 5 4-5z' fill='%237C5CFA'/%3E%3C/svg%3E") no-repeat right 7px center/8px 5px !important;text-align:left}
+  .cu2-stage-sel:disabled{opacity:.75;cursor:default}
+  .cu2-badge{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:7px;background:var(--st-bg);color:var(--st-c);font-size:11px;font-weight:800;line-height:1.35;white-space:nowrap}
+  .cu2-badge::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--st-c)}
+  .cu2-flagcell{display:flex;align-items:center;min-width:0;overflow:hidden}
+  .cu2-flags{display:flex;gap:3px;flex-wrap:nowrap;overflow:hidden}
+  .cu2-flag{display:inline-flex;align-items:center;border-radius:999px;padding:2px 7px;font-size:10.5px;font-weight:800;white-space:nowrap;line-height:1.3}
+  .cu2-flag.late{background:#FFE8EA;color:#D93848}
+  .cu2-flag.soon{background:#FFF0E1;color:#C25E00}
+  .cu2-flag.rev{background:#EFEAFF;color:#6243E8}
+  .cu2-flag.hold{background:#F1EFF9;color:#6B7280}
+  .cu2-flag.wait{background:#FFF0E1;color:#8A4B00}
+  .cu2-flag.issue{background:#FFE8EA;color:#D93848}
+  .cu2-flag-none{color:#C9C5DD;font-size:12px}
+  .cu2-subrows{background:#FBFAFF;border-top:1px dashed #ECEAF6}
+  .cu2-subrow{display:flex;align-items:center;gap:8px;padding:5px 16px 5px 56px;min-height:33px;font-size:12px;min-width:0}
+  .cu2-subrow + .cu2-subrow{border-top:1px solid #F1EFF9}
+  .cu2-subline{width:14px;height:12px;border-left:1.5px solid #D9D2F5;border-bottom:1.5px solid #D9D2F5;border-radius:0 0 0 6px;flex:0 0 auto;margin-left:6px}
+  .cu2-subcheck{display:inline-grid;place-items:center;width:16px;height:16px;padding:0;border-radius:5px;border:1.5px solid #C9BAFB;background:#fff;color:#fff;
+                font-size:10px;font-weight:800;cursor:pointer;flex:0 0 auto;line-height:1}
+  .cu2-subcheck:hover{border-color:#7C5CFA}
+  .cu2-subcheck.on{background:#7C5CFA;border-color:#7C5CFA}
+  .cu2-subcheck:disabled{cursor:default;opacity:.7}
+  .cu2-subtitle{flex:1 1 auto;min-width:0;font-weight:700;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cu2-subrow.done .cu2-subtitle{color:#9CA3AF;text-decoration:line-through;font-weight:600}
+  .cu2-substate{flex:0 0 auto;font-size:10.5px;font-weight:800;border-radius:999px;padding:2px 7px;background:#F1EFF9;color:#8B87A8}
+  .cu2-substate.done{background:#E3F9EE;color:#15803D}
+  .cu2-empty{padding:12px 16px;font-size:12px;font-weight:600;color:#9CA3AF}
+  .cu2-addrow{display:flex;align-items:center;gap:5px;width:100%;border:0;border-top:1px solid #F1EFF9;background:#fff;padding:0 16px 0 56px;min-height:34px;
+              font-size:12px;font-weight:700;color:#8B87A8;text-align:left;cursor:pointer}
+  .cu2-addrow:hover{background:#FAF8FF;color:#6243E8}
+
+  /* ---- 버튼·컨트롤 비율 정규화 (텍스트 12~13.5px 기준) ---- */
+  body.cu-v2 .btn{min-height:36px;padding:0 14px;font-size:13.5px;font-weight:700;border-radius:10px;line-height:1.2;display:inline-flex;align-items:center;justify-content:center;gap:5px}
+  body.cu-v2 .btn.small{min-height:30px;padding:0 10px;font-size:12.5px;border-radius:9px}
+  body.cu-v2 .btn.primary{min-height:36px;box-shadow:0 6px 14px rgba(124,92,250,.22)}
+  body.cu-v2 .btn.add-dash{min-height:36px;border-radius:10px;font-size:13px}
+  body.cu-v2 .logoutbtn{display:inline-flex;align-items:center;min-height:32px;padding:0 12px;font-size:12.5px;border-radius:999px;line-height:1}
+  body.cu-v2 .datechip,body.cu-v2 .who{display:inline-flex;align-items:center;min-height:32px;padding:0 12px;font-size:12.5px;border-radius:999px;line-height:1}
+  body.cu-v2 .who{gap:5px}
+  body.cu-v2 .viewswitch button{min-height:26px;padding:0 9px;font-size:11.5px}
+  body.cu-v2 .pv-btn{min-height:28px;padding:0 10px;font-size:12px}
+  body.cu-v2 .pv-sel{min-height:28px;height:28px;font-size:12px}
+  body.cu-v2 .testtoggle{min-height:30px;padding:0 10px;font-size:12px}
+  body.cu-v2 .yearseg .yearbtn{min-height:26px;padding:0 10px;font-size:12px}
+  body.cu-v2 .scopetoggle{padding:2px}
+  body.cu-v2 .scopetoggle button{min-height:26px;padding:0 10px;font-size:12px}
+  body.cu-v2 .badge-stage{font-size:11px;padding:3px 9px 3px 8px}
+  body.cu-v2 .chip{font-size:11px;padding:3px 9px}
+  body.cu-v2 .segbig button{min-height:32px;padding:0 13px;font-size:13px}
+  body.cu-v2 .nacc-head{min-height:38px;padding:8px 12px}
+  body.cu-v2 .tcal-head .btn,body.cu-v2 .tcal-nav button{min-height:30px}
+  body.cu-v2 .modal-act .btn,body.cu-v2 .sheet-b .btn.primary,body.cu-v2 .sheet-b .btn{min-height:38px;font-size:13.5px;border-radius:11px}
+  body.cu-v2 .sheet-b .btn.small{min-height:32px;font-size:12.5px}
+  body.cu-v2 .steps button{min-height:42px}
+  body.cu-v2 .advance-big{min-height:44px;font-size:14px;border-radius:13px}
+  body.cu-v2 .subtask-row{padding:7px 10px}
+  body.cu-v2 .subcheck{width:20px;height:20px}
+  body.cu-v2 .pin-dock{bottom:calc(14px + env(safe-area-inset-bottom))}
+  body.cu-v2 .lock-btn{min-height:46px;font-size:15px;border-radius:14px}
+  body.cu-v2 .col-add{min-height:36px;font-size:12.5px;border-radius:11px}
+
+  /* ---- 반응형: 태블릿·모바일에서 사이드바 서랍 ---- */
+  @media (max-width:1080px){
+    .cu-side{position:fixed;left:0;top:0;bottom:0;transform:translateX(-100%);transition:transform .2s ease;box-shadow:0 0 40px rgba(31,27,51,.18);width:262px;flex-basis:262px}
+    .cu-shell.cu-side-open .cu-side{transform:none}
+    .cu-scrim{display:none;position:fixed;inset:0;background:rgba(24,24,27,.36);z-index:45}
+    .cu-shell.cu-side-open .cu-scrim{display:block}
+    .cu-burger{display:inline-flex}
+    .cu-toprow{padding:9px 14px 5px}
+    .cu-viewbar{padding:0 8px}
+    .cu-toolbar{padding:7px 14px}
+    .cu-main{padding:0 14px 20px}
+    .cu-body>footer.foot{padding:8px 14px 24px}
+    .cu2-thead,.cu2-row{grid-template-columns:26px minmax(160px,1.5fr) 112px 92px 62px 88px 104px 104px;column-gap:8px}
+    .cu2-thead,.cu2-row{padding-left:12px;padding-right:12px}
+  }
+  @media (max-width:760px){
+    .cu-crumb{display:none}
+    .cu-datehide{display:none}
+    body.cu-v2 .datechip{display:none}
+    .cu-toprow{gap:6px}
+    .cu-toprow .topright{gap:4px}
+    body.cu-v2 .viewswitch{display:inline-flex;padding:2px}
+    body.cu-v2 .viewswitch button{min-height:24px;padding:0 7px;font-size:10.5px}
+    body.cu-v2 .logoutbtn{min-height:28px;padding:0 9px;font-size:11.5px}
+    body.cu-v2 .pv-btn{min-height:26px;padding:0 8px;font-size:11px}
+    body.cu-v2 .who{min-height:28px;padding:0 8px;font-size:11.5px}
+    body.cu-v2 .who .who-name{max-width:56px}
+    .cu-tb-search{width:150px}
+    .cu-tb-r{margin-left:0;width:100%}
+    .cu-fsel{margin-left:0}
+    .cu2-thead{display:none}
+    .cu2-row{display:flex;flex-wrap:wrap;align-items:center;gap:5px 8px;padding:9px 12px;min-height:0}
+    .cu2-row>.cu2-check{flex:0 0 auto}
+    .cu2-namecell{flex:1 1 calc(100% - 40px);min-width:0}
+    .cu2-sitecell,.cu2-who,.cu2-date,.cu2-due,.cu2-stagecell,.cu2-flagcell{flex:0 0 auto}
+    .cu2-who{max-width:104px}
+    .cu2-subrow{padding-left:34px}
+    .cu2-addrow{padding-left:34px}
+    .cu2-ghead{padding:0 12px;min-height:38px}
+    .cu2-gsub{display:none}
+  }
+
+  /* ---- 휴대폰에서 'PC 보기'(pc-zoom): 셸 전체를 한 번에 축소 ---- */
+  html.pc-zoom .cu-shell{zoom:var(--pc-zoom,.33)}
+  html.pc-zoom header.topbar,html.pc-zoom main.main,html.pc-zoom footer.foot{zoom:1}
+
+  /* ---- 데스크톱에서 '모바일 보기'(mobile-frame): 430px 휴대폰 프레임 ---- */
+  html.mobile-frame body{background:#EFECFB}
+  html.mobile-frame .cu-shell{max-width:430px;margin:14px auto 0;border:1px solid var(--line);border-radius:22px;overflow:hidden;background:var(--bg);box-shadow:0 18px 50px rgba(109,92,231,.15)}
+  html.mobile-frame .cu-side{display:none}
+  html.mobile-frame .cu-burger{display:inline-flex}
+  html.mobile-frame .cu-toprow{padding:10px 12px 5px}
+  html.mobile-frame .cu-crumb{display:none}
+  html.mobile-frame .cu-viewbar{padding:0 6px}
+  html.mobile-frame .cu-toolbar{padding:7px 12px}
+  html.mobile-frame .cu-tb-r{margin-left:0;width:100%}
+  html.mobile-frame .cu-tb-search{width:150px}
+  html.mobile-frame .cu-main{max-width:none;padding:0 12px 20px;background:var(--bg);border-left:0;border-right:0}
+  html.mobile-frame .cu-body>footer.foot{max-width:none;padding:8px 12px 24px}
+  html.mobile-frame body.cu-v2 .datechip{display:none}
+  html.mobile-frame .cu-toprow{gap:6px}
+  html.mobile-frame .cu-toprow .topright{gap:4px}
+  html.mobile-frame body.cu-v2 .viewswitch{display:inline-flex;padding:2px}
+  html.mobile-frame body.cu-v2 .viewswitch button{min-height:24px;padding:0 7px;font-size:10.5px}
+  html.mobile-frame body.cu-v2 .logoutbtn{min-height:28px;padding:0 9px;font-size:11.5px}
+  html.mobile-frame .pv-long{display:none}
+  html.mobile-frame .pv-short{display:inline}
+  html.mobile-frame .pv-sel{display:none}
+  html.mobile-frame .previewbox{padding:2px}
+  html.mobile-frame body.cu-v2 .pv-btn{min-height:26px;padding:0 8px;font-size:11px}
+  html.mobile-frame body.cu-v2 .who{min-height:28px;padding:0 8px;font-size:11.5px}
+  html.mobile-frame body.cu-v2 .who .who-name{max-width:56px}
+  html.mobile-frame .cu-fsel{margin-left:0}
+  html.mobile-frame .cu2-thead{display:none}
+  html.mobile-frame .cu2-row{display:flex;flex-wrap:wrap;align-items:center;gap:5px 8px;padding:9px 12px;min-height:0}
+  html.mobile-frame .cu2-row>.cu2-check{flex:0 0 auto}
+  html.mobile-frame .cu2-namecell{flex:1 1 calc(100% - 40px);min-width:0}
+  html.mobile-frame .cu2-sitecell,html.mobile-frame .cu2-who,html.mobile-frame .cu2-date,html.mobile-frame .cu2-due,html.mobile-frame .cu2-stagecell,html.mobile-frame .cu2-flagcell{flex:0 0 auto}
+  html.mobile-frame .cu2-who{max-width:104px}
+  html.mobile-frame .cu2-subrow{padding-left:34px}
+  html.mobile-frame .cu2-addrow{padding-left:34px}
+  html.mobile-frame .cu2-ghead{padding:0 12px;min-height:38px}
+  html.mobile-frame .cu2-gsub{display:none}
+
+
+  /* v12 #5 (ClickUp 셸): 상단 뷰 바(GNB) 탭 숫자 배지 — 탭 우측 상단 모서리 플로팅 */
+  .cu-viewbar{padding-top:6px}
+  .cu-vtab{position:relative;overflow:visible}
+  .cu-vtab .cu-vb{position:absolute;top:-4px;right:-6px;margin:0;box-shadow:0 0 0 1.5px #fff}
+  .cu-vtab .cu-vb.plain{min-width:8px;width:8px;height:8px;padding:0;top:-2px;right:-4px}
+  .cu-vtab[aria-selected="true"] .cu-vb{box-shadow:0 0 0 1.5px #fff}
+
   /* ---- v12: 📌 말풍선 화면 메모 11건 일괄 반영 ---- */
 
   /* #2 상황판 인사말 18px */
@@ -1934,7 +2247,7 @@
   .alert-stack .alert-item.urgent,.alert-stack .alert-item.late{border-color:#F5B4BC;border-left-color:#E5485B;background:rgba(255,245,246,.88)}
   .alert-stack .alert-item.notice,.alert-stack .alert-item.leave{border-color:#DDD3FB;border-left-color:#7C5CFA;background:rgba(247,245,255,.88)}
   .alert-stack .alert-item.due{border-color:#F4C99E;border-left-color:#F59E0B;background:rgba(255,249,243,.92)}
-  .alert-stack .alert-tag{min-width:46px;justify-content:center;margin:0}
+  .alert-stack .alert-tag{min-width:46px;justify-content:center}
   .alert-stack .alert-msg{font-weight:700;color:var(--ink)}
   .alert-stack .alert-link{font-size:11.5px;padding:4px 8px}
   .alert-stack .alert-x{min-height:26px;min-width:26px}
@@ -1942,7 +2255,7 @@
   .alerts-foot .ast-more{margin-right:auto;font-size:11px;font-weight:700;color:#8B87A8}
   .alerts-foot button{border:0;background:none;color:#6B6785;font-size:11px;font-weight:800;padding:2px 5px;min-height:0;border-radius:6px;cursor:pointer}
   .alerts-foot button:hover{color:#4B3F9E;background:#EFEAFF}
-  @media (max-width:720px){ .alert-stack .alert-item{padding:6px 8px 6px 10px;gap:7px} .alert-stack .alert-tag{min-width:40px;font-size:10px} }
+  @media (max-width:720px){ .alert-stack .alert-item{flex-wrap:wrap;row-gap:4px} .alert-stack .alert-msg{white-space:normal;flex:1 1 60%;order:2} .alert-stack .alert-link,.alert-stack .alert-x{order:3} }
 
   /* #5 GNB 탭 숫자 배지 — 글자 옆이 아닌 탭 우측 상단 모서리에 플로팅 */
   .nav{padding-top:6px}
@@ -2024,7 +2337,6 @@
   .pol-steps li{counter-increment:polstep;position:relative;padding-left:32px;font-size:13px;font-weight:600;color:#334155;line-height:1.65}
   .pol-steps li::before{content:counter(polstep);position:absolute;left:0;top:1px;width:22px;height:22px;border-radius:50%;background:#EFEAFF;color:#5B3FE0;font-size:11.5px;font-weight:800;display:flex;align-items:center;justify-content:center}
   .pol-steps li b{font-weight:800;color:#1F1B33}
-  .pol-card.wide.pol-layout-steps .pol-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px 20px}
   .pol-tblwrap{overflow-x:auto;border:1px solid #E9E6F5;border-radius:14px;margin:0 0 2px}
   .pol-tbl{width:100%;border-collapse:collapse;font-size:12.5px;font-weight:600;color:#334155}
   .pol-tbl th{text-align:left;font-size:12px;font-weight:800;color:#57526F;padding:10px 12px;background:#F7F5FD;border-bottom:1px solid #E4E0F3;white-space:nowrap}
@@ -2048,27 +2360,44 @@
   @media (max-width:720px){ .pol-grid{grid-template-columns:1fr} .leave-policy .pol-head .page{font-size:19px} .pol-card{padding:15px 14px} .pol-tbl th,.pol-tbl td{padding:8px 9px} }
 </style>
 </head>
-<body>
-<header class="topbar">
-  <div class="wrap topbar-in">
-    <div class="brand">
-      <span class="brand-mark" aria-hidden="true">D</span>
-      <div>
-        <div class="brand-name">공교육디자인팀</div>
-        <div class="brand-sub">EBS 운영디자인 · 업무·일정·휴가 보드</div>
+<body class="cu-v2">
+<div class="cu-shell" id="cuShell">
+  <div class="cu-scrim" id="cuScrim" aria-hidden="true"></div>
+  <aside class="cu-side" id="cuSide" aria-label="워크스페이스 사이드바">
+    <div class="cu-ws">
+      <span class="cu-ws-logo" aria-hidden="true">공</span>
+      <div class="cu-ws-txt"><b>공교육 운영디자인</b><span>26_EBS 운영디자인_🐝</span></div>
+    </div>
+    <div class="cu-team">
+      <div class="cu-team-t">
+        <span class="cu-team-mark" aria-hidden="true">D</span>
+        <div><b>공교육디자인팀</b><span>EBS 운영디자인 · 업무·일정·휴가</span></div>
       </div>
+      <nav class="cu-sidenav" id="cuSideNav" aria-label="메뉴"></nav>
     </div>
-    <div class="topright">
-      <span class="datechip" id="dateChip"></span>
-      <span class="who" id="whoBadge" hidden></span>
-      <button class="logoutbtn" id="logoutBtn" type="button" title="팀 공용 로그인 해제">로그아웃</button>
-    </div>
+    <div class="cu-side-foot" id="cuSideFoot"></div>
+  </aside>
+  <div class="cu-body">
+    <header class="topbar cu-top">
+      <div class="cu-toprow">
+        <button type="button" class="cu-burger" id="cuBurger" aria-label="사이드바 열기·닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+        <nav class="cu-crumb" aria-label="현재 위치">
+          <span>디자인 Team Space</span><i>/</i><span>26_EBS 운영디자인_🐝</span><i>/</i><b>공교육디자인팀</b>
+        </nav>
+        <div class="topright">
+          <span class="datechip" id="dateChip"></span>
+          <span class="who" id="whoBadge" hidden></span>
+          <button class="logoutbtn" id="logoutBtn" type="button" title="로그아웃">로그아웃</button>
+        </div>
+      </div>
+      <div class="cu-viewbar" id="cuViewBar" role="tablist" aria-label="화면 선택"></div>
+      <div class="cu-toolbar" id="cuToolbar"></div>
+      <nav class="nav" id="tabs" hidden aria-hidden="true"></nav>
+    </header>
+    <main class="main cu-main" id="view"></main>
+    <footer class="foot">공교육디자인팀 업무·일정·휴가 공유 보드 · ClickUp형 워크스페이스 · 평가·근태·평가보고서는 팀장 전용 별도 앱에서 관리됩니다.</footer>
   </div>
-  <div class="wrap"><nav class="nav" id="tabs" aria-label="화면 선택"></nav></div>
-</header>
-
-<main class="wrap main" id="view"></main>
-<footer class="foot">공교육디자인팀 업무·일정·휴가 공유 보드 · 평가·근태·평가보고서는 팀장 전용 별도 앱에서 관리됩니다.</footer>
+</div>
 
 <div class="lock" id="lock">
   <div class="lock-card">
@@ -2079,7 +2408,7 @@
         <div class="lock-sub">EBS 운영디자인 · 업무·일정·휴가 보드</div>
       </div>
     </div>
-    <div class="lock-pills"><span class="lock-pill">업무 보드</span><span class="lock-pill">내 공간</span><span class="lock-pill">휴가</span><span class="lock-pill">권한 관리</span></div>
+    <div class="lock-pills"><span class="lock-pill">업무 리스트</span><span class="lock-pill">보드</span><span class="lock-pill">캘린더</span><span class="lock-pill">상황판</span><span class="lock-pill">휴가</span><span class="lock-pill">공지·문서</span></div>
     <form id="lockForm" autocomplete="off" novalidate>
       <label class="fld" for="loginEmail"><span>이메일</span></label>
       <input type="email" id="loginEmail" name="email" placeholder="이름@ebsap.co.kr" autocomplete="username" inputmode="email" spellcheck="false">
@@ -2132,8 +2461,8 @@
   var REAL_ME = null;      // 실제 로그인한 본인(팀장) 세션 — 미리보기 중에도 유지
   var PREVIEW = null;      // 팀장 전용 "팀원 화면 미리보기" 대상 이름
   var DRAG_TASK = null;    // 카드형 드래그 이동 중인 업무 id
-  var view = "dashboard";
-  var VIEWMODE = "cards";
+  var view = "list";
+  var VIEWMODE = "list";
   var JUST_MOVED = null;
   var CAL = { y: null, m: null };
   var F = { stage: "all", cat: "all", who: "all", site: "all", q: "", status: "all", sort: "default", scope: "all" };
@@ -2151,8 +2480,8 @@
 
   // ---- v7: 연도별 보기 + 팀장 전용 화면 메모 상태 ----
   var YEAR_FILTER = String(TODAY.slice(0, 4));   // "2025" | "2026" | "2027" | "all"
-  var PIN_TABS = { dashboard: "상황판", board: "업무 보드", leave: "휴가", notice: "공지·문서", admin: "팀구성원", settings: "설정", me: "내 공간" };
-  var PIN_TAB_ORDER = ["dashboard", "board", "leave", "notice", "admin", "settings", "me"];
+  var PIN_TABS = { list: "업무 리스트", board: "보드", calendar: "캘린더", dashboard: "상황판", leave: "휴가", notice: "공지·문서", admin: "팀구성원", settings: "설정", me: "내 공간" };
+  var PIN_TAB_ORDER = ["list", "board", "calendar", "dashboard", "leave", "notice", "admin", "settings", "me"];
   var PIN = { MODE: false, DRAFT: null, EDIT_ID: null, DRAWER: false, TAB: "open", PENDING: false, LAYOUT_T: 0, _RO: null };
 
   // ---- v11: 점검 1·2차 개선 상태 ----
@@ -4053,8 +4382,8 @@
   function pinTabLabel(tab) { return PIN_TABS[tab] || tab || "화면"; }
   function pinViewModeLabel(v) { return v === "mobile" ? "모바일" : "PC"; }
   function pinBoardModeLabel(v) { return v === "list" ? "리스트형" : v === "calendar" ? "캘린더형" : v === "cards" ? "카드형" : ""; }
-  function pinCurrentTab() { return PIN_TABS[view] ? view : "dashboard"; }
-  function pinCurrentBoardMode() { return view === "board" ? (VIEWMODE || "cards") : ""; }
+  function pinCurrentTab() { return PIN_TABS[view] ? view : "list"; }
+  function pinCurrentBoardMode() { return view === "list" ? "list" : (view === "calendar" ? "calendar" : (view === "board" ? "cards" : "")); }
   function pinWhereText(p) {
     var parts = [];
     if (p.section) parts.push(p.section);
@@ -4480,7 +4809,10 @@
   function pinJumpTo(p) {
     closePinDrawer();
     if (PIN.MODE) setPinMode(false);
-    if (view !== p.tab) { view = p.tab; }
+    var dest = p.tab;
+    if (dest === "board") dest = p.board_mode === "list" ? "list" : (p.board_mode === "calendar" ? "calendar" : "board");
+    if (dest === "calendar") F.q = "";
+    if (view !== dest) { view = dest; }
     render();
     var sz = pinDocSize();
     var targetY = (p.y_pct / 100) * sz.h;
@@ -4777,6 +5109,311 @@
     box.appendChild(sel);
   }
 
+
+  // ================================================================ PAGE 2 — ClickUp형 워크스페이스 셸 · cu2 그룹 리스트
+  var CU_VIEWS = [
+    { key: "list", label: "업무 리스트", icon: "list", tab: "board" },
+    { key: "board", label: "보드", icon: "cards", tab: "board" },
+    { key: "calendar", label: "캘린더", icon: "cal", tab: "board" },
+    { key: "dashboard", label: "상황판", icon: "home", tab: "dashboard" },
+    { key: "leave", label: "휴가", icon: "leave", tab: "leave" },
+    { key: "notice", label: "공지·문서", icon: "doc", tab: "notice" },
+    { key: "admin", label: "팀구성원", icon: "users", tab: "admin", adminOnly: true },
+    { key: "settings", label: "설정", icon: "gear", tab: "settings", adminOnly: true }
+  ];
+  var CU_SUB_OPEN = {};     // 하위업무 펼침 상태 (taskId → true)
+  function cuIcon(name) {
+    var svg = {
+      home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>',
+      leave: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h16"/><path d="M6 15a6 6 0 0 1 12 0"/><path d="M12 4v3"/></svg>',
+      doc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h5"/></svg>',
+      users: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 5.5a3.5 3.5 0 0 1 0 7"/><path d="M18 14.5a5.5 5.5 0 0 1 3.5 5.5"/></svg>',
+      gear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.2a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.2a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3h.1a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.2a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8v.1a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.2a1.6 1.6 0 0 0-1.5 1z"/></svg>',
+      menu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>'
+    };
+    return svg[name] || ICON[name] || "";
+  }
+  function cuViewsAvailable() {
+    var uc = uiConfig();
+    return CU_VIEWS.filter(function (v) {
+      if (v.adminOnly && !isAdmin()) return false;
+      if (v.tab === "board" && !uc.tabs.board) return false;
+      if (v.tab === "dashboard" && !uc.tabs.dashboard) return false;
+      if (v.tab === "leave" && !uc.tabs.leave) return false;
+      if (v.tab === "notice" && !uc.tabs.notice) return false;
+      return true;
+    });
+  }
+  function cuViewTabKey(v) {
+    for (var i = 0; i < CU_VIEWS.length; i++) if (CU_VIEWS[i].key === v) return CU_VIEWS[i].tab;
+    return v;
+  }
+  function cuIsBoardView() { return view === "list" || view === "board" || view === "calendar"; }
+  function cuSideOpen(on) {
+    var sh = document.getElementById("cuShell");
+    if (sh) sh.classList.toggle("cu-side-open", !!on);
+  }
+  function renderCuNav() {
+    var nav = document.getElementById("cuSideNav");
+    var bar = document.getElementById("cuViewBar");
+    var foot = document.getElementById("cuSideFoot");
+    if (!nav || !bar) return;
+    var avail = cuViewsAvailable();
+    var found = false;
+    avail.forEach(function (v) { if (v.key === view) found = true; });
+    if (!found && view !== "me") view = avail.length ? avail[0].key : "list";
+    clear(nav);
+    nav.appendChild(h("div", { class: "cu-side-lbl", text: "팀 스페이스" }));
+    avail.forEach(function (v) {
+      var bi = navBadgeInfo(cuViewTabKey(v.key));
+      var btn = h("button", { type: "button", class: "cu-snav", "data-view": v.key,
+        "aria-current": view === v.key ? "page" : null,
+        onclick: function () { if (v.key === "calendar") F.q = ""; view = v.key; cuSideOpen(false); render(); window.scrollTo(0, 0); } },
+        h("span", { class: "cu-snav-ic", html: cuIcon(v.icon) }),
+        h("span", { class: "cu-snav-lbl", text: v.label }));
+      if (bi.n > 0) btn.appendChild(h("span", { class: "cu-sn-dot", text: bi.n > 99 ? "99+" : String(bi.n), title: "확인 필요 " + bi.n + "건" }));
+      else if (bi.dot) btn.appendChild(h("span", { class: "cu-sn-dot plain", title: "새 알림 있음" }));
+      nav.appendChild(btn);
+    });
+    nav.appendChild(h("div", { class: "cu-sn-sep" }));
+    var meBtn = h("button", { type: "button", class: "cu-snav", "data-view": "me",
+      "aria-current": view === "me" ? "page" : null,
+      onclick: function () { cuSideOpen(false); openMeSpace(); } },
+      h("span", { class: "cu-snav-ic", html: cuIcon("user") }),
+      h("span", { class: "cu-snav-lbl", text: "내 공간" }));
+    nav.appendChild(meBtn);
+
+    clear(bar);
+    avail.forEach(function (v) {
+      var bi = navBadgeInfo(cuViewTabKey(v.key));
+      var tab = h("button", { type: "button", class: "cu-vtab", role: "tab", "data-view": v.key,
+        "aria-selected": view === v.key ? "true" : "false", title: v.label,
+        onclick: function () { if (v.key === "calendar") F.q = ""; view = v.key; render(); window.scrollTo(0, 0); } },
+        h("span", { class: "cu-vtab-ic", html: cuIcon(v.icon) }),
+        h("span", { text: v.label }));
+      if (bi.n > 0) tab.appendChild(h("span", { class: "cu-vb", text: bi.n > 99 ? "99+" : String(bi.n) }));
+      else if (bi.dot) tab.appendChild(h("span", { class: "cu-vb plain" }));
+      bar.appendChild(tab);
+    });
+
+    if (foot) {
+      clear(foot);
+      foot.appendChild(h("button", { type: "button", class: "cu-side-user", id: "cuSideUser", title: "내 공간 열기",
+        onclick: function () { cuSideOpen(false); openMeSpace(); } },
+        avatarNode(ME.name, "md"),
+        h("span", { class: "cu-side-user-t" },
+          h("b", { text: ME.name }),
+          h("span", { text: (function () { var parts = [roleLabel(ME.role)]; if (ME.duty && ME.duty !== roleLabel(ME.role)) parts.push(ME.duty); parts.push("내 공간"); return parts.join(" · "); })() }))));
+    }
+  }
+  function renderCuToolbar() {
+    var tb = document.getElementById("cuToolbar");
+    if (!tb || !D || !ME) return;
+    clear(tb);
+    var left = h("div", { class: "cu-tb-l" });
+    var right = h("div", { class: "cu-tb-r" });
+    if (cuIsBoardView()) {
+      var total = scopedTasks().length;
+      left.appendChild(h("span", { class: "cu-tb-group", title: "진행 단계(상태)별로 묶어서 봅니다" },
+        h("span", { class: "cu-tb-ic", text: "≡" }), "진행단계"));
+      left.appendChild(h("span", { class: "cu-tb-count", id: "cuTbCount" }, yearLabel(YEAR_FILTER) + " · 총 ", h("b", { text: String(total) }), "건"));
+      left.appendChild(h("div", { class: "scopetoggle", id: "scopeToggle", role: "group", "aria-label": "업무 범위" },
+        h("button", { type: "button", "data-scope": "all", "aria-pressed": F.scope !== "mine" ? "true" : "false",
+          onclick: function () { SCOPE_TOUCHED = true; F.scope = "all"; renderView(); } }, "전체 업무"),
+        h("button", { type: "button", "data-scope": "mine", "aria-pressed": F.scope === "mine" ? "true" : "false",
+          onclick: function () { SCOPE_TOUCHED = true; F.scope = "mine"; renderView(); } }, "내게 지정된 업무만")));
+      if (view !== "calendar") right.appendChild(h("div", { class: "cu-tb-searchbox" },
+        h("span", { class: "cu-tb-searchic", html: ICON.search }),
+        h("input", { type: "text", class: "cu-tb-search", id: "cuSearch", placeholder: "업무명·담당자 검색", "aria-label": "업무명 검색", value: F.q,
+          oninput: function (e) { F.q = e.target.value; renderBoardBody(); } })));
+    }
+    right.appendChild(yearSelector());
+    right.appendChild(testExcludeToggle("testExcludeToggle"));
+    if (cuIsBoardView() && canWriteBoard() && !PREVIEW) {
+      right.appendChild(h("button", { class: "btn primary cu-newbtn", id: "newTaskBtn", type: "button",
+        onclick: function () { openNewTask(firstStageIdx()); } }, "＋ 업무 등록"));
+    }
+    tb.appendChild(left);
+    tb.appendChild(right);
+  }
+  (function initCuShell() {
+    var bg = document.getElementById("cuBurger");
+    if (bg) bg.addEventListener("click", function () { var sh = document.getElementById("cuShell"); if (sh) sh.classList.toggle("cu-side-open"); });
+    var scrim = document.getElementById("cuScrim");
+    if (scrim) scrim.addEventListener("click", function () { cuSideOpen(false); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") cuSideOpen(false); });
+  })();
+
+  // ---- ClickUp형 그룹 리스트 (cu2)
+  function cuStageSelect(t, editable) {
+    if (!editable) return h("span", { class: "cu2-badge", style: stageCss(t.stage), text: stageLabel(t.stage) });
+    var sel = h("select", { class: "cu2-stage-sel", "aria-label": "진행 단계 변경", "data-task": t.id,
+      title: PREVIEW ? "미리보기 중에는 변경할 수 없습니다" : "단계를 고르면 바로 이동합니다 (이동 후 되돌리기 가능)",
+      disabled: !!PREVIEW,
+      onclick: function (e) { e.stopPropagation(); },
+      onmousedown: function (e) { e.stopPropagation(); },
+      onchange: function (e) { e.stopPropagation(); if (PREVIEW) return; moveTaskToStage(t, e.target.value); } });
+    stageDefsList().forEach(function (d) {
+      var o = h("option", { value: String(d.idx) }, d.name);
+      if (Number(t.stage) === d.idx) o.selected = true;
+      sel.appendChild(o);
+    });
+    return sel;
+  }
+  function cuFlagCell(t) {
+    var out = [];
+    var done = taskIsDone(t);
+    if (!done && !t.hold) {
+      var dd = dueDiff(t);
+      if (dd !== null) {
+        if (dd < 0) out.push(["late", Math.abs(dd) + "일 지남"]);
+        else if (dd === 0) out.push(["late", "D-DAY"]);
+        else if (dd <= 3) out.push(["soon", "D-" + dd]);
+      }
+    }
+    if (t.revision_round > 0) out.push(["rev", "수정 " + t.revision_round + "회차"]);
+    if (t.hold) out.push(["hold", "보류"]);
+    if (t.delay_kind === "external") out.push(["wait", "자료 대기"]);
+    if (t.delay_kind === "issue" || taskIssue(t)) out.push(["issue", "이슈"]);
+    if (!out.length) return h("span", { class: "cu2-flag-none", text: "—" });
+    var box = h("span", { class: "cu2-flags" });
+    out.slice(0, 2).forEach(function (x) {
+      box.appendChild(h("span", { class: "cu2-flag " + x[0], text: x[1], title: t.delay_reason || x[1] }));
+    });
+    return box;
+  }
+  function cuDueCell(t) {
+    if (taskIsDone(t)) {
+      var dn = taskDone(t);
+      return h("span", { class: "cu2-due done", title: dn ? "실제 완료일 " + dn : "완료" },
+        h("b", { text: dn ? md(dn) : "완료" }), dn ? h("span", { class: "cu2-due-sub", text: "완료" }) : null);
+    }
+    if (!t.due) return h("span", { class: "cu2-due is-none", text: "미정" });
+    var dd = dueDiff(t);
+    var cls = t.hold ? "hold" : (dd !== null && dd < 0 ? "late" : (dd !== null && dd <= 3 ? "soon" : ""));
+    return h("span", { class: "cu2-due " + cls, title: "완료 예정일 " + t.due }, h("b", { text: md(t.due) }));
+  }
+  function cuNameCell(t) {
+    var st = subStats(t);
+    var open = !!CU_SUB_OPEN[t.id];
+    var box = h("div", { class: "cu2-namecell" });
+    if (st.total) {
+      box.appendChild(h("button", { type: "button", class: "cu2-subtoggle" + (open ? " open" : ""), "data-subtoggle": t.id,
+        "aria-expanded": open ? "true" : "false",
+        "aria-label": "하위업무 " + st.done + "/" + st.total + (open ? " 접기" : " 펼치기"),
+        title: "하위업무 " + st.done + "/" + st.total + " 완료 · 누르면 펼침",
+        onclick: function (e) { e.stopPropagation(); CU_SUB_OPEN[t.id] = !open; renderBoardBody(); } },
+        h("span", { class: "cu2-subchev", text: open ? "▾" : "▸" }),
+        h("span", { class: "cu2-subn" + (st.done === st.total ? " done" : ""), text: st.done + "/" + st.total })));
+    }
+    box.appendChild(h("span", { class: "cu2-title", text: t.title, title: t.title }));
+    if (isTestTask(t)) box.appendChild(h("span", { class: "chip testchip", text: "테스트" }));
+    var tg = tagRow(t.tags, true);
+    if (tg) { tg.classList.add("cu2-tags"); box.appendChild(tg); }
+    return box;
+  }
+  function cuSubRow(t, s) {
+    var editable = canWriteBoard() && !PREVIEW && canEditTask(t);
+    return h("div", { class: "cu2-subrow" + (s.done ? " done" : ""), "data-subtask": s.id, "data-parent": t.id,
+      onclick: function (e) { e.stopPropagation(); } },
+      h("span", { class: "cu2-subline", "aria-hidden": "true" }),
+      h("button", { type: "button", class: "cu2-subcheck" + (s.done ? " on" : ""), disabled: !editable,
+        "aria-pressed": s.done ? "true" : "false", "aria-label": (s.done ? "완료 해제: " : "완료 체크: ") + s.title,
+        onclick: function (e) {
+          e.stopPropagation();
+          if (!editable) return;
+          api("PATCH", "api/subtasks/" + encodeURIComponent(s.id), { done: !s.done, task_id: t.id }).then(function (r) {
+            if (!r.ok) return toast(r.message);
+            renderBoardBody();
+            toast(s.done ? "하위업무 완료를 해제했습니다" : "하위업무를 완료했습니다");
+          });
+        } }, s.done ? "✓" : ""),
+      h("span", { class: "cu2-subtitle", text: s.title, title: s.title }),
+      h("span", { class: "cu2-substate" + (s.done ? " done" : ""), text: s.done ? "완료" : "대기" })
+    );
+  }
+  function cuRow(t) {
+    var editable = canEditTask(t);
+    var done = taskIsDone(t);
+    var nx = nextStageIdx(t.stage);
+    var checkBtn;
+    if (done) {
+      checkBtn = h("button", { class: "cu2-check done", type: "button", disabled: true, "aria-label": "완료됨", html: ICON.check });
+    } else if (editable && nx !== null && !PREVIEW) {
+      checkBtn = h("button", { class: "cu2-check", type: "button",
+        "aria-label": stageLabel(t.stage) + " 완료 → " + withRo(stageLabel(nx)) + " 이동",
+        title: "완료 체크 → " + withRo(stageLabel(nx)) + " 이동", html: ICON.check,
+        onclick: function (e) { e.stopPropagation(); advanceTask(t); } });
+    } else {
+      checkBtn = h("button", { class: "cu2-check disabled", type: "button", disabled: true, "aria-label": "체크 권한 없음", html: ICON.check });
+    }
+    if (JUST_MOVED === t.id) setTimeout(function () { JUST_MOVED = null; }, 1000);
+    return h("div", { class: "cu2-row " + stageClass(t.stage) + (done ? " isdone" : "") + (JUST_MOVED === t.id ? " moved" : ""),
+      "data-task": t.id, tabindex: "0", style: stageCss(t.stage),
+      title: t.title + (t.delay_reason ? " · " + t.delay_reason : ""),
+      onclick: function () { openTask(t.id); },
+      onkeydown: function (e) { if (e.key === "Enter") openTask(t.id); } },
+      checkBtn,
+      cuNameCell(t),
+      h("span", { class: "cu2-sitecell" },
+        h("span", { class: "chip line cu2-site", text: t.site || "공통" }),
+        h("span", { class: "chip cu2-cat " + t.category, text: catShort(t.category) })),
+      h("span", { class: "cu2-who" + (t.assignee ? "" : " unset") },
+        avatarNode(t.assignee, "xs"), h("span", { class: "cu2-who-name", text: t.assignee || "미지정" })),
+      h("span", { class: "cu2-date" + (t.draft_start_date ? "" : " is-none"), text: t.draft_start_date ? md(t.draft_start_date) : "—" }),
+      cuDueCell(t),
+      h("span", { class: "cu2-stagecell" }, cuStageSelect(t, editable)),
+      h("span", { class: "cu2-flagcell" }, cuFlagCell(t))
+    );
+  }
+  function cuListView(list) {
+    var wrap = h("div", { class: "cu2-board", id: "cuList2" });
+    wrap.appendChild(h("div", { class: "cu2-thead" },
+      h("span", { class: "cu2-c-chk" }),
+      h("span", { class: "cu2-c-name", text: "업무명" }),
+      h("span", { class: "cu2-c-site", text: "사이트 / 유형" }),
+      h("span", { class: "cu2-c-who", text: "담당자" }),
+      h("span", { class: "cu2-c-start", text: "시안 시작" }),
+      h("span", { class: "cu2-c-due", text: "완료예정일 / 완료일" }),
+      h("span", { class: "cu2-c-stage", text: "진행 단계" }),
+      h("span", { class: "cu2-c-flag", text: "수정 / 지연" })
+    ));
+    stageDefsList().forEach(function (d) {
+      var ts = list.filter(function (t) { return Number(t.stage) === d.idx; });
+      ts = F.sort === "urgent" ? sortByUrgency(ts) : ts.slice().sort(function (a, b) { return (a.ord || 0) - (b.ord || 0); });
+      var open = LG_OPEN[d.idx] !== false;
+      var grp = h("section", { class: "cu2-group ", "data-stage": String(d.idx), style: stageCss(d.idx) });
+      grp.appendChild(h("button", {
+        class: "cu2-ghead", type: "button", "aria-expanded": open ? "true" : "false", "data-toggle-stage": String(d.idx),
+        onclick: function () { LG_OPEN[d.idx] = !open; renderBoardBody(); }
+      },
+        h("span", { class: "cu2-gchev", "aria-hidden": "true", text: "▾" }),
+        h("span", { class: "cu2-statuspill" }, h("i", { class: "cu2-sdot" }), d.name),
+        h("span", { class: "cu2-gcount", text: String(ts.length) }),
+        d.sub ? h("span", { class: "cu2-gsub", text: d.sub }) : null
+      ));
+      if (open) {
+        var body = h("div", { class: "cu2-gbody" });
+        ts.forEach(function (t) {
+          body.appendChild(cuRow(t));
+          if (CU_SUB_OPEN[t.id] && (t.subtasks || []).length) {
+            var sr = h("div", { class: "cu2-subrows", "data-subrows": t.id });
+            (t.subtasks || []).forEach(function (s) { sr.appendChild(cuSubRow(t, s)); });
+            body.appendChild(sr);
+          }
+        });
+        if (!ts.length) body.appendChild(h("div", { class: "cu2-empty", text: "이 단계에 업무가 없습니다" }));
+        if (canWriteBoard() && !PREVIEW) {
+          body.appendChild(h("button", { class: "cu2-addrow", type: "button", "data-addstage": String(d.idx),
+            onclick: function () { openNewTask(d.idx); } }, "＋ 업무 추가"));
+        }
+        grp.appendChild(body);
+      }
+      wrap.appendChild(grp);
+    });
+    return wrap;
+  }
+
   // ================================================================ shell
   function openMeSpace() { view = "me"; render(); window.scrollTo(0, 0); }
 
@@ -4831,6 +5468,7 @@
     }).length;
   }
   function navBadgeInfo(key) {
+    key = cuViewTabKey(key);
     if (!D || !ME) return { n: 0, dot: false };
     if (key === "dashboard") {
       var urgent = navUrgentCount();
@@ -4850,27 +5488,8 @@
   }
 
   function renderTabs() {
-    var nav = document.getElementById("tabs");
-    var list = tabList();
-    var found = false;
-    list.forEach(function (t) { if (t[0] === view) found = true; });
-    if (!found && view !== "me") view = list[0][0];
-    clear(nav);
-    list.forEach(function (t) {
-      var bi = navBadgeInfo(t[0]);
-      var btn = h("button", {
-        class: "navbtn", role: "tab", "aria-controls": "view",
-        "aria-selected": view === t[0] ? "true" : "false",
-        onclick: function () { view = t[0]; render(); window.scrollTo(0, 0); }
-      }, h("span", { class: "nav-lbl", text: t[1] }));
-      if (bi.n > 0) btn.appendChild(h("span", { class: "navdot", "data-badge": t[0], title: "확인 필요 " + bi.n + "건", text: bi.n > 99 ? "99+" : String(bi.n) }));
-      else if (bi.dot) btn.appendChild(h("span", { class: "navdot plain", "data-badge": t[0], title: "새 알림 있음" }));
-      nav.appendChild(btn);
-    });
-    var selBtn = nav.querySelector ? nav.querySelector('.navbtn[aria-selected="true"]') : null;
-    if (selBtn && nav.scrollWidth > nav.clientWidth) {
-      try { selBtn.scrollIntoView({ inline: "center", block: "nearest" }); } catch (e) {}
-    }
+    renderCuNav();
+    renderCuToolbar();
   }
 
   function renderView() {
@@ -4884,7 +5503,11 @@
       ));
       root.appendChild(h("div", { class: "preview-disabled-note", id: "previewReadonlyNote", text: "👀 미리보기 중 (보기 전용) — 휴가 신청·취소·단계 이동 등 변경 버튼은 회색으로 비활성화되어 있습니다." }));
     }
-    renderTabs(); // GNB 알림 배지·선택 상태를 화면과 함께 항상 최신으로 갱신
+    renderTabs(); // 사이드바·뷰 바·툴바의 배지·선택 상태를 화면과 함께 항상 최신으로 갱신
+    if (view === "list" || view === "board" || view === "calendar") {
+      VIEWMODE = view === "board" ? "cards" : (view === "calendar" ? "calendar" : "list");
+      return viewBoard(root);
+    }
     if (view === "dashboard") return viewDashboard(root);
     if (view === "leave") return viewLeave(root);
     if (view === "notice") return viewNotice(root);
@@ -5548,8 +6171,6 @@
         h("p", { class: "hero-sub", text: dateLabel(TODAY) + " · " + (admin ? "팀 전체" : "내 업무") + " · " + yearLabel(YEAR_FILTER) + " 기준 · 오늘 마감 " + dueToday + "건 · 지연 " + overdue + "건 · 이번 주 마감 " + dueWeek + "건" })
       ),
       h("div", { class: "hero-act" },
-        testExcludeToggle("testExcludeToggle"),
-        yearSelector(),
         (canWriteBoard() && !PREVIEW)
           ? h("button", { class: "btn primary", id: "newTaskBtn", onclick: function () { openNewTask(firstStageIdx()); } }, "＋ 업무 등록")
           : null
@@ -5570,35 +6191,17 @@
   function viewBoard(root) {
     if (!isAdmin() && !SCOPE_TOUCHED) F.scope = "mine";
     var total = scopedTasks().length;
-    root.appendChild(h("section", { class: "page-head" },
+    var meta = {
+      list: ["업무 리스트", "ClickUp처럼 진행단계로 묶어 한 줄씩 봅니다. 하위업무 화살표를 누르면 펼쳐지고, 단계 배지를 바꾸면 바로 이동합니다."],
+      cards: ["보드", "단계별 칸반 카드입니다. 카드를 끌어 다른 단계로 옮길 수 있습니다."],
+      calendar: ["캘린더", "완료예정일과 휴가 일정을 달력으로 봅니다."]
+    }[VIEWMODE] || ["업무 리스트", ""];
+    root.appendChild(h("section", { class: "cu-pagehead" },
       h("div", { class: "grow" },
-        h("h2", { class: "page", text: "업무 보드" }),
-        h("p", { class: "sub", text: "상태·단계·담당자로 걸러 카드형·리스트형·캘린더로 업무를 봅니다." })
-      ),
-      yearSelector(),
-      (canWriteBoard() && !PREVIEW)
-        ? h("button", { class: "btn primary", id: "newTaskBtn", onclick: function () { openNewTask(firstStageIdx()); } }, "＋ 업무 등록")
-        : null
+        h("h2", { class: "page", text: meta[0] }),
+        h("p", { class: "sub", text: meta[1] })
+      )
     ));
-
-    var views = [["cards", "카드형", "cards"], ["list", "리스트형", "list"], ["calendar", "캘린더", "cal"]];
-    var bigseg = h("div", { class: "segbig", role: "tablist", "aria-label": "업무 보기 방식" });
-    views.forEach(function (m) {
-      bigseg.appendChild(h("button", {
-        type: "button", role: "tab", "aria-pressed": VIEWMODE === m[0] ? "true" : "false",
-        onclick: function () { if (m[0] === "calendar") F.q = ""; VIEWMODE = m[0]; renderView(); }
-      }, h("span", { html: ICON[m[2]], style: "display:inline-flex;width:16px;height:16px" }), m[1]));
-    });
-    // 전체 업무 / 내게 지정된 업무만 토글
-    var scopeSeg = h("div", { class: "scopetoggle", id: "scopeToggle", role: "group", "aria-label": "업무 범위" },
-      h("button", { type: "button", "data-scope": "all", "aria-pressed": F.scope !== "mine" ? "true" : "false",
-        onclick: function () { SCOPE_TOUCHED = true; F.scope = "all"; renderView(); } }, "전체 업무"),
-      h("button", { type: "button", "data-scope": "mine", "aria-pressed": F.scope === "mine" ? "true" : "false",
-        onclick: function () { SCOPE_TOUCHED = true; F.scope = "mine"; renderView(); } }, "내게 지정된 업무만")
-    );
-    root.appendChild(h("section", { class: "viewhead" }, bigseg, scopeSeg, testExcludeToggle("testExcludeToggleBoard"),
-      h("div", { class: "seg-meta", id: "boardMeta" }, yearLabel(YEAR_FILTER) + " · 총 ", h("b", { text: String(total) }), "건"))
-    );
 
     // --- 상태 빠른 필터 5종 (전체 · 이슈 있음 · 마감 임박 · 순조로움 · 보류)
     var statusDefs = [
@@ -5657,16 +6260,11 @@
       h("option", { value: "default" }, "기본 순서"),
       h("option", { value: "urgent" }, "챙길 일 많은 순"));
     sortSel.value = F.sort;
-    var search = h("input", {
-      type: "text", placeholder: "업무명·담당자 검색", "aria-label": "업무명 검색", value: F.q,
-      oninput: function (e) { F.q = e.target.value; renderBoardBody(); }
-    });
 
-    root.appendChild(h("section", { class: "filterbar" },
+    root.appendChild(h("section", { class: "cu-filterbar", id: "cuFilterbar" },
       h("div", { class: "qrow" }, statusChips),
-      stageChips,
-      h("div", { class: "frow" }, F.scope === "mine" ? null : who, site, catSel, sortSel,
-        VIEWMODE === "calendar" ? null : h("div", { class: "searchbox" }, h("span", { html: ICON.search, style: "display:contents" }), search))
+      h("div", { class: "cu-frow" }, stageChips,
+        h("div", { class: "cu-fsel" }, F.scope === "mine" ? null : who, site, catSel, sortSel))
     ));
 
     root.appendChild(h("div", { id: "boardList", class: "viewwrap" }));
@@ -5678,7 +6276,7 @@
     if (!box) return;
     clear(box);
     var list = filteredTasks();
-    if (VIEWMODE === "list") box.appendChild(listView(list));
+    if (VIEWMODE === "list") box.appendChild(cuListView(list));
     else if (VIEWMODE === "calendar") box.appendChild(calendarView(list));
     else box.appendChild(cardView(list));
     if (!list.length) box.appendChild(h("div", { class: "empty", text: "조건에 맞는 업무가 없습니다." }));
@@ -5749,7 +6347,7 @@
       D.tasks = D.tasks.map(function (x) { return x.id === t.id ? r.data.task : x; });
       JUST_MOVED = t.id;
       renderView(); renderTabs();
-      stageUndoToast(t.id, r.data.from_stage, stageLabel(r.data.from_stage) + " → " + stageLabel(r.data.to_stage) + " 단계로 이동했습니다");
+      stageUndoToast(t.id, r.data.from_stage, stageLabel(r.data.from_stage) + " → " + withRo(stageLabel(r.data.to_stage)) + " 이동했습니다");
     });
   }
 
@@ -5828,7 +6426,7 @@
         if (opts.reopen) openTask(t.id);
         else renderView();
         renderTabs();
-        stageUndoToast(t.id, r.data.from_stage, stageLabel(r.data.from_stage) + " 완료 → " + stageLabel(r.data.to_stage) + " 단계로 이동했습니다");
+        stageUndoToast(t.id, r.data.from_stage, stageLabel(r.data.from_stage) + " 완료 → " + withRo(stageLabel(r.data.to_stage)) + " 이동했습니다");
         return;
       }
       if (opts.reopen) openTask(t.id);
@@ -6930,7 +7528,6 @@
     root.appendChild(h("p", { class: "sub", text: admin
       ? "휴가 신청은 로그인한 본인 이름으로만 됩니다. 아래 연차 현황은 팀원 전체를 팀장이 볼 수 있습니다."
       : "휴가 신청은 내 이름으로만 됩니다. 내 연차 현황과 내 휴가 기록만 표시되고, 팀 휴가 달력은 이름·날짜·구분만 보입니다." }));
-    root.appendChild(h("div", { class: "leave-year" }, yearSelector()));
 
     // 0) 이번 달 팀 휴가 달력 (이름·날짜·구분만 — 팀원·팀장 모두)
     root.appendChild(teamLeaveCalendarCard());
