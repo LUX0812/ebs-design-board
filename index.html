@@ -3303,7 +3303,7 @@
       todayLeaves: leaveSlots().filter(function (l) { return l.date === TODAY; })
     };
     if (admin) {
-      var loads = D.members.filter(function (m) { return m.can_view; }).map(function (m) {
+      var loads = D.members.filter(function (m) { return m.can_view && !TEST_MEMBER_RE.test(m.name || ""); }).map(function (m) {
         return { name: m.name, n: D.tasks.filter(function (t) { return t.assignee === m.name && !taskIsDone(t); }).length };
       }).sort(function (a, b) { return b.n - a.n || (a.name < b.name ? -1 : 1); });
       st.loads = loads;
