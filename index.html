@@ -1917,6 +1917,135 @@
   body.preview-mode .cup-check{opacity:.42;filter:grayscale(.7);cursor:not-allowed !important;box-shadow:none !important}
   body.preview-mode .adv-btn,body.preview-mode .col-add,body.preview-mode .cup-add,body.preview-mode #newTaskBtn{pointer-events:none}
   body.preview-mode .tcard,body.preview-mode .cup-row{cursor:default}
+
+  /* ---- v12: 📌 말풍선 화면 메모 11건 일괄 반영 ---- */
+
+  /* #2 상황판 인사말 18px */
+  #heroGreeting{font-size:18px !important;letter-spacing:-.3px}
+
+  /* #4 업무 브리핑 비서 목록 들여쓰기 — 아이콘 시작선에 맞춤 */
+  .brief-card .brief-lines{margin:0;padding:0}
+  .brief-card .brief-lines li{padding-left:12px}
+  .brief-card .brief-lines li::before{left:0;top:8px}
+
+  /* #3 주요 알림 — 상단 헤더·바깥 박스 제거, 배경 위 바 카드 + 가로 정렬 */
+  .alert-stack{display:flex;flex-direction:column;gap:6px;margin:8px 0 0;padding:0;background:transparent;border:0;border-radius:0;box-shadow:none;overflow:visible}
+  .alert-stack .alert-item{display:flex;align-items:center;gap:10px;width:100%;max-width:none;min-height:40px;padding:7px 10px 7px 12px;border-radius:12px;border:1px solid #E4E0F4;border-left:4px solid #C9BAFB;background:rgba(255,255,255,.74);box-shadow:none;font-size:12.5px}
+  .alert-stack .alert-item.urgent,.alert-stack .alert-item.late{border-color:#F5B4BC;border-left-color:#E5485B;background:rgba(255,245,246,.88)}
+  .alert-stack .alert-item.notice,.alert-stack .alert-item.leave{border-color:#DDD3FB;border-left-color:#7C5CFA;background:rgba(247,245,255,.88)}
+  .alert-stack .alert-item.due{border-color:#F4C99E;border-left-color:#F59E0B;background:rgba(255,249,243,.92)}
+  .alert-stack .alert-tag{min-width:46px;justify-content:center;margin:0}
+  .alert-stack .alert-msg{font-weight:700;color:var(--ink)}
+  .alert-stack .alert-link{font-size:11.5px;padding:4px 8px}
+  .alert-stack .alert-x{min-height:26px;min-width:26px}
+  .alerts-foot{display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:0 4px;font-size:11px;font-weight:700;color:#8B87A8}
+  .alerts-foot .ast-more{margin-right:auto;font-size:11px;font-weight:700;color:#8B87A8}
+  .alerts-foot button{border:0;background:none;color:#6B6785;font-size:11px;font-weight:800;padding:2px 5px;min-height:0;border-radius:6px;cursor:pointer}
+  .alerts-foot button:hover{color:#4B3F9E;background:#EFEAFF}
+  @media (max-width:720px){ .alert-stack .alert-item{padding:6px 8px 6px 10px;gap:7px} .alert-stack .alert-tag{min-width:40px;font-size:10px} }
+
+  /* #5 GNB 탭 숫자 배지 — 글자 옆이 아닌 탭 우측 상단 모서리에 플로팅 */
+  .nav{padding-top:6px}
+  .navbtn{position:relative;overflow:visible}
+  .navbtn .navdot{position:absolute;top:-4px;right:-4px;margin:0;box-shadow:0 0 0 1.5px #F5F7FB}
+  .navbtn[aria-selected="true"] .navdot{box-shadow:0 0 0 1.5px #7C5CFA}
+  .navbtn .navdot.plain{min-width:9px;width:9px;height:9px;padding:0;top:-2px;right:-2px}
+
+  /* #1 업무 보드 ＋ 업무 등록 버튼 높이 — 연도 선택 pill 높이와 동일(36px) */
+  .page-head .btn.primary#newTaskBtn{height:36px;min-height:36px;padding:0 14px;display:inline-flex;align-items:center;justify-content:center;font-size:13px;border-radius:12px;line-height:1}
+  html.pc-zoom .page-head .btn.primary#newTaskBtn{height:36px;min-height:36px}
+  @media (max-width:720px){ .page-head .btn.primary#newTaskBtn{height:32px;min-height:32px;font-size:12px;padding:0 12px} }
+
+  /* #9 팀원별 연차 현황 — PC 3열(3×N) 그리드, 모바일 반응형 */
+  .leave-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:stretch;margin:6px 0 0}
+  .leave-grid .mem{margin-bottom:0;min-width:0}
+  @media (max-width:1000px){ .leave-grid{grid-template-columns:repeat(2,minmax(0,1fr))} }
+  @media (max-width:640px){ .leave-grid{grid-template-columns:1fr} }
+
+  /* #8 캘린더 — 업무·휴가 상태 칩 + 클릭 메모 팝오버 */
+  .cal-cell .cal-chip.leave.pending{background:#FFF7E6;color:#8A4B00}
+  .cal-cell .cal-chip.leave.rejected{background:#FEF2F2;color:#B91C1C;text-decoration:line-through}
+  .cal-cell .cal-more{color:#6243E8;font-weight:800}
+  .cal-daypop-mask{position:fixed;inset:0;z-index:90;background:rgba(15,23,42,.12)}
+  .cal-daypop{position:fixed;z-index:91;width:min(400px,calc(100vw - 16px));max-height:min(70vh,540px);overflow:auto;background:#fff;border:1px solid #DDD3FB;border-radius:16px;box-shadow:0 16px 40px rgba(31,27,51,.24);padding:12px 12px 10px}
+  .cal-daypop-h{display:flex;align-items:center;gap:8px;margin:0 0 8px}
+  .cal-daypop-h .dp-date{font-size:15px;font-weight:800;color:var(--ink)}
+  .cal-daypop-h .dp-cnt{font-size:11.5px;font-weight:800;color:#6243E8;background:#EFEAFF;border-radius:999px;padding:2px 8px;white-space:nowrap}
+  .cal-daypop-h .dp-x{margin-left:auto;border:0;background:none;color:#6B6785;font-size:15px;font-weight:800;min-width:28px;min-height:28px;border-radius:999px;cursor:pointer;display:grid;place-items:center}
+  .cal-daypop-h .dp-x:hover{background:#EFEAFF}
+  .cal-daypop-sec{font-size:11px;font-weight:800;color:#8B87A8;letter-spacing:.2px;margin:8px 0 4px}
+  .cal-daypop-sec:first-of-type{margin-top:0}
+  .dp-row{display:flex;align-items:center;gap:8px;width:100%;border:0;border-top:1px solid var(--line2);background:transparent;text-align:left;padding:8px 4px;min-height:40px;cursor:pointer;border-radius:8px}
+  .dp-row:first-of-type{border-top:0}
+  .dp-row:hover{background:#FAF8FF}
+  .dp-row.static{cursor:default}
+  .dp-row.static:hover{background:transparent}
+  .dp-row .dp-kind{flex:0 0 auto;font-size:10.5px;font-weight:800;border-radius:999px;padding:3px 8px;white-space:nowrap}
+  .dp-row .dp-kind.due{background:#FFE8EA;color:#D93848}
+  .dp-row .dp-kind.done{background:#E3F9EE;color:#15803D}
+  .dp-row .dp-kind.run{background:#EFEAFF;color:#6243E8}
+  .dp-row .dp-kind.leave{background:#EFEAFF;color:#6243E8}
+  .dp-row .dp-ttl{flex:1 1 auto;min-width:0;font-size:12.5px;font-weight:700;color:var(--ink);line-height:1.4;word-break:break-word}
+  .dp-row .dp-sub{flex:0 0 auto;font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap}
+  .dp-row .dp-status{flex:0 0 auto;font-size:10.5px;font-weight:800;border-radius:999px;padding:2px 7px;white-space:nowrap}
+  .dp-row .dp-status.approved{background:#ECFDF5;color:#047857;border:1px solid #8FDDB4}
+  .dp-row .dp-status.pending{background:#FFF7E6;color:#8A4B00;border:1px solid #F4C99E}
+  .dp-row .dp-status.rejected{background:#FEF2F2;color:#B91C1C;border:1px solid #FECACA}
+  .dp-empty{font-size:12px;font-weight:700;color:var(--muted);padding:6px 4px}
+  @media (max-width:720px){ .cal-daypop{left:8px !important;right:8px;top:auto !important;bottom:12px;width:auto;max-height:62vh} }
+
+  /* #10·#11 휴가 규정 · 구분 — 가독성 개선 + 팀장 편집 UI */
+  .leave-policy{margin:26px 0 0}
+  .leave-policy .pol-head{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap}
+  .leave-policy .pol-head .page{margin:0 0 2px;font-size:22px}
+  .leave-policy .pol-head .sub{margin:0 0 4px;font-size:13px;line-height:1.55}
+  .leave-policy .pol-head .btn{flex:0 0 auto}
+  .pol-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start;margin-top:12px}
+  .pol-card{border:1px solid #E6E2F4;border-radius:18px;background:#fff;padding:18px 20px;box-shadow:0 1px 2px rgba(15,23,42,.04),0 6px 18px rgba(76,63,158,.05);min-width:0;display:flex;flex-direction:column}
+  .pol-card.wide{grid-column:1/-1}
+  .pol-title{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:15.5px;font-weight:800;color:var(--ink);margin:0 0 10px;letter-spacing:-.2px;line-height:1.35}
+  .pol-title .pol-tt{min-width:0}
+  .pol-title .chip{margin-left:0;font-size:11px;padding:3px 9px;background:#EFEAFF;color:#4B3F9E}
+  .pol-acts{margin-left:auto;display:inline-flex;gap:4px;flex:0 0 auto}
+  .pol-act{border:1px solid #E1DAF8;background:#FBFAFF;color:#4B3F9E;border-radius:8px;padding:3px 8px;font-size:11px;font-weight:800;line-height:1.2;min-height:26px;cursor:pointer;white-space:nowrap}
+  .pol-act:hover{background:#EFEAFF}
+  .pol-act.danger{color:#B91C1C;border-color:#FECACA;background:#FFF7F7}
+  .pol-act.danger:hover{background:#FEE2E2}
+  .pol-sub{font-size:12.5px;font-weight:700;color:#5B6580;margin:-4px 0 10px;line-height:1.6}
+  .pol-units{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+  .pol-unit{border:1px solid #E4E0F3;border-radius:12px;padding:10px 12px;background:#FAF9FF;min-width:0}
+  .pol-unit b{display:block;font-size:13px;font-weight:800;color:var(--ink);letter-spacing:-.1px}
+  .pol-unit span{display:block;font-size:12px;font-weight:700;color:#4B5565;margin-top:2px;line-height:1.5}
+  .pol-list{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:7px}
+  .pol-list li{position:relative;padding-left:15px;font-size:13px;font-weight:600;color:#334155;line-height:1.68;letter-spacing:-.05px}
+  .pol-list li::before{content:"";position:absolute;left:2px;top:8px;width:5px;height:5px;border-radius:50%;background:#7C5CFA}
+  .pol-list li b{font-weight:800;color:#1F1B33}
+  .pol-steps{margin:0;padding:0;list-style:none;counter-reset:polstep;display:flex;flex-direction:column;gap:9px}
+  .pol-steps li{counter-increment:polstep;position:relative;padding-left:32px;font-size:13px;font-weight:600;color:#334155;line-height:1.65}
+  .pol-steps li::before{content:counter(polstep);position:absolute;left:0;top:1px;width:22px;height:22px;border-radius:50%;background:#EFEAFF;color:#5B3FE0;font-size:11.5px;font-weight:800;display:flex;align-items:center;justify-content:center}
+  .pol-steps li b{font-weight:800;color:#1F1B33}
+  .pol-card.wide.pol-layout-steps .pol-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px 20px}
+  .pol-tblwrap{overflow-x:auto;border:1px solid #E9E6F5;border-radius:14px;margin:0 0 2px}
+  .pol-tbl{width:100%;border-collapse:collapse;font-size:12.5px;font-weight:600;color:#334155}
+  .pol-tbl th{text-align:left;font-size:12px;font-weight:800;color:#57526F;padding:10px 12px;background:#F7F5FD;border-bottom:1px solid #E4E0F3;white-space:nowrap}
+  .pol-tbl td{padding:9px 12px;border-bottom:1px solid #EEF0F6;line-height:1.55;vertical-align:top}
+  .pol-tbl tbody tr:nth-child(even) td{background:#FBFAFF}
+  .pol-tbl tbody tr:last-child td{border-bottom:0}
+  .pol-tbl td:first-child{font-weight:800;color:var(--ink);white-space:nowrap}
+  .pol-tbl td:nth-child(3){white-space:nowrap;font-weight:800;color:#4B3F9E}
+  .pol-note{font-size:12px;font-weight:700;color:#6B6785;margin:10px 0 0;line-height:1.65}
+  .pol-source{color:#8B87A8;font-size:11.5px;margin-top:14px}
+  .pol-toggle{margin-top:10px;border:1px solid #D9CFF8;background:#FBFAFF;color:#4B3F9E;border-radius:999px;padding:7px 14px;font-size:12.5px;font-weight:800;cursor:pointer;min-height:34px;align-self:flex-start}
+  .pol-toggle:hover{background:#F1ECFF}
+  .pol-clauses{margin:10px 0 0;display:flex;flex-direction:column;gap:8px;border-top:1px dashed #E1DAF8;padding-top:10px}
+  .pol-clauses[hidden]{display:none}
+  .pol-clauses p{margin:0;font-size:12.5px;font-weight:600;color:#4B5565;line-height:1.72}
+  .pol-clauses p b{font-weight:800;color:#1F1B33;display:block;margin-bottom:2px;font-size:12.5px}
+  .pol-empty{grid-column:1/-1;padding:18px;border:1px dashed #D9CFF8;border-radius:14px;font-size:13px;font-weight:700;color:var(--muted);text-align:center}
+  .pol-edit-form .fld{margin-bottom:9px}
+  .pol-edit-form textarea{font-size:13px;line-height:1.6}
+  @media (max-width:1100px){ .pol-grid{grid-template-columns:repeat(2,minmax(0,1fr))} }
+  @media (max-width:720px){ .pol-grid{grid-template-columns:1fr} .leave-policy .pol-head .page{font-size:19px} .pol-card{padding:15px 14px} .pol-tbl th,.pol-tbl td{padding:8px 9px} }
 </style>
 </head>
 <body>
@@ -2323,7 +2452,10 @@
     });
   }
   function shapeLeaveSlots(rows) {
-    return (rows || []).map(function (l) { return { member: l.member, date: l.date, kind: l.kind }; });
+    return (rows || []).map(function (l) {
+      return { member: l.member, date: l.date, kind: l.kind,
+        approval_status: (l.approval_status === "pending" || l.approval_status === "rejected") ? l.approval_status : "approved" };
+    });
   }
   function shapeNotices(rows) {
     return (rows || []).map(function (n) {
@@ -2612,7 +2744,8 @@
       sb.rpc("my_leave_total"),
       evalJob,
       pinJob,
-      sb.from("notice_reads").select("*")
+      sb.from("notice_reads").select("*"),
+      sb.from("leave_policy_cards").select("*").order("ord", { ascending: true }).order("created_at", { ascending: true })
     ]);
     res.forEach(function (r) { if (r.error) throw r.error; });
     var members = shapeMembers(unwrap(res[0]));
@@ -2667,6 +2800,7 @@
         eval_notes: evalNotes,
         ui_pins: uiPins,
         notice_reads: noticeReads,
+        leave_policy_cards: (unwrap(res[18]) || []).map(shapePolicyCard),
         as_of: asOf
       }
     };
@@ -3414,6 +3548,54 @@
     if (D && D.settings) D.settings.ui_config = clean;
     return { ok: true, status: 200, data: { ui_config: clean } };
   }
+  async function fetchPolicyCards() {
+    var r = await sb.from("leave_policy_cards").select("*").order("ord", { ascending: true }).order("created_at", { ascending: true });
+    if (r.error) throw r.error;
+    return (r.data || []).map(shapePolicyCard);
+  }
+  async function apiLeavePolicySave(id, body) {
+    if (!isAdmin()) return deny("휴가 규정 카드는 팀장만 편집할 수 있습니다.");
+    body = body || {};
+    var layout = POLICY_LAYOUTS[body.layout] ? body.layout : "list";
+    var title = String(body.title || "").trim().slice(0, 80);
+    if (!title) return { ok: false, status: 400, message: "카드 제목을 입력하세요." };
+    var itemIn = body.items, items;
+    if (layout === "table") {
+      var cols = (itemIn && Array.isArray(itemIn.columns)) ? itemIn.columns.map(function (c) { return String(c || "").slice(0, 60); }).slice(0, 8) : [];
+      var rows = (itemIn && Array.isArray(itemIn.rows)) ? itemIn.rows.map(function (r) { return (Array.isArray(r) ? r : [r]).map(function (c) { return String(c == null ? "" : c).slice(0, 200); }); }).slice(0, 60) : [];
+      items = { columns: cols, rows: rows };
+    } else {
+      items = (Array.isArray(itemIn) ? itemIn : []).map(function (x) {
+        return { label: String((x && x.label) || "").slice(0, 80), text: String((x && x.text) || "").slice(0, 600) };
+      }).slice(0, 60);
+    }
+    var clauses = (Array.isArray(body.clauses) ? body.clauses : []).map(function (x) {
+      return { label: String((x && x.label) || "").slice(0, 120), text: String((x && x.text) || "").slice(0, 1200) };
+    }).slice(0, 40);
+    var row = {
+      title: title, subtitle: String(body.subtitle || "").slice(0, 160), chip: String(body.chip || "").slice(0, 40),
+      note: String(body.note || "").slice(0, 240), layout: layout, items: items, clauses: clauses, wide: !!body.wide,
+      updated_by: (ME && ME.name) || "", updated_at: new Date().toISOString()
+    };
+    if (id) {
+      var u = await sb.from("leave_policy_cards").update(row).eq("id", id);
+      if (u.error) throw u.error;
+    } else {
+      var maxRes = await sb.from("leave_policy_cards").select("ord").order("ord", { ascending: false }).limit(1);
+      if (maxRes.error) throw maxRes.error;
+      var ordn = (maxRes.data && maxRes.data.length ? Number(maxRes.data[0].ord) || 0 : 0) + 1;
+      row.id = "pol-" + randHex(8); row.ord = ordn;
+      var ins = await sb.from("leave_policy_cards").insert(row);
+      if (ins.error) throw ins.error;
+    }
+    return { ok: true, status: 200, data: { cards: await fetchPolicyCards() } };
+  }
+  async function apiLeavePolicyDelete(id) {
+    if (!isAdmin()) return deny("휴가 규정 카드는 팀장만 삭제할 수 있습니다.");
+    var d = await sb.from("leave_policy_cards").delete().eq("id", id);
+    if (d.error) throw d.error;
+    return { ok: true, status: 200, data: { cards: await fetchPolicyCards() } };
+  }
   async function apiEvalNoteSave(body) {
     if (!isLuxOwner()) return deny("평가 한줄평은 완재(팀장) 계정에서만 저장할 수 있습니다.");
     body = body || {};
@@ -3548,6 +3730,9 @@
     else if (m === "POST" && p === "owner/settings") job = apiOwnerSettings(body);
     else if (m === "POST" && p === "settings/ui") job = apiUiSave(body);
     else if (m === "POST" && p === "eval-notes") job = apiEvalNoteSave(body);
+    else if (m === "POST" && p === "leave-policies") job = apiLeavePolicySave(null, body);
+    else if (m === "PATCH" && (mm = /^leave-policies\/([^/]+)$/.exec(p))) job = apiLeavePolicySave(decodeURIComponent(mm[1]), body);
+    else if (m === "DELETE" && (mm = /^leave-policies\/([^/]+)$/.exec(p))) job = apiLeavePolicyDelete(decodeURIComponent(mm[1]));
     else if (m === "POST" && p === "ui-pins") job = apiPinCreate(body);
     else if (m === "POST" && p === "ui-pins/resolve-all") job = apiPinResolveAll(body);
     else if (m === "PATCH" && (mm = /^ui-pins\/([^/]+)$/.exec(p))) job = apiPinUpdate(decodeURIComponent(mm[1]), body);
@@ -4846,25 +5031,14 @@
     }
     return items;
   }
-  // 주요 알림: 바깥 박스 없이 각각 얇은 한 줄 박스로 분리, 최대 3개
+  // 주요 알림(v12): 상단 헤더·바깥 박스 없이 배경 위 바 카드로 나열 — 태그·텍스트 가로 정렬, 최대 3개
   function alertBanner() {
     if (alertHiddenToday()) return null;
     var hidden = alertHiddenKeys();
     var all = alertItems().filter(function (it) { return hidden.indexOf(it.key) < 0; });
     if (!all.length) return null;
     var items = all.slice(0, 3);
-    var stack = h("section", { class: "alert-stack", id: "alertBanner", "aria-label": "주요 알림" },
-      h("div", { class: "ast-top" },
-        h("span", { class: "ast-title" },
-          h("span", { html: ICON.bell, style: "display:inline-flex;width:14px;height:14px;vertical-align:-2px;margin-right:5px" }), "주요 알림",
-          all.length > items.length ? h("span", { class: "ast-more", text: " · " + items.length + " / " + all.length + "건" }) : null
-        ),
-        h("span", { class: "ast-act" },
-          isAdmin() ? h("button", { class: "alert-link", type: "button", onclick: function () { view = "admin"; render(); window.scrollTo(0, 0); } }, "알림 관리") : null,
-          h("button", { class: "ab-dismiss-text", type: "button", onclick: hideAlertToday }, "오늘 하루 보지 않기")
-        )
-      )
-    );
+    var stack = h("section", { class: "alert-stack", id: "alertBanner", "aria-label": "주요 알림" });
     items.forEach(function (it) {
       stack.appendChild(h("div", { class: "alert-item " + it.cls, "data-alert-key": it.key, role: "status" },
         h("span", { class: "alert-tag " + it.cls, text: it.tag }),
@@ -4873,6 +5047,11 @@
         h("button", { class: "alert-x", type: "button", "aria-label": "이 알림 숨기기", title: "이 알림 숨기기", onclick: function () { hideAlertItem(it.key); } }, "✕")
       ));
     });
+    stack.appendChild(h("div", { class: "alerts-foot" },
+      all.length > items.length ? h("span", { class: "ast-more", text: "외 " + (all.length - items.length) + "건 더 있음" }) : null,
+      isAdmin() ? h("button", { type: "button", class: "ab-manage", onclick: function () { view = "admin"; render(); window.scrollTo(0, 0); } }, "알림 관리") : null,
+      h("button", { type: "button", class: "ab-dismiss-text", onclick: hideAlertToday }, "오늘 하루 보지 않기")
+    ));
     return stack;
   }
 
@@ -5365,7 +5544,7 @@
     var dueWeek = tasks.filter(function (t) { if (!t.due || taskIsDone(t) || t.hold) return false; var diff = dueDiff(t); return diff !== null && diff >= 0 && diff <= 7; }).length;
     root.appendChild(h("section", { class: "hero" },
       h("div", { class: "grow" },
-        h("h1", { text: "안녕하세요" + (ME.name ? ", " + ME.name + "님" : "") + " 👋" }),
+        h("h1", { id: "heroGreeting", text: "안녕하세요" + (ME.name ? ", " + ME.name + "님" : "") + " 👋" }),
         h("p", { class: "hero-sub", text: dateLabel(TODAY) + " · " + (admin ? "팀 전체" : "내 업무") + " · " + yearLabel(YEAR_FILTER) + " 기준 · 오늘 마감 " + dueToday + "건 · 지연 " + overdue + "건 · 이번 주 마감 " + dueWeek + "건" })
       ),
       h("div", { class: "hero-act" },
@@ -5402,12 +5581,12 @@
         : null
     ));
 
-    var views = [["cards", "카드형", "cards"], ["list", "리스트형", "list"], ["calendar", "캘린더·휴가", "cal"]];
+    var views = [["cards", "카드형", "cards"], ["list", "리스트형", "list"], ["calendar", "캘린더", "cal"]];
     var bigseg = h("div", { class: "segbig", role: "tablist", "aria-label": "업무 보기 방식" });
     views.forEach(function (m) {
       bigseg.appendChild(h("button", {
         type: "button", role: "tab", "aria-pressed": VIEWMODE === m[0] ? "true" : "false",
-        onclick: function () { VIEWMODE = m[0]; renderView(); }
+        onclick: function () { if (m[0] === "calendar") F.q = ""; VIEWMODE = m[0]; renderView(); }
       }, h("span", { html: ICON[m[2]], style: "display:inline-flex;width:16px;height:16px" }), m[1]));
     });
     // 전체 업무 / 내게 지정된 업무만 토글
@@ -5487,7 +5666,7 @@
       h("div", { class: "qrow" }, statusChips),
       stageChips,
       h("div", { class: "frow" }, F.scope === "mine" ? null : who, site, catSel, sortSel,
-        h("div", { class: "searchbox" }, h("span", { html: ICON.search, style: "display:contents" }), search))
+        VIEWMODE === "calendar" ? null : h("div", { class: "searchbox" }, h("span", { html: ICON.search, style: "display:contents" }), search))
     ));
 
     root.appendChild(h("div", { id: "boardList", class: "viewwrap" }));
@@ -5786,7 +5965,7 @@
       ),
       h("span", { class: "ym", text: y + "년 " + m + "월" }),
       h("button", { class: "btn small", text: "이번 달", onclick: function () { CAL.y = NOW.getFullYear(); CAL.m = NOW.getMonth() + 1; renderBoardBody(); } }),
-      h("span", { class: "tiny muted", text: "날짜 칸을 누르면 그날 업무·휴가 전체가 열립니다" })
+      h("span", { class: "tiny muted", text: "날짜 칸을 누르면 그날 업무·휴가 메모가 열립니다" })
     ));
     var grid = h("div", { class: "cal" });
     ["일", "월", "화", "수", "목", "금", "토"].forEach(function (w, i) {
@@ -5807,18 +5986,28 @@
           if (rank[a.kind] !== rank[b.kind]) return rank[a.kind] - rank[b.kind];
           return 0;
         });
-        var cell = h("div", { class: "cal-cell" + (other ? " other" : "") + (ds === TODAY ? " today" : "") + (items.length ? " has" : ""),
-          onclick: items.length ? function () { openDayList(ds, items); } : null },
+        var cell = null;
+        cell = h("div", { class: "cal-cell" + (other ? " other" : "") + (ds === TODAY ? " today" : "") + (items.length ? " has" : ""),
+          "data-date": ds,
+          onclick: items.length ? function () { openDayList(ds, items, cell); } : null },
           h("div", { class: "cal-d", text: String(d.getDate()) })
         );
-        items.slice(0, 2).forEach(function (it) {
-          var lab, cls;
-          if (it.kind === "leave") { lab = it.l.member + " " + (LEAVE[it.l.kind] ? LEAVE[it.l.kind].label : it.l.kind); cls = "leave"; }
-          else { lab = (it.kind === "due" ? "마감 " : it.kind === "done" ? "완료 " : "진행 ") + it.t.title; cls = it.kind; }
-          cell.appendChild(h("button", { class: "cal-chip " + cls, title: lab,
+        items.slice(0, 3).forEach(function (it) {
+          var lab, cls, title;
+          if (it.kind === "leave") {
+            var ap = leaveApprovalOf(it.l);
+            lab = it.l.member + " " + leaveKindLabel(it.l.kind) + (ap === "pending" ? " (대기)" : ap === "rejected" ? " (반려)" : "");
+            cls = "leave" + (ap === "pending" ? " pending" : ap === "rejected" ? " rejected" : "");
+            title = lab + " · " + leaveApprovalLabel(ap);
+          } else {
+            lab = (it.kind === "due" ? "마감 " : it.kind === "done" ? "완료 " : "진행 ") + it.t.title;
+            cls = it.kind;
+            title = lab + (it.t.assignee ? " · " + it.t.assignee : "") + " · " + stageLabel(it.t.stage);
+          }
+          cell.appendChild(h("button", { class: "cal-chip " + cls, title: title,
             onclick: function (e) { e.stopPropagation(); if (it.kind === "leave") { view = "leave"; render(); window.scrollTo(0, 0); } else openTask(it.t.id); } }, lab));
         });
-        if (items.length > 2) cell.appendChild(h("span", { class: "cal-more", text: "+" + (items.length - 2) + "개 더" }));
+        if (items.length > 3) cell.appendChild(h("span", { class: "cal-more", text: "+" + (items.length - 3) + "건 더보기" }));
         grid.appendChild(cell);
       })(i);
     }
@@ -5852,27 +6041,81 @@
     return wrap;
   }
 
-  function openDayList(ds, items) {
-    var body = h("div");
-    var box = openSheet(dateLabel(ds) + " 일정", body);
-    items.forEach(function (it) {
-      if (it.kind === "leave") {
-        box.appendChild(h("div", { class: "card-box row", style: "margin-bottom:8px" },
-          h("span", { class: "chip", style: "background:var(--violet-soft);color:#6D28D9", text: "휴가" }),
-          h("b", { text: it.l.member + " · " + (LEAVE[it.l.kind] ? LEAVE[it.l.kind].label : it.l.kind) }),
-          handoverText(it.l.handover) ? h("span", { class: "tiny muted", text: "인수: " + handoverText(it.l.handover) }) : null,
-          h("button", { class: "btn small", style: "margin-left:auto", text: "휴가 화면", onclick: function () { closeSheet(); view = "leave"; render(); } })
-        ));
-        return;
+  function leaveApprovalOf(l) {
+    if (!l) return "approved";
+    if (l.approval_status === "pending" || l.approval_status === "rejected") return l.approval_status;
+    if (isAdmin() && D && D.leaves) {
+      for (var i = 0; i < D.leaves.length; i++) {
+        var x = D.leaves[i];
+        if (x.member === l.member && x.date === l.date && x.kind === l.kind) {
+          return (x.approval_status === "pending" || x.approval_status === "rejected") ? x.approval_status : "approved";
+        }
       }
-      var badge = it.kind === "due" ? "마감" : it.kind === "done" ? "완료" : "진행";
-      box.appendChild(h("button", { class: "btn", style: "width:100%;text-align:left;justify-content:flex-start;margin-bottom:6px;display:flex;gap:8px;align-items:center",
-        onclick: function () { openTask(it.t.id); } },
-        h("span", { class: "chip " + (it.kind === "due" ? "promo" : it.kind === "done" ? "soft" : "ui"), text: badge }),
-        h("span", { class: "grow", style: "min-width:0;white-space:normal", text: it.t.title }),
-        h("span", { class: "tiny muted", text: it.t.assignee || "미지정" })
-      ));
-    });
+    }
+    return "approved";
+  }
+  function leaveApprovalLabel(st) { return st === "pending" ? "확인 대기" : st === "rejected" ? "반려" : "승인"; }
+  function dayPopKey(e) { if (e.key === "Escape") closeDayPopover(); }
+  function closeDayPopover() {
+    var m = document.getElementById("calDayPopMask");
+    if (m) m.remove();
+    var p = document.getElementById("calDayPop");
+    if (p) p.remove();
+    document.removeEventListener("keydown", dayPopKey, true);
+  }
+  // #8 날짜 칸 클릭 → 그날 업무·휴가 전체를 보여 주는 떠 있는 메모 팝오버 (모바일은 하단 고정)
+  function openDayList(ds, items, anchorEl) {
+    closeDayPopover();
+    var tasks = items.filter(function (it) { return it.kind !== "leave"; });
+    var leaves = items.filter(function (it) { return it.kind === "leave"; });
+    var pop = h("div", { class: "cal-daypop", id: "calDayPop", role: "dialog", "aria-label": dateLabel(ds) + " 일정 메모" });
+    pop.appendChild(h("div", { class: "cal-daypop-h" },
+      h("span", { class: "dp-date", text: dateLabel(ds) }),
+      h("span", { class: "dp-cnt", text: "업무 " + tasks.length + " · 휴가 " + leaves.length }),
+      h("button", { type: "button", class: "dp-x", "aria-label": "닫기", onclick: closeDayPopover }, "✕")
+    ));
+    if (tasks.length) {
+      pop.appendChild(h("div", { class: "cal-daypop-sec", text: "업무 " + tasks.length + "건" }));
+      tasks.forEach(function (it) {
+        var badge = it.kind === "due" ? "마감" : it.kind === "done" ? "완료" : "진행";
+        var t = it.t;
+        pop.appendChild(h("button", { type: "button", class: "dp-row", "data-task": t.id,
+          onclick: function () { closeDayPopover(); openTask(t.id); } },
+          h("span", { class: "dp-kind " + it.kind, text: badge }),
+          h("span", { class: "dp-ttl", text: t.title }),
+          h("span", { class: "dp-sub", text: (t.assignee || "미지정") + " · " + stageLabel(t.stage) })
+        ));
+      });
+    }
+    if (leaves.length) {
+      pop.appendChild(h("div", { class: "cal-daypop-sec", text: "휴가 " + leaves.length + "건" }));
+      leaves.forEach(function (it) {
+        var l = it.l, ap = leaveApprovalOf(l);
+        pop.appendChild(h("div", { class: "dp-row static", "data-leave": l.member + "|" + l.date + "|" + l.kind },
+          h("span", { class: "dp-kind leave", text: "휴가" }),
+          h("span", { class: "dp-ttl", text: l.member + " · " + leaveKindLabel(l.kind) }),
+          h("span", { class: "dp-status " + ap, text: leaveApprovalLabel(ap) })
+        ));
+      });
+    }
+    if (!tasks.length && !leaves.length) pop.appendChild(h("div", { class: "dp-empty", text: "등록된 일정이 없습니다." }));
+    var mask = h("div", { class: "cal-daypop-mask", id: "calDayPopMask", onclick: closeDayPopover });
+    document.body.appendChild(mask);
+    document.body.appendChild(pop);
+    var isMobile = window.matchMedia && window.matchMedia("(max-width:720px)").matches;
+    if (!isMobile) {
+      var r = anchorEl && anchorEl.getBoundingClientRect ? anchorEl.getBoundingClientRect() : null;
+      var pw = pop.offsetWidth, ph = pop.offsetHeight;
+      var vw = window.innerWidth, vh = window.innerHeight;
+      var left = r ? r.left : (vw - pw) / 2;
+      var top = r ? r.bottom + 6 : 80;
+      if (left + pw > vw - 8) left = vw - pw - 8;
+      if (left < 8) left = 8;
+      if (top + ph > vh - 8) top = r ? Math.max(8, r.top - ph - 6) : Math.max(8, vh - ph - 8);
+      pop.style.left = Math.round(left) + "px";
+      pop.style.top = Math.round(top) + "px";
+    }
+    document.addEventListener("keydown", dayPopKey, true);
   }
 
   // ================================================================ sheet & modal
@@ -6716,7 +6959,9 @@
     var slotDays = leaveSlotDays();
     var list = admin ? D.members : D.members.filter(function (m) { return m.name === ME.name; });
     if (!list.length && ME.name) list = [{ name: ME.name, duty: ME.duty || "", adjust: 0 }];
-    list.forEach(function (m) { root.appendChild(memberLeave(m, slotDays)); });
+    var leaveGrid = h("div", { class: "leave-grid", id: "leaveGrid" });
+    list.forEach(function (m) { leaveGrid.appendChild(memberLeave(m, slotDays)); });
+    root.appendChild(leaveGrid);
 
     root.appendChild(h("div", { class: "legend leave-legend" },
       h("span", {}, h("i", {}), "잔여 연차"),
@@ -6829,125 +7074,226 @@
     });
   }
 
-  // ================================================================ 휴가 구분 · 휴가 규정 카드 (#12692)
-  // 출처: ClickUp 디자인팀 [기본 공지 사항] Project Notes (LIG 컨소시엄) — 📅 휴가 / ⛱️휴가구분 / 😎휴가 진행 절차 / 👀연장근무 및 대체휴가 사용규정
+  // ================================================================ 휴가 구분 · 휴가 규정 카드 (#12692 · v12: DB 연동 + 팀장 편집)
+  // 출처: ClickUp 디자인팀 [기본 공지 사항] Project Notes (LIG 컨소시엄) — Supabase leave_policy_cards 시드 카드
+  var POLICY_LAYOUTS = { list: "목록", units: "박스 그리드", steps: "번호 단계", table: "표", clauses: "목록 + 전문 접기" };
+  var POLICY_LEGACY_IDS = { "pol-types": "polTypes", "pol-days": "polDays", "pol-sick": "polSick", "pol-family": "polFamily", "pol-steps": "polSteps", "pol-overtime": "polOvertime" };
+  function shapePolicyCard(r) {
+    var layout = POLICY_LAYOUTS[r && r.layout] ? r.layout : "list";
+    var items = r && r.items;
+    if (layout === "table") {
+      var src = (items && typeof items === "object" && !Array.isArray(items)) ? items : {};
+      items = {
+        columns: Array.isArray(src.columns) ? src.columns.map(function (c) { return String(c == null ? "" : c); }) : [],
+        rows: Array.isArray(src.rows) ? src.rows.map(function (row) {
+          return Array.isArray(row) ? row.map(function (c) { return String(c == null ? "" : c); }) : [String(row == null ? "" : row)];
+        }) : []
+      };
+    } else {
+      if (!Array.isArray(items)) items = [];
+      items = items.map(function (x) {
+        if (typeof x === "string") return { label: "", text: x };
+        return { label: String((x && x.label) || ""), text: String((x && x.text) || "") };
+      }).filter(function (x) { return x.label || x.text; });
+    }
+    var clauses = Array.isArray(r && r.clauses) ? r.clauses.map(function (x) {
+      return { label: String((x && x.label) || ""), text: String((x && x.text) || "") };
+    }).filter(function (x) { return x.label || x.text; }) : [];
+    return {
+      id: (r && r.id) || "", ord: Number(r && r.ord) || 0,
+      title: (r && r.title) || "", subtitle: (r && r.subtitle) || "", chip: (r && r.chip) || "", note: (r && r.note) || "",
+      layout: layout, items: items, clauses: clauses, wide: !!(r && r.wide),
+      updated_by: (r && r.updated_by) || "", updated_at: (r && r.updated_at) || ""
+    };
+  }
+  function policyCardItemsText(card) {
+    var c = card || {};
+    if (c.layout === "table") {
+      var cols = (c.items && c.items.columns) || [];
+      var rows = (c.items && c.items.rows) || [];
+      return [cols.join(" | ")].concat(rows.map(function (r) { return (r || []).join(" | "); })).join("\n");
+    }
+    return (Array.isArray(c.items) ? c.items : []).map(function (x) { return x.label ? x.label + " | " + x.text : x.text; }).join("\n");
+  }
+  function parsePolicyItemsText(layout, text) {
+    var lines = String(text || "").split(/\r?\n/).map(function (l) { return l.trim(); }).filter(function (l) { return l.length; });
+    if (layout === "table") {
+      if (!lines.length) return { columns: [], rows: [] };
+      var splitRow = function (ln) { return ln.split("|").map(function (c) { return c.trim(); }); };
+      var columns = splitRow(lines[0]);
+      var rows = lines.slice(1).map(splitRow);
+      rows.forEach(function (r) { while (r.length < columns.length) r.push(""); });
+      return { columns: columns, rows: rows };
+    }
+    return lines.map(function (ln) {
+      var i = ln.indexOf("|");
+      if (i < 0) return { label: "", text: ln };
+      return { label: ln.slice(0, i).trim(), text: ln.slice(i + 1).trim() };
+    });
+  }
+  function policyClausesText(clauses) {
+    return (Array.isArray(clauses) ? clauses : []).map(function (x) { return x.label ? x.label + " | " + x.text : x.text; }).join("\n");
+  }
+  function openPolicyEditor(card) {
+    if (!isAdmin() || PREVIEW) return;
+    var editing = !!card;
+    var c = card || { id: "", title: "", subtitle: "", chip: "", note: "", layout: "list", items: [], clauses: [], wide: false };
+    var titleIn = h("input", { type: "text", id: "polTitleInput", value: c.title, placeholder: "예: ⛱️ 휴가 구분 · 사용 단위", maxlength: "80" });
+    var chipIn = h("input", { type: "text", id: "polChipInput", value: c.chip, placeholder: "선택 — 예: 연차 이외에 별도 부여", maxlength: "40" });
+    var subIn = h("input", { type: "text", id: "polSubInput", value: c.subtitle, placeholder: "선택 — 카드 제목 아래 한 줄 설명", maxlength: "160" });
+    var noteIn = h("input", { type: "text", id: "polNoteInput", value: c.note, placeholder: "선택 — 카드 하단 안내 문구", maxlength: "240" });
+    var wideIn = h("input", { type: "checkbox", id: "polWideInput", checked: c.wide ? "checked" : null, style: "width:16px;height:16px;min-height:0" });
+    var layoutSel = h("select", { id: "polLayoutInput" });
+    Object.keys(POLICY_LAYOUTS).forEach(function (k) {
+      var o = h("option", { value: k }, POLICY_LAYOUTS[k]);
+      if (c.layout === k) o.selected = true;
+      layoutSel.appendChild(o);
+    });
+    var bodyHelp = h("div", { class: "tiny muted", id: "polBodyHelp", style: "margin:0 0 5px;font-weight:700" });
+    var bodyIn = h("textarea", { id: "polBodyInput", style: "min-height:170px", placeholder: "" });
+    var clausesWrap = h("div", { id: "polClausesWrap" });
+    var clausesIn = h("textarea", { id: "polClausesInput", style: "min-height:120px" });
+    clausesWrap.appendChild(h("label", { class: "fld" }, h("span", { text: "전문 (접기 — 한 줄에 하나, `조항 | 내용`)" }), clausesIn));
+    function paintBodyHelp() {
+      var lay = layoutSel.value;
+      if (lay === "table") {
+        bodyHelp.textContent = "표 — 첫 줄은 열 제목, 다음 줄부터 행. 열은 `|` 로 구분합니다. 예: 구분 | 대상 | 휴가일수 | 비고";
+        bodyIn.placeholder = "구분 | 대상 | 휴가일수 | 비고\n결혼 | 본인 | 5일 | Working Day 기준";
+      } else if (lay === "units") {
+        bodyHelp.textContent = "박스 그리드 — 한 줄에 하나 `이름 | 값`. 예: 연차 | 1일 · 8시간";
+        bodyIn.placeholder = "연차 | 1일 · 8시간\n오전 반차 | 4시간 · 0.5일";
+      } else if (lay === "steps") {
+        bodyHelp.textContent = "번호 단계 — 한 줄에 하나 `단계명 | 설명` (자동 번호). 예: 신청서 작성 | PDF로 변환";
+        bodyIn.placeholder = "신청서 작성 | 개인별 신청서 작성 후 PDF 변환";
+      } else {
+        bodyHelp.textContent = "목록 — 한 줄에 하나 `라벨 | 내용` (라벨 없으면 내용만). 예: 공지 | 최소 3~7일 전 공지";
+        bodyIn.placeholder = "공지 | 최소 3~7일 전 공지";
+      }
+      clausesWrap.style.display = lay === "clauses" ? "" : "none";
+    }
+    layoutSel.onchange = paintBodyHelp;
+    bodyIn.value = policyCardItemsText(c);
+    clausesIn.value = policyClausesText(c.clauses);
+    paintBodyHelp();
+    var content = h("div", { class: "pol-edit-form" },
+      h("label", { class: "fld" }, h("span", { text: "카드 제목" }), titleIn),
+      h("div", { class: "row", style: "gap:8px;align-items:flex-start" },
+        h("label", { class: "fld", style: "flex:1 1 150px;min-width:140px" }, h("span", { text: "강조 배지 (선택)" }), chipIn),
+        h("label", { class: "fld", style: "flex:1 1 170px;min-width:140px" }, h("span", { text: "카드 형태" }), layoutSel)
+      ),
+      h("label", { class: "fld" }, h("span", { text: "한 줄 설명 (선택)" }), subIn),
+      h("label", { class: "fld" }, h("span", { text: "내용" }), bodyHelp, bodyIn),
+      clausesWrap,
+      h("label", { class: "fld" }, h("span", { text: "하단 안내 문구 (선택)" }), noteIn),
+      h("label", { class: "row", style: "gap:6px;font-size:12.5px;font-weight:800;color:var(--ink2);margin-top:2px" }, wideIn, "카드 전체 너비로 표시")
+    );
+    var act = h("div", { class: "modal-act" },
+      editing ? h("button", { type: "button", class: "btn danger", id: "polDeleteBtn", onclick: function () {
+        confirmDialog("규정 카드 삭제", "‘" + (c.title || "카드") + "’ 카드를 삭제할까요?", "삭제", true, function () {
+          api("DELETE", "api/leave-policies/" + encodeURIComponent(c.id)).then(function (r) {
+            if (!r.ok) return toast(r.message);
+            D.leave_policy_cards = r.data.cards; toast("규정 카드를 삭제했습니다"); renderView();
+          });
+        });
+      } }, "삭제") : null,
+      h("button", { type: "button", class: "btn", onclick: closeModal }, "취소"),
+      h("button", { type: "button", class: "btn primary", id: "polSaveBtn", onclick: function () {
+        var payload = {
+          title: titleIn.value.trim(), chip: chipIn.value.trim(), subtitle: subIn.value.trim(), note: noteIn.value.trim(),
+          layout: layoutSel.value, wide: !!wideIn.checked,
+          items: parsePolicyItemsText(layoutSel.value, bodyIn.value),
+          clauses: parsePolicyItemsText("list", clausesIn.value)
+        };
+        if (!payload.title) { toast("카드 제목을 입력하세요."); titleIn.focus(); return; }
+        var job = editing ? api("PATCH", "api/leave-policies/" + encodeURIComponent(c.id), payload) : api("POST", "api/leave-policies", payload);
+        job.then(function (r) {
+          if (!r.ok) return toast(r.message);
+          D.leave_policy_cards = r.data.cards;
+          closeModal();
+          toast(editing ? "규정 카드를 수정했습니다" : "규정 카드를 추가했습니다");
+          renderView();
+        });
+      } }, editing ? "수정 저장" : "카드 추가")
+    );
+    content.appendChild(act);
+    showModal(editing ? "휴가 규정 카드 수정" : "휴가 규정 카드 추가", content);
+    setTimeout(function () { try { titleIn.focus(); } catch (e) {} }, 40);
+  }
+  function policyCardNode(c, canEdit) {
+    var art = h("article", { class: "pol-card pol-layout-" + c.layout + (c.wide ? " wide" : ""), id: POLICY_LEGACY_IDS[c.id] || ("polCard-" + c.id), "data-policy-id": c.id });
+    art.appendChild(h("div", { class: "pol-title" },
+      h("span", { class: "pol-tt", text: c.title || "제목 없음" }),
+      c.chip ? h("span", { class: "chip soft pol-chip", text: c.chip }) : null,
+      canEdit ? h("span", { class: "pol-acts" },
+        h("button", { type: "button", class: "pol-act", "data-act": "edit", "aria-label": (c.title || "카드") + " 수정", title: "수정", onclick: function () { openPolicyEditor(c); } }, "✎ 수정"),
+        h("button", { type: "button", class: "pol-act danger", "data-act": "delete", "aria-label": (c.title || "카드") + " 삭제", title: "삭제", onclick: function () {
+          confirmDialog("규정 카드 삭제", "‘" + (c.title || "카드") + "’ 카드를 삭제할까요?", "삭제", true, function () {
+            api("DELETE", "api/leave-policies/" + encodeURIComponent(c.id)).then(function (r) {
+              if (!r.ok) return toast(r.message);
+              D.leave_policy_cards = r.data.cards; toast("규정 카드를 삭제했습니다"); renderView();
+            });
+          });
+        } }, "🗑 삭제")
+      ) : null
+    ));
+    if (c.subtitle) art.appendChild(h("p", { class: "pol-sub", text: c.subtitle }));
+    if (c.layout === "units") {
+      var ug = h("div", { class: "pol-units" });
+      (c.items || []).forEach(function (u) { ug.appendChild(h("div", { class: "pol-unit" }, h("b", { text: u.label || "" }), h("span", { text: u.text || "" }))); });
+      art.appendChild(ug);
+    } else if (c.layout === "steps") {
+      var ol = h("ol", { class: "pol-steps" });
+      (c.items || []).forEach(function (st) { ol.appendChild(h("li", {}, st.label ? h("b", { text: st.label + ": " }) : null, st.text || "")); });
+      art.appendChild(ol);
+    } else if (c.layout === "table") {
+      var t = c.items || { columns: [], rows: [] };
+      var tb = h("tbody");
+      (t.rows || []).forEach(function (row) {
+        tb.appendChild(h("tr", {}, (row || []).map(function (cell) { return h("td", { text: cell === "" ? "—" : cell }); })));
+      });
+      art.appendChild(h("div", { class: "pol-tblwrap" }, h("table", { class: "pol-tbl" },
+        h("thead", {}, h("tr", {}, (t.columns || []).map(function (col) { return h("th", { text: col }); }))), tb)));
+    } else if (c.layout === "clauses") {
+      var ul = h("ul", { class: "pol-list" });
+      (c.items || []).forEach(function (it) { ul.appendChild(h("li", {}, it.label ? h("b", { text: it.label + ": " }) : null, it.text || "")); });
+      art.appendChild(ul);
+      if ((c.clauses || []).length) {
+        var legacy = c.id === "pol-overtime";
+        var cid = legacy ? "leavePolicyClauses" : ("polClauses-" + c.id);
+        var cl = h("div", { class: "pol-clauses", id: cid, hidden: true });
+        (c.clauses || []).forEach(function (clause) { cl.appendChild(h("p", {}, clause.label ? h("b", { text: clause.label }) : null, clause.text || "")); });
+        var more = h("button", { type: "button", class: "pol-toggle", id: legacy ? "leavePolicyMoreBtn" : (cid + "Btn"), "aria-expanded": "false", "aria-controls": cid, onclick: function () {
+          var open = cl.hidden; cl.hidden = !open;
+          more.setAttribute("aria-expanded", open ? "true" : "false");
+          more.textContent = open ? "규정 전문 접기" : ("규정 전문 보기 (" + (c.clauses || []).length + "개 조항)");
+        } }, "규정 전문 보기 (" + (c.clauses || []).length + "개 조항)");
+        art.appendChild(more); art.appendChild(cl);
+      }
+    } else {
+      var lul = h("ul", { class: "pol-list" });
+      (c.items || []).forEach(function (it) { lul.appendChild(h("li", {}, it.label ? h("b", { text: it.label + ": " }) : null, it.text || "")); });
+      art.appendChild(lul);
+    }
+    if (c.note) art.appendChild(h("p", { class: "pol-note", text: c.note }));
+    return art;
+  }
   function leavePolicySection() {
     var sec = h("section", { class: "leave-policy", id: "leavePolicy", "aria-label": "휴가 구분 · 휴가 규정" });
-    sec.appendChild(h("h2", { class: "page", text: "📋 휴가 규정 · 구분" }));
-    sec.appendChild(h("p", { class: "sub", text: "사내 [기본 공지 사항] Project Notes (LIG 컨소시엄) 문서의 「휴가」·「휴가구분」·「휴가 진행 절차」·「연장근무 및 대체휴가 사용규정」을 정리했습니다." }));
-    var grid = h("div", { class: "pol-grid" });
-
-    // 1) 휴가 구분 · 사용 단위
-    grid.appendChild(h("article", { class: "pol-card", id: "polTypes" },
-      h("div", { class: "pol-title" }, "⛱️ 휴가 구분 · 사용 단위"),
-      h("div", { class: "pol-units" },
-        [
-          ["연차", "1일 · 8시간"],
-          ["오전 반차", "4시간 · 0.5일"],
-          ["오후 반차", "4시간 · 0.5일"],
-          ["오전 반반차", "2시간 · 0.25일"],
-          ["오후 반반차", "2시간 · 0.25일"],
-          ["대체휴무", "대체오전 · 대체오후 · 대체휴무"],
-          ["하계", "하계 휴가"],
-          ["기타휴무", "경조사 · 교육/기타 · 병가 · 배우자 출산휴가"]
-        ].map(function (u) {
-          return h("div", { class: "pol-unit" }, h("b", { text: u[0] }), h("span", { text: u[1] }));
-        })
+    var canEdit = isAdmin() && !PREVIEW;
+    var cards = (D && Array.isArray(D.leave_policy_cards)) ? D.leave_policy_cards.slice() : [];
+    cards.sort(function (a, b) { return ((a.ord || 0) - (b.ord || 0)) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0); });
+    sec.appendChild(h("div", { class: "pol-head" },
+      h("div", { class: "grow" },
+        h("h2", { class: "page", text: "📋 휴가 규정 · 구분" }),
+        h("p", { class: "sub", text: "사내 [기본 공지 사항] Project Notes (LIG 컨소시엄) 문서의 「휴가」·「휴가구분」·「휴가 진행 절차」·「연장근무 및 대체휴가 사용규정」을 정리했습니다." })
       ),
-      h("p", { class: "pol-note", text: "휴가 신청 구분(연차 · 오전/오후 반차 · 오전/오후 반반차)과 같은 단위입니다. 반차 4시간 · 반반차 2시간." })
+      canEdit ? h("button", { type: "button", class: "btn small primary", id: "polAddBtn", onclick: function () { openPolicyEditor(null); } }, "＋ 규정 카드 추가") : null
     ));
-
-    // 2) 사용 일수 · 공지 원칙
-    grid.appendChild(h("article", { class: "pol-card", id: "polDays" },
-      h("div", { class: "pol-title" }, "📅 사용 일수 · 공지 원칙"),
-      h("ul", { class: "pol-list" },
-        h("li", {}, h("b", { text: "사용 원칙: " }), "휴가 사용 시 업무 공백 최소화 · 업무 대체자 및 관련 자료 인수인계 철저"),
-        h("li", {}, h("b", { text: "공지: " }), "최소 3~7일 전 공지"),
-        h("li", {}, h("b", { text: "사용 일수: " }), "월차 12일 + 여름휴가 4일 (1개월 근무 후 1개 생성)"),
-        h("li", {}, h("b", { text: "여름휴가 4일: " }), "최대 5일 이내 사용(연차 1일 포함) · 1~4월 입사 4일 / 5~7월 입사 2일 / 8월 이후 없음"),
-        h("li", {}, h("b", { text: "집중 사용: " }), "7월~9월 권장 · 업무로 부득이한 경우 당해 연도 내 소진"),
-        h("li", {}, h("b", { text: "기타: " }), "EBS 가정의 날(5월 중, 별도 지정) · EBS 창립 기념일(6/22)")
-      )
-    ));
-
-    // 3) 병가 · 배우자 출산휴가 · 기타 휴무
-    grid.appendChild(h("article", { class: "pol-card", id: "polSick" },
-      h("div", { class: "pol-title" }, "🤒 병가 · 배우자 출산휴가 · 기타 휴무"),
-      h("ul", { class: "pol-list" },
-        h("li", {}, h("b", { text: "병가: " }), "연차를 먼저 모두 소진한 후 사용 · 총 10일(근무일 기준) 초과하지 않는 것이 원칙(10일 이하 유급)"),
-        h("li", {}, "10일 초과분은 무급 · 병가 사용 시 의사진단서 제출 필수"),
-        h("li", {}, h("b", { text: "배우자 출산휴가: " }), "'25년 2월 개정 규정 · 총 20일 내, 분할 사용(1회 최대 5일) — 5일 × 4회 = 20일"),
-        h("li", {}, h("b", { text: "기타 휴무: " }), "EBS 창립기념일(6/22) 1일 · EBS 가정의 날(별도 지정) 1일 · 방송의 날(9/3) 1일"),
-        h("li", {}, h("b", { text: "하계 휴가: " }), "4일(7~9월) · 최대 5일 이내(연차 1일 포함) · 고객사 정책에 따름")
-      )
-    ));
-
-    // 4) 경조휴가 (연차 이외에 별도 부여)
-    var famRows = [
-      ["결혼", "본인", "5일", "Working Day 기준(주말/연휴 미포함)"],
-      ["결혼", "자녀", "2일", "발생일 기준(주말/연휴 포함)"],
-      ["회갑", "조부모 · 부모 · 배우자 부모", "1일", ""],
-      ["조상", "배우자 · 부모 · 배우자 부모 · 승중상", "5일", ""],
-      ["조상", "자녀", "4일", ""],
-      ["조상", "조부모 · 형제자매 · 배우자 형제자매", "3일", ""],
-      ["탈상", "부모 · 배우자 부모", "1일", ""]
-    ];
-    var famBody = h("tbody");
-    famRows.forEach(function (r) {
-      famBody.appendChild(h("tr", {}, h("td", { text: r[0] }), h("td", { text: r[1] }), h("td", { text: r[2] }), h("td", { text: r[3] || "—" })));
-    });
-    grid.appendChild(h("article", { class: "pol-card wide", id: "polFamily" },
-      h("div", { class: "pol-title" }, "🕊️ 경조휴가", h("span", { class: "chip soft", text: "연차 이외에 별도 부여" })),
-      h("div", { class: "pol-tblwrap" },
-        h("table", { class: "pol-tbl" },
-          h("thead", {}, h("tr", {}, h("th", { text: "구분" }), h("th", { text: "대상" }), h("th", { text: "휴가일수" }), h("th", { text: "비고" }))),
-          famBody)
-      )
-    ));
-
-    // 5) 휴가 진행 절차
-    grid.appendChild(h("article", { class: "pol-card", id: "polSteps" },
-      h("div", { class: "pol-title" }, "😎 휴가 진행 절차"),
-      h("ol", { class: "pol-steps" },
-        h("li", {}, h("b", { text: "신청서 작성: " }), "개인별 휴가/특근 신청서 작성 후 PDF 파일로 변환"),
-        h("li", {}, h("b", { text: "메일 승인: " }), "사이트 매니저 메일 발송 → 승인 → PMO 승인"),
-        h("li", {}, h("b", { text: "업무 공유: " }), "대체 근무자 업무 공유 및 업무 관계자에게 휴가 공유"),
-        h("li", {}, h("b", { text: "휴가공유 작성: " }), "클릭업 디자인팀 `휴가공유` 작성")
-      ),
-      h("p", { class: "pol-note", text: "신청서 양식: 공용폴더 \\172.20.150.220\\16. 공용폴더\\02.휴가관리 > (배포용) 휴가.특근신청서 v6.2 — 다운로드 후 개인 로컬PC 관리" })
-    ));
-
-    // 6) 연장근무 · 대체휴가 사용규정 (요약 + 전문 접기/펼치기)
-    var clauseBox = h("div", { class: "pol-clauses", id: "leavePolicyClauses", hidden: true },
-      h("p", {}, h("b", { text: "제1조 (목적) · 제2조 (적용 범위)" }), "프로젝트 수행 중 발생하는 연장근무·대체휴가 사용 기준을 정해 권익 보호와 업무 효율을 높이는 것이 목적입니다. 프로젝트에 참여하는 모든 담당자 중 규정을 인지·승인한 자에게 적용합니다."),
-      h("p", {}, h("b", { text: "제3조 (연장근로 승인 절차)" }), "사전 승인 원칙 — 개인별 연장근무 Excel 기록 → PDF 신청서 제출 → 사이트매니저 승인 → 최종 문서를 PMO·사이트매니저가 이중 보관. 사이트매니저 부재·긴급 장애 등은 사후 승인. 주 52시간 근무제 내에서 운영하며 초과 근무를 강요·승인할 수 없습니다."),
-      h("p", {}, h("b", { text: "제4조 (연장근무의 기준 및 인정)" }), "1시간 단위 신청. 평일 주간 06:00~22:00 중 근무시간 제외(8to5 / 9to6 / 10to7), 평일 심야 22:00~06:00, 휴일 주간 06:00~22:00, 휴일 심야 22:00~06:00."),
-      h("p", {}, h("b", { text: "제5조 (대체휴가 부여 및 사용 기준)" }), "연장근무 4시간당 0.5일 부여 · 평일 심야 1.5배 · 휴일 주간/야간 1.5배, 심야 2배 · 발생일로부터 6개월 이내 사용(미사용 소멸) · 최대 5일 이상 연속 사용 불가, 정기휴가와 합하여 월 5일 초과 불가 · 이연 가능(이연분 우선 사용), 다음 해 1분기(3월 31일)까지 사용하고 미사용 시 소멸 · 연휴 기간 VPN 대기자에게 매년 2일 부여."),
-      h("p", {}, h("b", { text: "제6조 (식권 지급 기준)" }), "휴일 근무 시 14:00 이후까지, 휴일·평일 근무 시 20:00 이후까지 근무하면 EBS 식권을 지급합니다. 대체식사가 제공된 경우 식권 지급으로 간주합니다."),
-      h("p", {}, h("b", { text: "제7조 (예외 조항) · 제8조 (시행일) · 제9조 (합의 및 서명)" }), "긴급 업무로 사전 승인 없이 연장근무한 경우 사후 승인 절차로 인정 여부를 정합니다. 특정 상황에서는 PM·사이트매니저 판단으로 예외 조정할 수 있습니다. 본 규정은 2025년 4월 1일부터 시행합니다.")
-    );
-    var moreBtn = h("button", { type: "button", class: "pol-toggle", id: "leavePolicyMoreBtn", "aria-expanded": "false", "aria-controls": "leavePolicyClauses",
-      onclick: function () {
-        var open = clauseBox.hidden;
-        clauseBox.hidden = !open;
-        moreBtn.setAttribute("aria-expanded", open ? "true" : "false");
-        moreBtn.textContent = open ? "규정 전문 접기" : "규정 전문 보기 (제1조~제9조)";
-      } }, "규정 전문 보기 (제1조~제9조)");
-    grid.appendChild(h("article", { class: "pol-card wide", id: "polOvertime" },
-      h("div", { class: "pol-title" }, "👀 연장근무 · 대체휴가 사용규정", h("span", { class: "chip soft", text: "2025.04.01 시행" })),
-      h("ul", { class: "pol-list" },
-        h("li", {}, h("b", { text: "신청 단위: " }), "연장근무는 1시간 단위 신청 · 사전 승인 원칙(긴급 시 사후 승인) · 주 52시간 내"),
-        h("li", {}, h("b", { text: "대체휴가 부여: " }), "연장근무 4시간당 0.5일 · 평일 심야 1.5배 · 휴일 주간/야간 1.5배, 심야 2배"),
-        h("li", {}, h("b", { text: "사용 기한: " }), "발생일로부터 6개월 이내(미사용 소멸) · 최대 5일 연속 불가, 정기휴가 합산 월 5일 초과 불가"),
-        h("li", {}, h("b", { text: "이연: " }), "가능하며 이연분 우선 사용 · 다음 해 1분기(3월 31일)까지, 미사용 시 소멸 · 연휴 VPN 대기자 매년 2일"),
-        h("li", {}, h("b", { text: "식권: " }), "휴일 14:00 이후 / 평일·휴일 20:00 이후 근무 시 EBS 식권 지급")
-      ),
-      moreBtn,
-      clauseBox
-    ));
-
+    var grid = h("div", { class: "pol-grid", id: "leavePolicyGrid" });
+    if (!cards.length) grid.appendChild(h("div", { class: "pol-empty", text: "등록된 휴가 규정 카드가 없습니다." + (canEdit ? " ‘＋ 규정 카드 추가’로 첫 카드를 만들어 보세요." : "") }));
+    cards.forEach(function (c) { grid.appendChild(policyCardNode(c, canEdit)); });
     sec.appendChild(grid);
-    sec.appendChild(h("p", { class: "pol-note", text: "출처: ClickUp · 디자인 Team Space · [기본 공지 사항] Project Notes — LIG 컨소시엄 문서 (최종 업데이트 2026-11-26)" }));
+    sec.appendChild(h("p", { class: "pol-note pol-source", text: "출처: ClickUp · 디자인 Team Space · [기본 공지 사항] Project Notes — LIG 컨소시엄 문서 (최종 업데이트 2026-11-26)" }));
     return sec;
   }
 

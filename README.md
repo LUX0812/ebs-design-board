@@ -1,4 +1,4 @@
-# EBS 공교육디자인팀 공유 보드 — 웹 버전 (v11)
+# EBS 공교육디자인팀 공유 보드 — 웹 버전 (v12)
 
 EBS 공교육디자인팀의 업무·일정·휴가 공유 보드를 **GitHub Pages + Supabase**로 옮긴 웹버전입니다.
 팀원은 각자에게 발급된 **개인 이메일 + 비밀번호**로 로그인하고, 팀장은 `[팀구성원]` 탭에서
@@ -13,7 +13,7 @@ EBS 공교육디자인팀의 업무·일정·휴가 공유 보드를 **GitHub Pa
 | 파일 | 설명 |
 | --- | --- |
 | `index.html` | 화면 전체(단일 파일). Supabase JS SDK 직접 연동 + 개인 로그인 + itfree 스타일 테마 |
-| `supabase/schema.sql` | 전체 스키마(v10 포함: 테이블·함수·트리거·RLS·Storage 정책). 새 프로젝트에 1회 실행 |
+| `supabase/schema.sql` | 전체 스키마(v12 포함: 테이블·함수·트리거·RLS·Storage 정책). 새 프로젝트에 1회 실행 |
 | `supabase/migration_v3.sql` | v2 → v3 증분 마이그레이션(진행단계·하위업무·템플릿·요청부서/수정회차·보류/딜레이·타임라인 말머리) |
 | `supabase/migration_v4.sql` | v3 → v4 증분 마이그레이션(휴가 개인정보 RLS·leave_slots RPC·members 컬럼 최소 권한) |
 | `supabase/migration_v5.sql` | v4 → v5 증분 마이그레이션(업무배정 권한 `can_assign`·배정 가드 트리거·`admin_set_permissions` RPC·5단계 개편·`ui_config`·테스트팀원 샘플 데이터) |
@@ -23,6 +23,7 @@ EBS 공교육디자인팀의 업무·일정·휴가 공유 보드를 **GitHub Pa
 | `supabase/migration_v9.sql` | v8 → v9 증분 마이그레이션(권한 모델 단순화: 본인 담당 업무만 수정 · 업무 삭제/타인 업무 편집/공지·문서/메일 규칙/주요 알림은 팀장 전용 RLS·트리거) |
 | `supabase/migration_v10.sql` | v9 → v10 증분 마이그레이션(`leader_ui_pins` 일괄 검토 수명주기: `status`·`version_note` + 동기화 트리거) |
 | `supabase/migration_v11.sql` | v10 → v11 증분 마이그레이션(`is_lux_owner()` 완재 전용 잠금 · `leaves.approval_status` 승인/반려 · `members.must_change_password` 첫 로그인 강제 변경 · `tasks.completed_at` 실제 완료일 · `notice_reads` 공지 읽음 확인) |
+| `supabase/migration_v12.sql` | v11 → v12 증분 마이그레이션(`leave_policy_cards` 휴가 규정 카드 DB 저장·팀장 편집 + 기존 6개 시드 · `leave_slots()` 승인 상태 포함) |
 | `supabase/functions/admin-members/index.ts` | 팀장(활성 admin) JWT를 검증하는 Edge Function: invite / set_status / reset_password / update_permissions / update_member |
 
 ## 로그인 · 권한 구조
@@ -70,7 +71,7 @@ EBS 공교육디자인팀의 업무·일정·휴가 공유 보드를 **GitHub Pa
 - **📌 화면 메모(팀장 전용, v7·v10)**: 플로팅 `📌 화면 메모` 버튼(열린 메모 수 배지)을 켜고 화면을 클릭하면 그 자리에 핀 번호와 **말풍선(스피치 버블)** 메모 카드가 붙습니다. 말풍선은 화면 밖으로 나가지 않게 자동으로 좌/우·위/아래 뒤집힘·클램프되며, 클릭하면 편집·완료·삭제 창이 열립니다. `📋 목록` 드로어에 **`진행 중 (N)`**(탭별 묶음 · `📋 수정 요청 전체 복사` · `✅ 일괄 완료 처리` — 버전/메모 입력)과 **`완료 이력 (로그)`**(완료 시각·버전/메모 배치별 기록 · 되돌리기·삭제) 탭이 있습니다. 화면 말풍선은 `status='open'` 핀만 표시하며 Supabase `leader_ui_pins`(팀장 전용 RLS)에 저장되어 PC·아이폰에서 이어집니다.
 - **연도별 보기(v7)**: `상황판`·`업무 보드`·`휴가` 상단에 `2025년 · 2026년 · 2027년 · 전체` 연도 pill이 있습니다(기본: 현재 연도, 데이터에 있는 다른 연도는 자동 추가). 업무는 완료 예정일 → 시안 시작일 → 단계 날짜 → 생성일 순으로 연도를 판정하고, 휴가는 `date` 연도로 거릅니다. 상황판 통계·성적표·팀원별 현황·브리핑, 업무 보드, 휴가 현황·기록이 함께 바뀝니다.
 - **업무 상세 활동 기록(v7)**: 업무 상세 모달 **맨 아래**에 작은 회색 글씨(11.5px)의 `활동 기록`이 있습니다. 생성·담당자 변경·단계 이동·날짜 변경 등이 시각·작성자와 함께 자동 표시되고, 최근 5줄만 보이다가 5줄을 넘으면 `전체 기록 보기 (+N건)` / `접기` 토글으로 펼칩니다.
-- **휴가 규정 · 구분 카드(v7, #12692)**: `휴가` 탭 맨 아래에 ClickUp `[기본 공지 사항] Project Notes`의 「휴가」·「휴가구분」·「휴가 진행 절차」·「연장근무 및 대체휴가 사용규정」을 정리한 정책 카드 6개(휴가 구분·사용 단위 / 사용 일수·공지 원칙 / 병가·배우자 출산휴가·기타 휴무 / 경조휴가 표 / 휴가 진행 절차 4단계 / 연장근무·대체휴가 규정 + `규정 전문 보기` 토글)가 표시됩니다.
+- **휴가 규정 · 구분 카드(v7·v12, #12692)**: `휴가` 탭 맨 아래에 ClickUp `[기본 공지 사항] Project Notes`의 「휴가」·「휴가구분」·「휴가 진행 절차」·「연장근무 및 대체휴가 사용규정」을 정리한 정책 카드 6개(휴가 구분·사용 단위 / 사용 일수·공지 원칙 / 병가·배우자 출산휴가·기타 휴무 / 경조휴가 표 / 휴가 진행 절차 4단계 / 연장근무·대체휴가 규정 + `규정 전문 보기` 토글)가 표시됩니다. **v12**: 카드를 Supabase `leave_policy_cards`에 저장하고, 팀장(admin)은 `＋ 규정 카드 추가`·`✎ 수정`·`🗑 삭제`로 카드를 직접 추가·수정·삭제할 수 있습니다(활성 팀원은 읽기 전용, 카드 형태: 목록·박스 그리드·번호 단계·표·목록+전문 접기).
 - **점검 1·2차 보안·UI 개선(v11)**:
   - **완재(LUX) 계정 전용 잠금**: `is_lux_owner()` — 평가 한줄평(`member_eval_notes`)·📌 화면 메모(`leader_ui_pins`)·다른 팀원의 휴가 사유/연차 증감은 역할이 `admin`으로 승격된 다른 계정에도 열리지 않습니다. 역할 변경 시 확인 다이얼로그가 뜹니다.
   - **팀 휴가 달력(휴가 탭 상단)**: 팀원·팀장 모두 이번 달 팀 휴가 일정을 **이름·날짜·구분만** 확인합니다(사유 비공개, 달 이동).
@@ -85,6 +86,7 @@ EBS 공교육디자인팀의 업무·일정·휴가 공유 보드를 **GitHub Pa
   - **팀원 업무 보드 기본 범위**: 팀원·미리보기는 `내게 지정된 업무만`이 기본(전체 업무 토글 가능).
   - **필독 공지 `확인했어요`**: `notice_reads`에 읽음 기록, 팀장은 읽은 사람·안 읽은 사람을 봅니다.
   - **공지·문구**: `4일 지남` 지연 배지(D+ 제거), 완료 카드·상세에 실제 완료일(`completed_at`), `단독` pill 숨김(하위업무 있을 때만 `0/3`), `시안으로/후속작업으로` 조사, 사이트 선택 시 제목 `[말머리]` 자동 동기화, GNB 배지 기준 통일.
+- **v12 말풍선 화면 메모 11건 반영(2026-12-20)**: ① 상황판 인사말 18px · ② 주요 알림 상단 헤더·바깥 박스 제거 + 배경 위 바 카드 나열(태그·텍스트 가로 정렬) · ③ 브리핑 비서 목록 들여쓰기를 아이콘 시작선에 정렬 · ④ GNB 숫자 배지를 탭 우측 상단 모서리에 플로팅 · ⑤ 업무 보드 `＋ 업무 등록` 버튼 높이를 연도 선택 pill(36px)과 동일하게 · ⑥ 뷰 모드명 `캘린더·휴가` → `캘린더` · ⑦ 캘린더형에서 검색창 제거 · ⑧ 달력 칸에 업무·휴가(승인 상태 포함)를 최대 3건까지 표시하고 클릭 시 떠 있는 메모 팝오버로 그날 전체 표시(모바일은 하단 고정) · ⑨ 팀원별 연차 현황 PC 3열(3×N) 그리드 · ⑩⑪ 휴가 규정 카드 DB 저장·팀장 추가/수정/삭제 + 가독성 개선.
 - **팀장 전용 성적표 & 한줄평(상황판 맨 아래)**: 팀원별 배정·진행 중·완료·지연 건수와 완료율을 보드 업무에서 자동 집계하고, 팀원별 `평가 한줄평`을 저장합니다(`member_eval_notes`, 팀장 전용 RLS · 팀원 화면·미리보기에서는 숨김). 상세 점수·역량 비중·리포트는 별도 `[팀장전용] 공교육디자인팀 업무평가` 미니앱에서 관리합니다.
 
 ## 기능 (v2~v4 유지)
@@ -131,6 +133,7 @@ EBS 공교육디자인팀의 업무·일정·휴가 공유 보드를 **GitHub Pa
 | name_tags | 3 (기본 예시: 긴급·외부요청·검수중) |
 | top_alerts | 2 |
 | leader_ui_pins | 팀장 전용 📌 화면 메모 핀 (status: open/resolved · version_note · resolved_at, 팀장 전용 RLS) |
+| leave_policy_cards | 6 (휴가 규정 · 구분 카드 시드 — 활성 팀원 읽기, 팀장(admin) 쓰기 RLS) |
 
 **포함하지 않는 것**: 팀장 전용 평가앱(`ebs-team-eval`)의 평가·정량점수·근태·비중 데이터와 관련 컬럼(`eval/work_type/weight/std_days` 등).
 
@@ -151,6 +154,8 @@ EBS 공교육디자인팀의 업무·일정·휴가 공유 보드를 **GitHub Pa
 - v7 → v8: `supabase/migration_v8.sql` (레거시 `can_edit` 정리 + `guard_task_owner_scope` 트리거).
 - v8 → v9: `supabase/migration_v9.sql` (본인 담당 업무만 수정 · 업무 삭제/타인 업무 편집/공지·문서/메일 규칙/주요 알림은 팀장 전용).
 - v9 → v10: `supabase/migration_v10.sql` (`leader_ui_pins.status` · `version_note` + `resolved` 동기화 트리거).
+- v10 → v11: `supabase/migration_v11.sql`, v11 → v12: `supabase/migration_v12.sql` (`leave_policy_cards` · `leave_slots()` approval_status).
+- `leave_policy_cards` 컬럼: `id`, `ord`, `title`, `subtitle`, `chip`, `note`, `layout`(list/units/steps/table/clauses), `items`(jsonb), `clauses`(jsonb), `wide`, `updated_by`, `created_at`, `updated_at` — SELECT 활성 팀원(`is_active_member()`), INSERT/UPDATE/DELETE 팀장(`is_admin()`).
 - `leader_ui_pins` 컬럼: `id`, `tab`, `tab_label`, `viewmode`(pc/mobile), `board_mode`, `x_pct`/`y_pct`(문서 기준 상대 좌표), `section`/`spot`(가까운 섹션·요소), `text`, `status`(open/resolved), `resolved`, `version_note`, `created_by`, `created_at`, `updated_at`, `resolved_at`.
 - 활동 로그(`task_logs`)는 DB 트리거 `log_task_change`가 자동 기록(생성·단계 이동·담당자 변경·날짜 변경·업무명·태그 등)하며 클라이언트 쓰기는 불가합니다.
 - v5 `settings.v` 추가 키: `ui_config` = `{ tabs: {dashboard, board, leave, notice}, features: {briefing, alerts, stage_dist, leave_mail} }`.
