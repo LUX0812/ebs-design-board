@@ -78,6 +78,7 @@ Deno.serve(async (req) => {
       const canView = body.can_view !== false;
       const canWrite = body.can_write !== false;
       const canEdit = body.can_edit !== false;
+      const canAssign = !!body.can_assign;
       const duty = String(body.duty || "").trim().slice(0, 40);
       if (!name) return json({ ok: false, error: "이름을 입력하세요." }, 400);
       if (name.length > 20) return json({ ok: false, error: "이름은 20자 이내로 입력하세요." }, 400);
@@ -122,7 +123,7 @@ Deno.serve(async (req) => {
       let memberRow: any = null;
       if (dupName) {
         const { data: updRow, error: updRowErr } = await admin.from("members").update({
-          auth_user_id: authUser.id, email, role, can_view: canView, can_write: canWrite, can_edit: canEdit,
+          auth_user_id: authUser.id, email, role, can_view: canView, can_write: canWrite, can_edit: canEdit, can_assign: canAssign,
           status: "invited", duty: duty || dupName.duty || "",
         }).eq("name", name).select().single();
         if (updRowErr) {
@@ -136,7 +137,7 @@ Deno.serve(async (req) => {
         const { data: insRow, error: insErr } = await admin.from("members").insert({
           name, duty, email, mail_to: "", note: "", adjust: 0, adjust_note: "",
           grade: role === "admin" ? 1 : (role === "viewer" ? 5 : 4), ord,
-          auth_user_id: authUser.id, role, can_view: canView, can_write: canWrite, can_edit: canEdit, status: "invited",
+          auth_user_id: authUser.id, role, can_view: canView, can_write: canWrite, can_edit: canEdit, can_assign: canAssign, status: "invited",
         }).select().single();
         if (insErr) {
           await admin.auth.admin.deleteUser(authUser.id).catch(() => {});
@@ -194,7 +195,8 @@ Deno.serve(async (req) => {
       const canView = body.can_view === undefined ? target.can_view : !!body.can_view;
       const canWrite = body.can_write === undefined ? target.can_write : !!body.can_write;
       const canEdit = body.can_edit === undefined ? target.can_edit : !!body.can_edit;
-      if (canEdit && !canWrite) return json({ ok: false, error: "'편집·삭제' 권한은 '쓰기' 권한이 있을 때만 켤 수 있습니다." }, 400);
+      const canAssign = body.can_assign === undefined ? !!target.can_assign : !!body.can_assign;
+      if (canEdit && !canWrite) return json({ ok: false, error: "'편집·삭제' 권한은 '업무등록' 권한이 있을 때만 켤 수 있습니다." }, 400);
       if (target.name === caller.name && (role !== "admin" || !canView)) {
         return json({ ok: false, error: "본인(팀장) 계정의 팀장 권한·보기 권한은 해제할 수 없습니다." }, 400);
       }
@@ -204,7 +206,7 @@ Deno.serve(async (req) => {
         if ((count || 0) <= 1) return json({ ok: false, error: "마지막 팀장 계정은 팀장 권한을 해제할 수 없습니다." }, 400);
       }
       const { data: row, error: updErr } = await admin.from("members").update({
-        role, can_view: canView, can_write: canWrite, can_edit: canEdit,
+        role, can_view: canView, can_write: canWrite, can_edit: canEdit, can_assign: canAssign,
       }).eq("name", target.name).select().single();
       if (updErr) return json({ ok: false, error: "권한을 저장하지 못했습니다: " + updErr.message }, 500);
       return json({ ok: true, member: row });

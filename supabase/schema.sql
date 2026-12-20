@@ -879,3 +879,125 @@ grant select (name, duty, grade, email, role, can_view, can_write, can_edit, sta
   on table public.members to authenticated;
 
 notify pgrst, 'reload schema';
+
+
+-- =====================================================================
+-- v5 (#v5 전면 개편): 업무배정 권한(can_assign) · 단계 5단계 개편 · 화면 표시 설정
+--   · 기존 v3/v4 프로젝트: supabase/migration_v5.sql 을 1회 실행하세요.
+-- =====================================================================
+alter table public.members add column if not exists can_assign boolean not null default false;
+update public.members set can_assign = true where role = 'admin' and can_assign = false;
+
+create or replace function public.can_assign_board()
+returns boolean
+language sql stable security definer set search_path = public
+as $$
+  select exists (
+    select 1 from public.members m
+     where m.auth_user_id = auth.uid() and m.status = 'active' and m.can_view
+       and (m.role = 'admin' or m.can_assign)
+  )
+$$;
+revoke all on function public.can_assign_board() from public, anon;
+grant execute on function public.can_assign_board() to authenticated;
+
+create or replace function public.guard_task_assign()
+returns trigger
+language plpgsql security definer set search_path = public
+as $$
+begin
+  if auth.uid() is not null and not public.can_assign_board() then
+    if tg_op = 'INSERT' then
+      if coalesce(new.assignee, '') <> '' and new.assignee is distinct from public.my_name() then
+        raise exception '업무 배정 권한이 없습니다. 팀장에게 업무배정 권한을 요청해 주세요.' using errcode = '42501';
+      end if;
+    elsif new.assignee is distinct from old.assignee then
+      raise exception '업무 배정 권한이 없습니다. 팀장에게 업무배정 권한을 요청해 주세요.' using errcode = '42501';
+    end if;
+  end if;
+  return new;
+end $$;
+drop trigger if exists trg_tasks_assign_guard on public.tasks;
+create trigger trg_tasks_assign_guard before insert or update on public.tasks
+  for each row execute function public.guard_task_assign();
+
+create or replace function public.guard_member_update()
+returns trigger
+language plpgsql security definer set search_path = public
+as $$
+begin
+  if auth.uid() is not null and not public.is_admin() then
+    if new.role is distinct from old.role
+       or new.can_view is distinct from old.can_view
+       or new.can_write is distinct from old.can_write
+       or new.can_edit is distinct from old.can_edit
+       or new.can_assign is distinct from old.can_assign
+       or new.auth_user_id is distinct from old.auth_user_id
+       or new.name is distinct from old.name
+       or new.email is distinct from old.email
+       or new.duty is distinct from old.duty
+       or new.grade is distinct from old.grade
+       or new.adjust is distinct from old.adjust
+       or new.adjust_note is distinct from old.adjust_note
+       or new.mail_to is distinct from old.mail_to
+       or new.note is distinct from old.note
+       or new.ord is distinct from old.ord then
+      raise exception '권한 정보는 팀장만 변경할 수 있습니다.' using errcode = '42501';
+    end if;
+  end if;
+  return new;
+end $$;
+
+create or replace function public.admin_set_permissions(
+  p_name text, p_role text default null, p_can_view boolean default null,
+  p_can_write boolean default null, p_can_edit boolean default null, p_can_assign boolean default null
+)
+returns setof public.members
+language plpgsql security definer set search_path = public
+as $$
+declare
+  t public.members; v_role text; v_view boolean; v_write boolean; v_edit boolean; v_assign boolean; n_admin integer;
+begin
+  if not public.is_admin() then raise exception '권한이 없습니다.' using errcode = '42501'; end if;
+  select * into t from public.members where name = p_name;
+  if not found then raise exception '해당 이름의 구성원이 없습니다.' using errcode = 'P0002'; end if;
+  v_role := coalesce(nullif(p_role, ''), t.role);
+  if v_role not in ('admin', 'member', 'viewer') then raise exception '역할이 올바르지 않습니다.' using errcode = '22023'; end if;
+  v_view := coalesce(p_can_view, t.can_view);
+  v_write := coalesce(p_can_write, t.can_write);
+  v_edit := coalesce(p_can_edit, t.can_edit);
+  v_assign := coalesce(p_can_assign, t.can_assign);
+  if v_edit and not v_write then raise exception '편집·삭제 권한은 업무등록 권한이 있을 때만 켤 수 있습니다.' using errcode = '22023'; end if;
+  if p_name = public.my_name() and (v_role <> 'admin' or not v_view) then
+    raise exception '본인(팀장) 계정의 팀장 권한·보기 권한은 해제할 수 없습니다.' using errcode = '22023';
+  end if;
+  if t.role = 'admin' and v_role <> 'admin' then
+    select count(*) into n_admin from public.members where role = 'admin' and status = 'active';
+    if n_admin <= 1 then raise exception '마지막 팀장 계정은 팀장 권한을 해제할 수 없습니다.' using errcode = '22023'; end if;
+  end if;
+  update public.members set role = v_role, can_view = v_view, can_write = v_write, can_edit = v_edit, can_assign = v_assign where name = p_name;
+  return query select * from public.members where name = p_name;
+end $$;
+revoke all on function public.admin_set_permissions(text, text, boolean, boolean, boolean, boolean) from public, anon;
+grant execute on function public.admin_set_permissions(text, text, boolean, boolean, boolean, boolean) to authenticated;
+
+revoke select on table public.members from authenticated;
+grant select (name, duty, grade, email, role, can_view, can_write, can_edit, can_assign, status,
+              last_seen_at, avatar_url, status_msg, main_sites, phone_ext, ord, auth_user_id)
+  on table public.members to authenticated;
+
+update public.workflow_stages set name = '할 일', sub = '요청·대기', color = '#7C7896', is_done = false, ord = 0 where idx = 0;
+update public.workflow_stages set name = '시안', sub = '시안·제작중', color = '#C25E00', is_done = false, ord = 1 where idx = 1;
+update public.workflow_stages set name = '컨펌수정', sub = '검수·컨펌·수정', color = '#6243E8', is_done = false, ord = 2 where idx = 2;
+update public.workflow_stages set name = '후속작업', sub = '후속·마무리', color = '#D93848', is_done = false, ord = 3 where idx = 3;
+update public.workflow_stages set name = '완료', sub = '완료', color = '#15803D', is_done = true, ord = 4 where idx = 4;
+
+insert into public.settings (k, v) values (
+  'ui_config',
+  '{"tabs":{"dashboard":true,"board":true,"leave":true,"notice":true},"features":{"briefing":true,"alerts":true,"stage_dist":true,"leave_mail":true}}'::jsonb
+) on conflict (k) do nothing;
+
+grant all on all tables in schema public to service_role;
+grant all on all sequences in schema public to service_role;
+grant all on all functions in schema public to service_role;
+notify pgrst, 'reload schema';

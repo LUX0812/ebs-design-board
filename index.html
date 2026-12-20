@@ -1380,6 +1380,252 @@
   html.mobile-frame .brief-actions .btn.small{min-height:36px;padding:6px 10px;font-size:12px}
   html.mobile-frame .page-head{padding:8px 0 2px}
 
+  /* ================================================================
+     v5 전면 개편 — 권한별 UI 숨김 · GNB 슬림 · 상황판 정리 · 한 줄 알림
+     · 리스트 한 줄 정렬 · 카드 드래그 이동 · 휴가 개편 · 공지 아코디언
+     · 팀장 설정 통합 · 팀원 화면 미리보기 · GNB 알림 배지 · 타이포/간격
+     ================================================================ */
+  :root{ --padx:16px; --gapv:8px; --r5:14px; --ink-soft:#4B4B63; --meta:#8B87A8; }
+
+  /* ---- 14·17) 전역 세로 간격 · 타이포 계층 정리 ---- */
+  .topbar-in{padding:10px 0 6px}
+  .nav{gap:4px;padding:0 0 8px}
+  .main{padding-top:0}
+  h2.page{font-size:19px;font-weight:800;letter-spacing:-.35px;line-height:1.3;margin:12px 0 2px}
+  h2.page + p.sub{margin-top:1px;margin-bottom:10px}
+  p.sub{margin:0 0 10px;font-size:12.5px;line-height:1.5}
+  h3.set-sec{font-size:15.5px;font-weight:800;letter-spacing:-.2px;color:var(--ink);margin:18px 0 4px;padding-top:10px;border-top:1px solid var(--line);scroll-margin-top:120px}
+  h3.set-sec + p.sub{margin-bottom:8px}
+  .subhead{font-size:12px;font-weight:800;color:var(--meta);margin:12px 0 6px}
+  .card-box{padding:var(--padx);border-radius:var(--r5)}
+  .stack>*+*{margin-top:8px}
+  .hero{padding:8px 0 2px;gap:10px}
+  .hero h1{font-size:22px;font-weight:800;letter-spacing:-.4px}
+  .hero-sub{margin-top:3px;font-size:12.5px;font-weight:600;color:var(--muted)}
+  .page-head{padding:4px 0 0;gap:8px}
+  .viewhead{margin:8px 0 0;gap:8px}
+  .viewwrap{margin-top:8px}
+  .mem{padding:14px 16px;border-radius:var(--r5);margin-bottom:8px}
+  .adm-member{padding:14px;border-radius:var(--r5)}
+  .notice-tools + .notice-group{margin-top:8px}
+
+  /* ---- 3) GNB 슬림 + 이름 클릭(내 공간) ---- */
+  .navbtn{display:inline-flex;align-items:center;gap:5px;padding:5px 12px;min-height:30px;font-size:13px;font-weight:800;line-height:1.2;border-radius:999px;box-shadow:none !important}
+  .navbtn[aria-selected="true"]{background:#7C5CFA;color:#fff;box-shadow:none !important}
+  .nav-lbl{display:inline-block;line-height:1.1}
+  .navdot{display:inline-flex;align-items:center;justify-content:center;min-width:15px;height:15px;padding:0 4px;border-radius:999px;background:#E5485B;color:#fff;font-size:9.5px;font-weight:800;line-height:1;letter-spacing:0;box-shadow:0 0 0 1.5px #fff;flex:0 0 auto}
+  .navdot.plain{min-width:8px;width:8px;height:8px;padding:0;box-shadow:0 0 0 1.5px #fff}
+  .navbtn[aria-selected="true"] .navdot{box-shadow:0 0 0 1.5px #7C5CFA}
+  .who{cursor:pointer;transition:border-color .12s,background .12s}
+  .who:hover,.who:focus-visible{border-color:#C9BAFB;background:#FAF8FF;outline:none}
+  .who.active{border-color:#7C5CFA;background:#EFEAFF;color:#4B3F9E}
+
+  /* ---- 15) 팀원 화면 미리보기 (팀장 전용) ---- */
+  .previewbox{display:inline-flex;align-items:center;gap:3px;background:#fff;border:1px solid #E1DAF8;border-radius:999px;padding:3px;flex:0 0 auto}
+  .pv-btn{border:0;background:#EFEAFF;color:#4B3F9E;font-size:11.5px;font-weight:800;border-radius:999px;padding:4px 10px;min-height:28px;cursor:pointer;white-space:nowrap;line-height:1.2;box-shadow:none !important}
+  .pv-btn:hover{background:#E4DCFF}
+  .pv-btn.on{background:#7C5CFA;color:#fff}
+  .pv-short{display:none}
+  .pv-sel{border:0;background:transparent;min-height:28px;height:28px;padding:0 4px;font-size:11.5px;font-weight:800;color:#4B3F9E;width:auto;border-radius:8px;box-shadow:none !important}
+  .preview-banner{display:flex;align-items:center;gap:8px;background:#FFF7E6;border:1px solid #F4C99E;border-radius:12px;padding:7px 12px;margin:6px 0 0;font-size:12.5px;font-weight:700;color:#8A4B00;min-width:0}
+  .preview-banner .pv-ic{flex:0 0 auto}
+  .preview-banner .pv-txt{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pv-exit{flex:0 0 auto;border:1px solid #E9B57C;background:#fff;color:#8A4B00;font-size:11.5px;font-weight:800;border-radius:999px;padding:4px 10px;min-height:28px;cursor:pointer;white-space:nowrap}
+
+  /* ---- 6) 주요 알림: 얇은 구분선으로 나뉜 깔끔한 한 줄 목록 ---- */
+  .alert-stack{display:block;margin:8px 0 0;padding:0;background:#fff;border:1px solid var(--line);border-radius:var(--r5);box-shadow:var(--shadow-sm);overflow:hidden}
+  .ast-top{display:flex;align-items:center;gap:8px;padding:7px 12px;min-height:30px;font-size:11.5px;font-weight:800;color:#6243E8;background:#FAF9FF;border-bottom:1px solid var(--line2)}
+  .ast-act{margin-left:auto;display:inline-flex;align-items:center;gap:10px}
+  .alert-list{display:block}
+  .alert-item{display:flex;align-items:center;gap:8px;width:100%;max-width:none;min-height:38px;padding:7px 10px 7px 12px;border-radius:0;border:0;border-top:1px solid var(--line2);background:#fff;box-shadow:none;font-size:12.5px;min-width:0}
+  .alert-list .alert-item:first-child{border-top:0}
+  .alert-item.urgent,.alert-item.late,.alert-item.notice,.alert-item.leave,.alert-item.due{background:#fff}
+  .alert-tag{flex:0 0 auto;display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:800;line-height:1.35;white-space:nowrap}
+  .alert-tag.urgent,.alert-tag.late{background:#FFE8EA;color:#D93848}
+  .alert-tag.notice,.alert-tag.leave{background:#EFEAFF;color:#6243E8}
+  .alert-tag.due{background:#FFF0E1;color:#C25E00}
+  .alert-msg{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600;color:var(--ink2);line-height:1.4}
+  .alert-link{flex:0 0 auto;border:0;background:none;color:#6F4FF2;font-size:11.5px;font-weight:800;padding:4px 7px;min-height:0;border-radius:999px;white-space:nowrap;cursor:pointer}
+  .alert-x{flex:0 0 auto;border:0;background:none;color:#8B87A8;font-size:13px;font-weight:700;line-height:1;min-height:26px;min-width:26px;padding:0;border-radius:999px;cursor:pointer;display:grid;place-items:center}
+  .ast-top .ab-dismiss-text{font-size:11.5px;color:#8B87A8}
+
+  /* ---- 4·5) 상황판: 슬림 요약 · 팀원별 현황 ---- */
+  .brief-card{margin:8px 0 0;padding:14px 16px;border-radius:var(--r5);gap:8px}
+  .brief-head{gap:9px}
+  .brief-ic{width:34px;height:34px;border-radius:11px;font-size:18px}
+  .brief-title{font-size:14px}
+  .brief-lines{gap:3px}
+  .brief-lines li{font-size:12.5px;line-height:1.5}
+  .brief-answer{padding:8px 10px;font-size:12.5px}
+  .brief-chips{gap:5px}
+  .brief-chip{min-height:28px;padding:4px 10px;font-size:11.5px}
+  .today-strip{padding:10px 14px;border-radius:var(--r5);margin:8px 0 0;gap:10px}
+  .ts-main{gap:8px}
+  .ts-row1{gap:8px}
+  .ts-ic{width:30px;height:30px;border-radius:10px}
+  .ts-ic svg{width:16px;height:16px}
+  .ts-title{font-size:15px}
+  .ts-sub{font-size:11.5px}
+  .ts-chips{gap:5px}
+  .ts-chip{min-height:28px;padding:4px 9px;font-size:11px;gap:2px}
+  .dash-summary{display:flex;align-items:center;flex-wrap:wrap;gap:0 0;background:#fff;border:1px solid var(--line);border-radius:var(--r5);box-shadow:var(--shadow-sm);margin:8px 0 0;padding:8px 14px;min-height:44px}
+  .ds-item{display:inline-flex;align-items:baseline;gap:5px;padding:2px 12px;border-left:1px solid var(--line2);white-space:nowrap}
+  .ds-item:first-child{border-left:0;padding-left:0}
+  .ds-k{font-size:11.5px;font-weight:700;color:var(--meta)}
+  .ds-v{font-size:14px;font-weight:800;color:var(--ink);letter-spacing:-.1px}
+  .ds-item.done .ds-v{color:#15803D}
+  .ds-item.late .ds-v{color:#D93848}
+  .ds-item.open .ds-v{color:#C25E00}
+  .ds-item.hold .ds-v{color:#6B6785}
+  .dash-members{margin:8px 0 0;padding:12px 14px}
+  .dm-head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+  .dm-title{font-size:13.5px;font-weight:800}
+  .dm-row{display:grid;grid-template-columns:minmax(110px,1.5fr) repeat(4,minmax(50px,1fr)) minmax(112px,1.5fr);align-items:center;gap:6px;width:100%;min-height:36px;padding:6px 2px;border:0;border-top:1px solid var(--line2);background:transparent;text-align:left;font-size:12px;font-weight:700;color:var(--ink2);cursor:pointer}
+  .dm-row:hover{background:#FAF9FE}
+  .dm-row.dm-h{border-top:0;cursor:default;font-size:11px;font-weight:800;color:var(--meta);min-height:24px;padding:0 2px}
+  .dm-row.dm-h:hover{background:transparent}
+  .dm-name{display:inline-flex;align-items:center;gap:6px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .dm-n{font-weight:800;color:var(--ink)}
+  .dm-n.zero{color:#B8B4CC;font-weight:700}
+  .dm-n.late{color:#D93848}
+  .dm-n.due{color:#C25E00}
+  .dm-leave{color:var(--muted);font-size:11.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stage-dist{margin-top:8px;padding:12px 14px}
+  .sd-head{margin-bottom:8px}
+  .sd-title{font-size:13.5px}
+  .sd-stack{height:10px}
+  .sd-grid{gap:6px;margin-top:8px}
+  .sd-item{padding:3px 9px;font-size:11.5px}
+
+  /* ---- 7) 업무 보드: 전체/내 업무 토글 + 컴팩트 필터바 ---- */
+  .scopetoggle{display:inline-flex;align-items:center;gap:2px;background:#EFEAFF;border:1px solid #E1DAF8;border-radius:999px;padding:3px}
+  .scopetoggle button{border:0;background:transparent;color:#6B6785;font-size:12px;font-weight:800;line-height:1.2;padding:5px 11px;border-radius:999px;min-height:30px;white-space:nowrap;cursor:pointer;box-shadow:none !important}
+  .scopetoggle button[aria-pressed="true"]{background:#7C5CFA;color:#fff}
+  .segbig{padding:3px;border-radius:12px}
+  .segbig button{min-height:32px;padding:5px 12px;font-size:12.5px}
+  .seg-meta{font-size:12px;color:var(--muted);font-weight:700;white-space:nowrap}
+  .filterbar{padding:10px 12px;border-radius:var(--r5);margin:8px 0 0;box-shadow:var(--shadow-sm)}
+  .filterbar .qrow{margin-bottom:6px}
+  .filterbar .fchips{gap:5px}
+  .filterbar .fchip{min-height:28px;padding:4px 10px;font-size:11.5px;border-radius:999px;box-shadow:none !important}
+  .filterbar .fchip i{width:7px;height:7px}
+  .filterbar .stagechips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:1px}
+  .filterbar .stagechips .fchip{flex:0 0 auto}
+  .filterbar .frow{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+  .filterbar .frow>select{flex:1 1 120px;min-width:0;width:auto}
+  .filterbar .frow>.searchbox{flex:1.5 1 180px;min-width:140px}
+  .filterbar select,.filterbar input[type=text]{min-height:34px;height:34px;padding:5px 10px;font-size:12.5px;border-radius:10px}
+  .filterbar .searchbox{min-width:0}
+  .filterbar .searchbox input{width:100%}
+
+  /* ---- 9) 리스트형: 한 줄 고정 정렬 + 단계 접기/펴기 ---- */
+  .cup-list{gap:8px;max-width:100%}
+  .cup-group{border-radius:var(--r5)}
+  .cup-list .cup-ghead{min-height:38px;padding:8px 14px;font-size:13.5px;gap:8px}
+  .cup-list .cup-gcount{font-size:11px;padding:1px 8px}
+  .cup-list .cup-gtoggle{font-size:15px;width:18px}
+  .cup-list .cup-head,.cup-list .cup-row{display:grid;grid-template-columns:26px minmax(0,1fr) 60px 86px 60px 124px 80px;grid-template-areas:none;gap:8px;align-items:center}
+  .cup-list .cup-head{padding:2px 14px;font-size:11px;font-weight:800;color:var(--meta)}
+  .cup-list .cup-row{padding:6px 14px;min-height:40px;border-bottom:1px solid var(--line2);cursor:pointer;min-width:0}
+  .cup-list .cup-row:hover{background:#FAF9FE}
+  .cup-list .cup-check{width:24px;height:24px;align-self:center;margin-top:0}
+  .cup-list .cup-title-wrap{min-width:0;overflow:hidden;display:flex;align-items:center}
+  .cup-list .cup-title{display:block;font-size:13px;font-weight:700;letter-spacing:-.1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .cup-list .cup-pillcell{display:flex;align-items:center;min-width:0;overflow:hidden}
+  .cup-list .cup-who{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;min-width:0}
+  .cup-list .cup-who-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .cup-list .cup-site{display:flex;min-width:0;overflow:hidden}
+  .cup-list .cup-site .chip{padding:2px 7px;font-size:10.5px;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+  .cup-list .cup-dates-line{display:flex;align-items:center;gap:3px;font-size:11.5px;font-weight:700;white-space:nowrap;overflow:hidden;max-width:none}
+  .cup-list .cup-dates-line .cup-date{font-size:11.5px;font-weight:700;padding:0 !important;margin:0 !important;min-height:0;display:inline-block;text-align:left}
+  .cup-list .cup-dsep{color:#B8B4CC}
+  .cup-list .cup-stage{justify-self:start;font-size:10.5px;padding:3px 8px;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+  .cup-list .cup-empty{padding:8px 14px;font-size:12px}
+  .cup-list .cup-add{min-height:34px;font-size:12px;margin:8px 12px 10px;width:calc(100% - 24px)}
+  .cup-list .subpill,.cup-list .solopill{padding:2px 7px;font-size:10.5px;min-height:0}
+  @media (max-width:1040px){
+    .cup-list{overflow-x:auto;-webkit-overflow-scrolling:touch}
+    .cup-list .cup-group{min-width:680px}
+    .cup-list .cup-head{display:grid}
+    .cup-list .cup-head,.cup-list .cup-row{min-width:680px;grid-template-columns:24px minmax(170px,1fr) 56px 82px 56px 116px 76px;grid-template-areas:none}
+    .cup-list .cup-check,.cup-list .cup-title-wrap,.cup-list .cup-who,.cup-list .cup-site,.cup-list .cup-dates-line,.cup-list .cup-stage{grid-area:auto !important;align-self:center}
+    .cup-list .cup-dates-line{max-width:none}
+    .cup-list .cup-tags{display:none}
+  }
+
+  /* ---- 10) 카드형: 드래그 이동 + 단계 빠른 선택 ---- */
+  .tcard[draggable="true"]{cursor:grab}
+  .tcard.dragging{opacity:.45;box-shadow:0 12px 28px rgba(109,92,231,.22)}
+  .board .col.drag-over{background:#F5F3FF !important;border:1.5px dashed #C9BAFB !important;border-radius:16px !important;padding:6px !important}
+  .card-stage-sel{min-height:24px;height:24px;padding:0 4px 0 6px;font-size:10.5px;font-weight:800;border-radius:8px;border:1px solid #E7E3F6;background:#fff;color:#5B4B9E;width:auto;flex:0 0 auto;box-shadow:none !important}
+  .tcard-foot{gap:6px}
+  .tcard-foot .dday{margin-left:auto}
+
+  /* ---- 11) 휴가: 신청 폼 상단 · 본인 고정 ---- */
+  .leave-form-top{margin-top:4px}
+  #leaveFormBox .set-sec{border-top:0;padding-top:0;margin-top:6px}
+  .leave-locked{display:inline-flex;align-items:center;gap:6px;min-height:46px;padding:8px 12px;border:1px solid #E7E3F6;border-radius:12px;background:#F7F6FB;font-size:14px;font-weight:800;color:var(--ink);width:100%}
+  .leave-locked .tiny{margin-left:auto;font-weight:600}
+  .ho-chip{padding:6px 13px;min-height:36px;font-size:12.5px}
+  .mailpre{padding:11px 13px;font-size:12.5px;line-height:1.6;white-space:pre-wrap;word-break:break-word;color:var(--ink2);font-weight:600;max-height:220px;overflow:auto}
+  #mailTemplateCopyBtn{box-shadow:none !important}
+  #leaveHistory{margin-top:4px}
+  #leaveHistory h2.page{margin-top:16px}
+
+  /* ---- 12) 공지·문서: 검색 + 갈래 필터 + 아코디언 ---- */
+  .notice-tools{display:flex;flex-direction:column;gap:8px;margin:2px 0 10px}
+  .notice-tools input[type=text]{min-height:38px;height:38px;font-size:13px;border-radius:12px}
+  .notice-toolrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .notice-kinds{flex:1 1 240px;flex-wrap:wrap;overflow:visible}
+  .notice-allbtn{margin-left:auto;min-height:32px;padding:5px 10px;font-size:11.5px}
+  .notice-group{margin-top:12px}
+  .ng-head{display:flex;align-items:center;gap:8px;padding:2px 2px 6px}
+  .ng-title{font-size:13.5px;font-weight:800;color:#4B3F9E}
+  .ng-count{font-size:11.5px;font-weight:800;color:var(--meta)}
+  .nacc{background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow-sm);margin-bottom:6px;overflow:hidden}
+  .nacc.pin{border-color:#C9BAFB}
+  .nacc-head{display:flex;align-items:center;gap:8px;width:100%;border:0;background:transparent;padding:9px 12px;text-align:left;min-height:42px;cursor:pointer}
+  .nacc-head:hover{background:#FAF9FE}
+  .nacc-title{flex:1 1 auto;min-width:0;font-size:13px;font-weight:800;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .nacc-meta{flex:0 0 auto;font-size:11px;font-weight:700;color:var(--meta);white-space:nowrap}
+  .nacc-chev{flex:0 0 auto;font-size:13px;color:var(--meta);width:16px;text-align:center}
+  .nacc-body{border-top:1px solid var(--line2);padding:10px 14px 12px 14px;background:#FDFCFF}
+  .nacc-text{white-space:pre-wrap;word-break:break-word;font-size:12.5px;line-height:1.62;color:var(--ink2)}
+  .nacc-acts{margin-top:8px;gap:6px}
+
+  /* ---- 13) 팀장 전용 설정 ---- */
+  .set-toc{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 4px}
+  .set-toc a{font-size:11.5px;font-weight:800;color:#6243E8;background:#EFEAFF;border-radius:999px;padding:5px 10px;text-decoration:none;line-height:1.3}
+  .set-toc a:hover{background:#E4DCFF}
+  .set-toc + .set-sec{border-top:0;padding-top:0;margin-top:8px}
+  .set-swrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:2px 0}
+  .set-swdesc{margin-left:0;line-height:1.4}
+  #settingsTabs .switch,#settingsFeatures .switch{font-size:13px;min-height:32px}
+  #setMail{margin-top:18px;padding-top:10px;border-top:1px solid var(--line)}
+
+  /* ---- 권한 체크 토글 줄 정리 ---- */
+  .adm-toggles{gap:10px 14px}
+
+  /* ---- 좁은 화면: 상단바 2줄 허용 + 미리보기 버튼 축약 ---- */
+  @media (max-width:760px){
+    .topbar-in{flex-wrap:wrap;row-gap:6px}
+    .topright{flex-wrap:wrap;justify-content:flex-end;row-gap:5px}
+    .pv-long{display:none}
+    .pv-short{display:inline}
+    .pv-sel{display:none}
+    .previewbox{padding:2px}
+    .pv-btn{font-size:11px;padding:4px 8px;min-height:26px}
+    .preview-banner{font-size:11.5px;padding:6px 10px;gap:6px}
+    .pv-exit{font-size:11px;padding:4px 8px;min-height:26px}
+    .ds-item{padding:2px 9px}
+    .ds-v{font-size:13px}
+    .dm-row{grid-template-columns:minmax(78px,1.2fr) repeat(4,minmax(32px,1fr)) minmax(82px,1.2fr);gap:4px;font-size:11px}
+    .dm-leave{font-size:10.5px}
+    .dm-row.dm-h{font-size:10px}
+    .nacc-meta{display:none}
+    .leave-locked .tiny{display:none}
+  }
+
 </style>
 </head>
 <body>
@@ -1456,21 +1702,26 @@
   var LEAVE_HOURS = { full: 8, half_am: 4, half_pm: 4, quarter_am: 2, quarter_pm: 2 };
   var TAG_COLORS = ["#EF4444", "#F97316", "#F59E0B", "#10B981", "#3B82F6", "#8B5CF6", "#EC4899", "#64748B"];
 
-  var MEMBER_SAFE_COLS = "name,duty,grade,email,role,can_view,can_write,can_edit,status,last_seen_at,avatar_url,status_msg,main_sites,phone_ext,ord,auth_user_id";
+  var MEMBER_SAFE_COLS = "name,duty,grade,email,role,can_view,can_write,can_edit,can_assign,status,last_seen_at,avatar_url,status_msg,main_sites,phone_ext,ord,auth_user_id";
   var TEST_MEMBER_RE = /테스트|test/i;
 
   var D = null;
   var ME = null;
+  var REAL_ME = null;      // 실제 로그인한 본인(팀장) 세션 — 미리보기 중에도 유지
+  var PREVIEW = null;      // 팀장 전용 "팀원 화면 미리보기" 대상 이름
+  var DRAG_TASK = null;    // 카드형 드래그 이동 중인 업무 id
   var view = "dashboard";
   var VIEWMODE = "cards";
   var JUST_MOVED = null;
   var CAL = { y: null, m: null };
-  var F = { stage: "all", cat: "all", who: "all", site: "all", q: "", status: "all", sort: "default" };
+  var F = { stage: "all", cat: "all", who: "all", site: "all", q: "", status: "all", sort: "default", scope: "all" };
   var SUB_OPEN = {};
   var MS = { subject: "", body: "", result: null };
   var LF = { member: null, date: "", kind: "full", reason: "", handover: [] };
   var LAST_MAIL = null;
   var NOTICE_OPEN = false;
+  var NF = { q: "", kind: "all" };   // 공지·문서 검색/갈래 필터
+  var N_OPEN = {};                   // 공지 아코디언 접기/펴기 상태
   var LG_OPEN = { 0: true, 1: true, 2: true, 3: true, 4: true };
   var NOW = new Date();
   var TODAY = iso(NOW);
@@ -1659,7 +1910,7 @@
       name: m.name, duty: m.duty || "", grade: Number(m.grade) || 4, email: m.email || "",
       mail_to: m.mail_to || "", note: m.note || "", adjust: Number(m.adjust) || 0, adjust_note: m.adjust_note || "",
       ord: Number(m.ord) || 0, auth_user_id: m.auth_user_id || null, role: m.role || "member",
-      can_view: m.can_view !== false, can_write: m.can_write !== false, can_edit: !!m.can_edit,
+      can_view: m.can_view !== false, can_write: m.can_write !== false, can_edit: !!m.can_edit, can_assign: !!m.can_assign,
       status: m.status || "active", last_seen_at: m.last_seen_at || null, avatar_url: m.avatar_url || "",
       status_msg: m.status_msg || "", main_sites: m.main_sites || "", phone_ext: m.phone_ext || ""
     };
@@ -1713,7 +1964,8 @@
       hours_per_day: m.hours_per_day === undefined || m.hours_per_day === null ? 8 : (Number(m.hours_per_day) || 8),
       rule_first_only: m.rule_first_only === undefined ? true : !!m.rule_first_only,
       rule_exclude_reply: m.rule_exclude_reply === undefined ? true : !!m.rule_exclude_reply,
-      rule_exclude_words: Array.isArray(m.rule_exclude_words) ? m.rule_exclude_words : ["Re:", "FW:", "회신", "답장"]
+      rule_exclude_words: Array.isArray(m.rule_exclude_words) ? m.rule_exclude_words : ["Re:", "FW:", "회신", "답장"],
+      ui_config: (m.ui_config && typeof m.ui_config === "object" && !Array.isArray(m.ui_config)) ? m.ui_config : null
     };
   }
   function cleanStages(raw) {
@@ -1767,8 +2019,9 @@
   function capsFromMember(m) {
     var admin = m.role === "admin";
     var w = !!m.can_write, e = !!m.can_edit;
+    var assign = admin || !!m.can_assign;
     return {
-      task_write: w, task_write_own: w, task_edit_any: e,
+      task_write: w, task_write_own: w, task_edit_any: e, task_assign: assign,
       notice_write: e, rules_write: e,
       leave_any: admin, leave_own: w,
       manage: admin, owner: admin, admin: admin
@@ -1782,6 +2035,69 @@
   }
   function canWriteBoard() { return !!(ME && ME.can_write); }
   function isAdmin() { return !!(ME && ME.role === "admin"); }
+  function canAssignBoard() { return !!(ME && (ME.role === "admin" || ME.can_assign)); }
+
+  // ---- 메뉴·기능 표시 설정 (팀장이 [설정]에서 켜고 끔 · settings.ui_config) ----
+  function uiConfig() {
+    var raw = (D && D.settings && D.settings.ui_config) || {};
+    var tabs = raw.tabs || {};
+    var features = raw.features || {};
+    return {
+      tabs: {
+        dashboard: tabs.dashboard !== false, board: tabs.board !== false,
+        leave: tabs.leave !== false, notice: tabs.notice !== false
+      },
+      features: {
+        briefing: features.briefing !== false, alerts: features.alerts !== false,
+        stage_dist: features.stage_dist !== false, leave_mail: features.leave_mail !== false
+      }
+    };
+  }
+  function featureOn(k) { return uiConfig().features[k] !== false; }
+
+  // ---- 팀장 전용 "팀원 화면 미리보기" (로그아웃·세션 전환 없이 화면만 바꿔 보기) ----
+  var PREVIEW_KEY = "ebs_board_preview_member";
+  function previewAllowed() { return !!(REAL_ME && REAL_ME.role === "admin"); }
+  function buildMemberME(m) {
+    return {
+      user_id: REAL_ME ? REAL_ME.user_id : null, email: m.email || "", name: m.name, duty: m.duty,
+      grade: m.grade, role: m.role, roleLabel: ROLE_LABEL[m.role] || m.role,
+      can_view: m.can_view, can_write: m.can_write, can_edit: m.can_edit, can_assign: !!m.can_assign,
+      status: m.status, avatar_url: m.avatar_url, status_msg: m.status_msg,
+      main_sites: m.main_sites, phone_ext: m.phone_ext, last_seen_at: m.last_seen_at,
+      caps: capsFromMember(m), roster: REAL_ME ? REAL_ME.roster : []
+    };
+  }
+  function applyPreview() {
+    if (PREVIEW && previewAllowed()) {
+      var m = null;
+      (D && D.members ? D.members : []).forEach(function (x) { if (x.name === PREVIEW) m = x; });
+      if (m) { ME = buildMemberME(m); return true; }
+      PREVIEW = null;
+    }
+    ME = REAL_ME;
+    return false;
+  }
+  function setPreview(name) {
+    if (!previewAllowed()) return;
+    PREVIEW = name || null;
+    try { if (PREVIEW) sessionStorage.setItem(PREVIEW_KEY, PREVIEW); else sessionStorage.removeItem(PREVIEW_KEY); } catch (e) {}
+    applyPreview();
+    if (view === "admin" || view === "settings") view = "dashboard";
+    render();
+    window.scrollTo(0, 0);
+  }
+  function exitPreview() { setPreview(null); }
+  function previewTargets() {
+    var out = [];
+    (D && D.members ? D.members : []).forEach(function (m) {
+      if (m.status === "disabled" || !m.can_view) return;
+      if (m.role === "admin") return;
+      out.push(m);
+    });
+    out.sort(function (a, b) { var at = TEST_MEMBER_RE.test(a.name) ? 0 : 1, bt = TEST_MEMBER_RE.test(b.name) ? 0 : 1; return at - bt; });
+    return out;
+  }
 
   function autoStage(stages, target, today) {
     var td = stageDef(target);
@@ -1841,7 +2157,7 @@
   }
 
   async function loadMembersSafe() {
-    if (isAdmin()) {
+    if (isAdmin() || previewAllowed()) {
       var ar = await sb.rpc("admin_members");
       if (!ar.error) return { data: ar.data || [], error: null };
     }
@@ -1934,7 +2250,7 @@
           promo: { label: "프로모션·이벤트 이미지", short: "프로모션" },
           ui: { label: "화면 UI 디자인", short: "화면 UI" }
         },
-        settings: { annual_base: st.annual_base, hours_per_day: st.hours_per_day },
+        settings: { annual_base: st.annual_base, hours_per_day: st.hours_per_day, ui_config: st.ui_config },
         stage_defs: stageDefs,
         subtasks: subsByTask,
         task_type_templates: typeTemplates,
@@ -1978,20 +2294,27 @@
     var meRow = null;
     roster.forEach(function (m) { if (m.name === row.name) meRow = m; });
     if (!meRow) meRow = shapeMember(row);
-    ME = {
+    REAL_ME = {
       user_id: user.id, email: meRow.email || user.email || "", name: meRow.name, duty: meRow.duty,
       grade: meRow.grade, role: meRow.role, roleLabel: ROLE_LABEL[meRow.role] || meRow.role,
-      can_view: meRow.can_view, can_write: meRow.can_write, can_edit: meRow.can_edit,
+      can_view: meRow.can_view, can_write: meRow.can_write, can_edit: meRow.can_edit, can_assign: !!meRow.can_assign,
       status: meRow.status, avatar_url: meRow.avatar_url, status_msg: meRow.status_msg,
       main_sites: meRow.main_sites, phone_ext: meRow.phone_ext, last_seen_at: meRow.last_seen_at,
       caps: capsFromMember(meRow),
       roster: roster.map(function (r) { return { name: r.name, duty: r.duty, role: r.role, avatar_url: r.avatar_url }; })
     };
+    ME = REAL_ME;
+    PREVIEW = null;
+    try {
+      var pv = sessionStorage.getItem(PREVIEW_KEY);
+      if (pv && REAL_ME.role === "admin") PREVIEW = pv;
+    } catch (e) {}
     return { ok: true, status: 200, data: ME };
   }
 
   // ---- Edge Function (팀장 전용 구성원 관리)
   async function adminInvoke(payload) {
+    if (PREVIEW) return { ok: false, status: 403, message: "팀원 화면 미리보기 중에는 변경할 수 없습니다." };
     var sess = await sb.auth.getSession();
     var token = sess && sess.data && sess.data.session ? sess.data.session.access_token : "";
     if (!token) return { ok: false, status: 401, message: "로그인이 필요합니다." };
@@ -2035,6 +2358,7 @@
         if (dup) return { ok: false, status: 409, code: "duplicate", message: "같은 제목의 업무가 이미 있습니다 (첫 요청만 등록 설정)." };
       }
     }
+    if (!canAssignBoard()) assignee = ME.name || "";
     if (!assignee) assignee = ME.name || "";
     var newId = "t" + randHex(10);
     var site = String(body.site || "공통").trim().slice(0, 20);
@@ -2092,7 +2416,7 @@
     var cur = curRes.data;
     if (!cur) return { ok: false, status: 404, message: "업무를 찾을 수 없습니다." };
     if (!canEditTask(cur)) return deny("이 업무를 수정할 권한이 없습니다.");
-    if (!ME.can_edit && body.assignee !== undefined && body.assignee !== null && body.assignee !== cur.assignee) {
+    if (body.assignee !== undefined && body.assignee !== null && body.assignee !== cur.assignee && !canAssignBoard()) {
       return deny("담당자를 바꿀 권한이 없습니다.");
     }
     var upd = {};
@@ -2477,7 +2801,7 @@
     var lid = "l" + randHex(10);
     var ins = await sb.from("leaves").insert({
       id: lid, member: member, date: date, kind: kind, hours: LEAVE_HOURS[kind],
-      reason: String(body.reason || "").slice(0, 300), handover: handover, created: todayISO(), source: "board"
+      reason: String(body.reason || "").trim().slice(0, 300) || "개인사유", handover: handover, created: todayISO(), source: "board"
     });
     if (ins.error) throw ins.error;
     return { ok: true, status: 200, data: { id: lid, leaves: await fetchLeaves() } };
@@ -2596,6 +2920,16 @@
     }
     return { ok: true, status: 200, data: { rules: await fetchRules() } };
   }
+  async function apiUiSave(body) {
+    if (!isAdmin()) return deny("화면 표시 설정은 팀장만 바꿀 수 있습니다.");
+    body = body || {};
+    var clean = { tabs: {}, features: {} };
+    ["dashboard", "board", "leave", "notice"].forEach(function (k) { clean.tabs[k] = !(body.tabs && body.tabs[k] === false); });
+    ["briefing", "alerts", "stage_dist", "leave_mail"].forEach(function (k) { clean.features[k] = !(body.features && body.features[k] === false); });
+    await putSetting("ui_config", clean);
+    if (D && D.settings) D.settings.ui_config = clean;
+    return { ok: true, status: 200, data: { ui_config: clean } };
+  }
   async function apiOwnerSettings(body) {
     if (!isAdmin()) return deny("프로그램 설정은 팀장만 할 수 있습니다.");
     body = body || {};
@@ -2673,6 +3007,7 @@
   function api(method, path, body) {
     var p = String(path || "").replace(/^api\//, "");
     var m = String(method || "GET").toUpperCase();
+    if (PREVIEW && m !== "GET") return Promise.resolve({ ok: false, status: 403, message: "팀원 화면 미리보기 중에는 변경할 수 없습니다. 팀장 화면으로 돌아가 주세요." });
     var job = null, mm;
     if (m === "GET" && p === "load") job = apiLoad();
     else if (m === "GET" && p === "session") job = apiSession();
@@ -2709,6 +3044,7 @@
     else if (m === "PATCH" && (mm = /^rules\/([^/]+)$/.exec(p))) job = apiRuleUpdate(decodeURIComponent(mm[1]), body);
     else if (m === "DELETE" && (mm = /^rules\/([^/]+)$/.exec(p))) job = apiRuleDelete(decodeURIComponent(mm[1]));
     else if (m === "POST" && p === "owner/settings") job = apiOwnerSettings(body);
+    else if (m === "POST" && p === "settings/ui") job = apiUiSave(body);
     else if (m === "POST" && p === "name-tags") job = apiTagSave(null, body);
     else if (m === "PATCH" && (mm = /^name-tags\/([^/]+)$/.exec(p))) job = apiTagSave(decodeURIComponent(mm[1]), body);
     else if (m === "DELETE" && (mm = /^name-tags\/([^/]+)$/.exec(p))) job = apiTagDelete(decodeURIComponent(mm[1]));
@@ -2723,7 +3059,7 @@
 
   function refresh() {
     return api("GET", "api/load").then(function (r) {
-      if (r.ok && r.data) { D = r.data; if (ME && D.members) { D.members.forEach(function (m) { if (m.name === ME.name) { ME.avatar_url = m.avatar_url; ME.status_msg = m.status_msg; ME.main_sites = m.main_sites; ME.phone_ext = m.phone_ext; } }); } render(); }
+      if (r.ok && r.data) { D = r.data; applyPreview(); if (ME && D.members) { D.members.forEach(function (m) { if (m.name === ME.name) { ME.avatar_url = m.avatar_url; ME.status_msg = m.status_msg; ME.main_sites = m.main_sites; ME.phone_ext = m.phone_ext; } }); } render(); }
       return r;
     });
   }
@@ -2974,7 +3310,46 @@
     });
   }
 
+  // 팀장 전용 "팀원 화면 미리보기" — 한 번 누르면 테스트팀원 화면, 다시 누르면 팀장 화면
+  function ensurePreviewUI() {
+    var top = document.querySelector(".topright");
+    if (!top) return;
+    var box = document.getElementById("previewBox");
+    if (!previewAllowed()) {
+      if (box && box.parentNode) box.parentNode.removeChild(box);
+      return;
+    }
+    if (!box) {
+      box = h("div", { class: "previewbox", id: "previewBox" });
+      var who = document.getElementById("whoBadge");
+      if (who && who.parentNode === top) top.insertBefore(box, who);
+      else top.appendChild(box);
+    }
+    clear(box);
+    var targets = previewTargets();
+    var cur = PREVIEW || "";
+    var defName = targets.length ? targets[0].name : "테스트팀원";
+    box.appendChild(h("button", { type: "button", class: "pv-btn" + (PREVIEW ? " on" : ""), id: "previewToggleBtn",
+      "aria-pressed": PREVIEW ? "true" : "false",
+      title: PREVIEW ? "팀장 화면으로 돌아가기" : defName + " 화면으로 한 번에 미리보기",
+      onclick: function () { if (PREVIEW) setPreview(null); else setPreview(defName); } },
+      h("span", { class: "pv-long", text: PREVIEW ? "👀 미리보기 종료" : "👀 팀원 화면 미리보기" }),
+      h("span", { class: "pv-short", text: PREVIEW ? "👀 종료" : "👀 미리보기" })));
+    var sel = h("select", { class: "pv-sel", id: "previewSelect", "aria-label": "미리보기할 팀원 선택",
+      onchange: function (e) { setPreview(e.target.value || null); } });
+    sel.appendChild(h("option", { value: "" }, "팀장 화면"));
+    targets.forEach(function (m) {
+      var o = h("option", { value: m.name }, m.name + (TEST_MEMBER_RE.test(m.name) ? " (기본)" : ""));
+      if (cur === m.name) o.selected = true;
+      sel.appendChild(o);
+    });
+    if (!cur) sel.value = "";
+    box.appendChild(sel);
+  }
+
   // ================================================================ shell
+  function openMeSpace() { view = "me"; render(); window.scrollTo(0, 0); }
+
   function render() {
     if (!D || !ME) return;
     var badge = document.getElementById("whoBadge");
@@ -2982,21 +3357,61 @@
     clear(badge);
     addKid(badge, avatarNode(ME.name, "xs"));
     badge.appendChild(h("span", { class: "who-name", text: ME.name }));
-    badge.setAttribute("title", ME.name || "");
+    badge.setAttribute("title", "내 공간 열기");
+    badge.setAttribute("role", "button");
+    badge.setAttribute("tabindex", "0");
+    badge.setAttribute("aria-label", ME.name + " · 내 공간 열기");
+    if (view === "me") badge.classList.add("active"); else badge.classList.remove("active");
+    badge.onclick = openMeSpace;
+    badge.onkeydown = function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openMeSpace(); } };
     document.getElementById("dateChip").textContent = dateLabel(TODAY);
     ensureViewSwitch();
+    ensurePreviewUI();
     applyViewMode();
     renderTabs();
     renderView();
   }
 
+  // 내 공간은 GNB 에서 빼고(상단 이름 클릭으로 열기), 메일 규칙은 팀장 [설정] 안으로 이동
   function tabList() {
-    var list = [["dashboard", "상황판"], ["board", "업무 보드"], ["me", "내 공간"], ["leave", "휴가"], ["notice", "공지·문서"], ["mail", "메일 규칙"]];
+    var uc = uiConfig();
+    var list = [];
+    if (uc.tabs.dashboard) list.push(["dashboard", "상황판"]);
+    if (uc.tabs.board) list.push(["board", "업무 보드"]);
+    if (uc.tabs.leave) list.push(["leave", "휴가"]);
+    if (uc.tabs.notice) list.push(["notice", "공지·문서"]);
     if (isAdmin()) {
       list.push(["admin", "팀구성원"]);
       list.push(["settings", "설정"]);
     }
+    if (!list.length) list.push(["dashboard", "상황판"]);
     return list;
+  }
+
+  // GNB 메뉴별 확인 필요 알림 점/배지
+  function navBadgeInfo(key) {
+    if (!D || !ME) return { n: 0, dot: false };
+    var admin = isAdmin();
+    var isMine = function (t) { return admin || (ME && t.assignee === ME.name); };
+    if (key === "dashboard") {
+      var urgent = D.tasks.filter(function (t) {
+        if (!isMine(t) || taskIsDone(t) || t.hold) return false;
+        if (taskOverdue(t) || t.due === TODAY || taskIssueSignal(t)) return true;
+        var d = dueDiff(t); return d !== null && d >= 1 && d <= 3;
+      }).length;
+      var alerts = alertHiddenToday() ? [] : alertItems().filter(function (it) { return alertHiddenKeys().indexOf(it.key) < 0; }).slice(0, 3);
+      if (urgent > 0) return { n: urgent, dot: true };
+      return { n: 0, dot: alerts.length > 0 };
+    }
+    if (key === "board") {
+      var n = D.tasks.filter(function (t) { return isMine(t) && !taskIsDone(t) && !t.hold && (taskOverdue(t) || t.due === TODAY); }).length;
+      return { n: n, dot: n > 0 };
+    }
+    if (key === "notice") {
+      var p = D.notices.filter(function (x) { return x.pinned; }).length;
+      return { n: p, dot: p > 0 };
+    }
+    return { n: 0, dot: false };
   }
 
   function renderTabs() {
@@ -3004,14 +3419,18 @@
     var list = tabList();
     var found = false;
     list.forEach(function (t) { if (t[0] === view) found = true; });
-    if (!found) view = "dashboard";
+    if (!found && view !== "me") view = list[0][0];
     clear(nav);
     list.forEach(function (t) {
-      nav.appendChild(h("button", {
+      var bi = navBadgeInfo(t[0]);
+      var btn = h("button", {
         class: "navbtn", role: "tab", "aria-controls": "view",
         "aria-selected": view === t[0] ? "true" : "false",
         onclick: function () { view = t[0]; render(); window.scrollTo(0, 0); }
-      }, t[1]));
+      }, h("span", { class: "nav-lbl", text: t[1] }));
+      if (bi.n > 0) btn.appendChild(h("span", { class: "navdot", "data-badge": t[0], title: "확인 필요 " + bi.n + "건", text: bi.n > 99 ? "99+" : String(bi.n) }));
+      else if (bi.dot) btn.appendChild(h("span", { class: "navdot plain", "data-badge": t[0], title: "새 알림 있음" }));
+      nav.appendChild(btn);
     });
     var selBtn = nav.querySelector ? nav.querySelector('.navbtn[aria-selected="true"]') : null;
     if (selBtn && nav.scrollWidth > nav.clientWidth) {
@@ -3022,10 +3441,17 @@
   function renderView() {
     var root = document.getElementById("view");
     clear(root);
+    if (PREVIEW && previewAllowed()) {
+      root.appendChild(h("div", { class: "preview-banner", id: "previewBanner", role: "status" },
+        h("span", { class: "pv-ic", "aria-hidden": "true", text: "👀" }),
+        h("span", { class: "pv-txt" }, "팀원 화면 미리보기 중 · ", h("b", { text: (ME && ME.name) || "" }), " 님 화면 (보기 전용)"),
+        h("button", { type: "button", class: "pv-exit", id: "previewExitBtn", onclick: exitPreview }, "팀장 화면으로 돌아가기")
+      ));
+    }
+    renderTabs(); // GNB 알림 배지·선택 상태를 화면과 함께 항상 최신으로 갱신
     if (view === "dashboard") return viewDashboard(root);
     if (view === "leave") return viewLeave(root);
     if (view === "notice") return viewNotice(root);
-    if (view === "mail") return viewMail(root);
     if (view === "me") return viewMe(root);
     if (view === "admin") return viewAdmin(root);
     if (view === "settings") return viewSettings(root);
@@ -3033,12 +3459,16 @@
   }
 
   // ================================================================ board
+  function scopedTasks() {
+    if (F.scope === "mine") return D.tasks.filter(function (t) { return ME && t.assignee === ME.name; });
+    return D.tasks;
+  }
   function filteredTasks() {
     var q = F.q.trim().toLowerCase();
-    var out = D.tasks.filter(function (t) {
+    var out = scopedTasks().filter(function (t) {
       if (F.stage !== "all" && String(t.stage) !== F.stage) return false;
       if (F.cat !== "all" && t.category !== F.cat) return false;
-      if (F.who !== "all" && t.assignee !== F.who) return false;
+      if (F.scope !== "mine" && F.who !== "all" && t.assignee !== F.who) return false;
       if (F.site !== "all" && t.site !== F.site) return false;
       if (!inStatus(t, F.status)) return false;
       if (q && (t.title || "").toLowerCase().indexOf(q) < 0 && (t.assignee || "").toLowerCase().indexOf(q) < 0) return false;
@@ -3047,7 +3477,7 @@
     if (F.sort === "urgent") return sortByUrgency(out);
     return out;
   }
-  function countBy(pred) { return D.tasks.filter(pred).length; }
+  function countBy(pred) { return scopedTasks().filter(pred).length; }
   function taskStart(t) {
     if (t.draft_start_date) return t.draft_start_date;
     var best = null;
@@ -3132,7 +3562,7 @@
   function alertItems() {
     var items = [];
     (D.top_alerts || []).filter(function (a) { return a.active; }).sort(function (a, b) { return (a.level === "urgent" ? 0 : 1) - (b.level === "urgent" ? 0 : 1); }).forEach(function (a) {
-      items.push({ key: "alert:" + a.id, cls: a.level === "urgent" ? "urgent" : "notice", tag: a.level === "urgent" ? "긴급" : "알림", msg: a.message });
+      items.push({ key: "alert:" + a.id, cls: a.level === "urgent" ? "urgent" : "notice", tag: a.level === "urgent" ? "중요" : "알림", msg: a.message });
     });
     D.notices.filter(function (n) { return n.pinned; }).forEach(function (n) {
       items.push({ key: "notice:" + n.id, cls: "notice", tag: "필독", msg: n.title, actLabel: "공지 보기", act: function () { view = "notice"; render(); window.scrollTo(0, 0); } });
@@ -3183,20 +3613,25 @@
 
   function tsChip(label, n, cls, status) {
     return h("button", { type: "button", class: "ts-chip " + cls + (n ? " on" : ""), "data-status": status,
-      onclick: function () { F.status = status; F.stage = "all"; F.cat = "all"; F.site = "all"; F.q = ""; if (!isAdmin()) F.who = ME.name; view = "board"; render(); window.scrollTo(0, 0); } },
+      onclick: function () { F.status = status; F.stage = "all"; F.cat = "all"; F.site = "all"; F.q = ""; F.who = "all"; F.scope = isAdmin() ? "all" : "mine"; view = "board"; render(); window.scrollTo(0, 0); } },
       label + " ", h("b", { text: String(n) }), "건");
   }
-  function todayStrip() {
-    var overdue = countBy(taskOverdue);
-    var dueToday = countBy(function (t) { return !taskIsDone(t) && !t.hold && t.due === TODAY; });
-    var issue = countBy(function (t) { return !taskIsDone(t) && !t.hold && t.delay_kind === "issue"; });
-    var ext = countBy(function (t) { return !taskIsDone(t) && !t.hold && t.delay_kind === "external"; });
-    var hold = countBy(function (t) { return !!t.hold && !taskIsDone(t); });
-    var issueAll = countBy(taskIssueSignal);
-    var dueSoon = countBy(taskDueSoon);
-    var upcoming = countBy(function (t) { var d = dueDiff(t); return !taskIsDone(t) && !t.hold && d !== null && d >= 1 && d <= 3; });
-    var prog = overallProgress();
-    var urgent = countBy(function (t) {
+  function scopedDashTasks() {
+    if (isAdmin()) return D.tasks;
+    var n = ME && ME.name;
+    return D.tasks.filter(function (t) { return t.assignee === n; });
+  }
+  // 오늘 챙길 일: 0건 칩은 숨기고, 원형 차트 없이 한 줄 요약만
+  function todayStrip(tasks) {
+    tasks = tasks || D.tasks;
+    function cnt(pred) { return tasks.filter(pred).length; }
+    var overdue = cnt(taskOverdue);
+    var dueToday = cnt(function (t) { return !taskIsDone(t) && !t.hold && t.due === TODAY; });
+    var issueAll = cnt(taskIssueSignal);
+    var ext = cnt(function (t) { return !taskIsDone(t) && !t.hold && t.delay_kind === "external"; });
+    var dueSoon = cnt(function (t) { if (taskIsDone(t) || t.hold) return false; var d = dueDiff(t); return d !== null && d >= 1 && d <= 3; });
+    var hold = cnt(function (t) { return !!t.hold && !taskIsDone(t); });
+    var urgent = cnt(function (t) {
       if (taskOverdue(t) || taskIssueSignal(t)) return true;
       if (taskIsDone(t) || t.hold) return false;
       if (t.due === TODAY) return true;
@@ -3204,31 +3639,92 @@
       return d !== null && d >= 1 && d <= 3;
     });
     var clear = urgent === 0;
+    var defs = [
+      ["지연", overdue, "late", "due"],
+      ["오늘 마감", dueToday, "due", "due"],
+      ["이슈", issueAll, "issue", "issue"],
+      ["타 파트 자료 대기", ext, "wait", "issue"],
+      ["마감 임박", dueSoon, "soon", "due"],
+      ["보류", hold, "hold", "hold"]
+    ].filter(function (x) { return x[1] > 0; });
     var main = h("div", { class: "ts-main" },
       h("div", { class: "ts-row1" },
         h("span", { class: "ts-ic" + (clear ? " ok" : ""), html: clear ? ICON.done : ICON.alert }),
-        h("div", { style: "min-width:0" },
-          h("div", { class: "ts-title" + (clear ? " ok" : ""), id: "todayStripTitle", text: clear ? "오늘 챙길 일 끝! 순조로워요 ✨" : "오늘 챙길 일 " + urgent + "건" }),
-          h("div", { class: "ts-sub", text: clear ? "지연·오늘 마감·이슈 업무가 없습니다. 지금 흐름 그대로 좋아요." : "지연·오늘 마감·이슈·마감 임박을 먼저 챙겨 주세요." })
+        h("div", { style: "min-width:0;display:flex;align-items:center;gap:10px;flex-wrap:wrap" },
+          h("div", { class: "ts-title" + (clear ? " ok" : ""), id: "todayStripTitle", text: clear ? "오늘 챙길 일 없음 ✨" : "오늘 챙길 일 " + urgent + "건" }),
+          h("div", { class: "ts-sub", style: "margin:0", text: clear ? "지연·오늘 마감·이슈 업무가 없습니다." : "지연·오늘 마감·이슈·마감 임박을 먼저 챙겨 주세요." })
         )
-      ),
-      h("div", { class: "ts-chips" },
-        tsChip("지연", overdue, "late", "due"),
-        tsChip("오늘 마감", dueToday, "due", "due"),
-        tsChip("이슈", issueAll, "issue", "issue"),
-        tsChip("타 파트 자료 대기", ext, "wait", "issue"),
-        tsChip("마감 임박", dueSoon, "soon", "due"),
-        tsChip("보류", hold, "hold", "hold")
       )
     );
-    var right = h("div", { class: "ts-progress", id: "overallProgress", "data-pct": String(prog.pct) },
-      ringSvg(prog.pct, "#7C5CFA"),
-      h("div", { style: "min-width:0" },
-        h("div", { class: "ts-p-label", text: "전체 진척률" }),
-        h("div", { class: "ts-p-sub", text: prog.done + " / " + prog.total + "건 완료" })
+    if (defs.length) {
+      var chips = h("div", { class: "ts-chips" });
+      defs.forEach(function (x) { chips.appendChild(tsChip(x[0], x[1], x[2], x[3])); });
+      main.appendChild(chips);
+    }
+    return h("section", { class: "today-strip" + (clear ? " clear" : ""), id: "todayStrip", "aria-label": "오늘 챙길 일 요약" }, main);
+  }
+
+  // KPI 카드·원형 차트를 하나로 합친 슬림 한 줄 요약
+  function dashSummary(tasks) {
+    tasks = tasks || D.tasks;
+    var total = tasks.length;
+    var done = tasks.filter(taskIsDone).length;
+    var open = total - done;
+    var overdue = tasks.filter(taskOverdue).length;
+    var holdCnt = tasks.filter(function (t) { return !!t.hold && !taskIsDone(t); }).length;
+    var pct = total ? Math.round(done / total * 100) : 0;
+    var items = [
+      ["전체", total + "건", "tot"],
+      ["진행 중", open + "건", "open"],
+      ["완료", done + "건", "done"],
+      ["완료율", pct + "%", "pct"],
+      ["지연", overdue + "건", "late"]
+    ];
+    if (holdCnt > 0) items.push(["보류", holdCnt + "건", "hold"]);
+    var row = h("section", { class: "dash-summary", id: "dashSummary", "aria-label": "업무 요약" });
+    items.forEach(function (it) {
+      row.appendChild(h("div", { class: "ds-item " + it[2] },
+        h("span", { class: "ds-k", text: it[0] }),
+        h("b", { class: "ds-v", text: it[1] })
+      ));
+    });
+    return row;
+  }
+
+  // 팀장 전용: 팀원별 현황 (진행 중·지연·이번 주 마감·완료·잔여 연차)
+  function memberStatusCard() {
+    var members = D.members.filter(function (m) { return m.can_view && !TEST_MEMBER_RE.test(m.name || ""); });
+    var wr = weekRange();
+    var box = h("section", { class: "card-box dash-members", id: "memberStatus", "aria-label": "팀원별 현황" },
+      h("div", { class: "dm-head" },
+        h("b", { class: "dm-title", text: "팀원별 현황" }),
+        h("span", { class: "tiny muted", text: "이름을 누르면 그 팀원의 업무만 보드에서 봅니다" })
       )
     );
-    return h("section", { class: "today-strip" + (clear ? " clear" : ""), id: "todayStrip", "aria-label": "오늘 챙길 일 요약" }, main, right);
+    box.appendChild(h("div", { class: "dm-row dm-h" },
+      h("span", { class: "dm-name", text: "팀원" }),
+      h("span", { text: "진행 중" }), h("span", { text: "지연" }), h("span", { text: "이번 주 마감" }),
+      h("span", { text: "완료" }), h("span", { text: "잔여 연차" })
+    ));
+    members.forEach(function (m) {
+      var mine = D.tasks.filter(function (t) { return t.assignee === m.name; });
+      var open = mine.filter(function (t) { return !taskIsDone(t); });
+      var late = mine.filter(taskOverdue).length;
+      var weekDue = open.filter(function (t) { return t.due && t.due >= wr.start && t.due <= wr.end && !t.hold; }).length;
+      var done = mine.filter(taskIsDone).length;
+      var u = leaveUse(m);
+      box.appendChild(h("button", { type: "button", class: "dm-row", "data-member": m.name,
+        title: m.name + " 업무만 보드에서 보기",
+        onclick: function () { F.who = m.name; F.scope = "all"; F.status = "all"; F.stage = "all"; F.cat = "all"; F.site = "all"; F.q = ""; view = "board"; render(); window.scrollTo(0, 0); } },
+        h("span", { class: "dm-name" }, avatarNode(m.name, "xs"), h("b", { text: m.name })),
+        h("span", { class: "dm-n" + (open.length ? "" : " zero"), text: open.length + "건" }),
+        h("span", { class: "dm-n" + (late ? " late" : " zero"), text: late + "건" }),
+        h("span", { class: "dm-n" + (weekDue ? " due" : " zero"), text: weekDue + "건" }),
+        h("span", { class: "dm-n" + (done ? "" : " zero"), text: done + "건" }),
+        h("span", { class: "dm-leave", text: "잔여 " + dayStr(u.remain) + "일 / " + dayStr(u.total) + "일" })
+      ));
+    });
+    return box;
   }
 
   function boardStats() {
@@ -3245,26 +3741,28 @@
     };
   }
 
-  function stageDistCard() {
+  function stageDistCard(tasks) {
+    tasks = tasks || D.tasks;
+    function cnt(pred) { return tasks.filter(pred).length; }
     var defs = stageDefsList();
-    var total = D.tasks.length;
+    var total = tasks.length;
     var denom = Math.max(1, total);
     var card = h("section", { class: "card-box stage-dist", id: "stageDist", "aria-label": "단계별 업무 분포" },
       h("div", { class: "sd-head" },
         h("b", { class: "sd-title", text: "단계별 업무 분포" }),
-        h("span", { class: "tiny muted", text: "전체 " + total + "건" })
+        h("span", { class: "tiny muted", text: (isAdmin() ? "전체 " : "내 업무 ") + total + "건" })
       )
     );
-    var stack = h("div", { class: "sd-stack", role: "img", "aria-label": defs.map(function (d) { return d.name + " " + countBy(function (t) { return t.stage === d.idx; }) + "건"; }).join(", ") });
+    var stack = h("div", { class: "sd-stack", role: "img", "aria-label": defs.map(function (d) { return d.name + " " + cnt(function (t) { return t.stage === d.idx; }) + "건"; }).join(", ") });
     defs.forEach(function (d) {
-      var n = countBy(function (t) { return t.stage === d.idx; });
+      var n = cnt(function (t) { return t.stage === d.idx; });
       if (!n) return;
       stack.appendChild(h("span", { class: "sd-seg", style: "width:" + (n / denom * 100).toFixed(2) + "%;background:" + d.color, title: d.name + " " + n + "건" }));
     });
     card.appendChild(stack);
     var grid = h("div", { class: "sd-grid" });
     defs.forEach(function (d) {
-      var n = countBy(function (t) { return t.stage === d.idx; });
+      var n = cnt(function (t) { return t.stage === d.idx; });
       grid.appendChild(h("div", { class: "sd-item", "data-stage": String(d.idx) },
         h("span", { class: "sd-dot", style: "background:" + d.color }),
         h("span", { class: "sd-name", text: d.name }),
@@ -3385,7 +3883,7 @@
     card.appendChild(answer);
     var goBoard = function (status) {
       F.status = status; F.stage = "all"; F.cat = "all"; F.site = "all"; F.q = "";
-      F.who = st.admin ? "all" : ME.name;
+      F.who = "all"; F.scope = st.admin ? "all" : "mine";
       view = "board"; render(); window.scrollTo(0, 0);
     };
     card.appendChild(h("div", { class: "brief-actions" },
@@ -3408,11 +3906,16 @@
   }
 
   function viewDashboard(root) {
-    var s = boardStats();
+    var admin = isAdmin();
+    var tasks = scopedDashTasks();
+    var total = tasks.length, done = tasks.filter(taskIsDone).length, open = total - done;
+    var overdue = tasks.filter(taskOverdue).length;
+    var dueToday = tasks.filter(function (t) { return t.due === TODAY && !taskIsDone(t) && !t.hold; }).length;
+    var dueWeek = tasks.filter(function (t) { if (!t.due || taskIsDone(t) || t.hold) return false; var diff = dueDiff(t); return diff !== null && diff >= 0 && diff <= 7; }).length;
     root.appendChild(h("section", { class: "hero" },
       h("div", { class: "grow" },
         h("h1", { text: "안녕하세요" + (ME.name ? ", " + ME.name + "님" : "") + " 👋" }),
-        h("p", { class: "hero-sub", text: dateLabel(TODAY) + " · 오늘 마감 " + s.dueToday + "건 · 지연 " + s.overdue + "건 · 이번 주 마감 " + s.dueWeek + "건" })
+        h("p", { class: "hero-sub", text: dateLabel(TODAY) + " · " + (admin ? "팀 전체" : "내 업무") + " · 오늘 마감 " + dueToday + "건 · 지연 " + overdue + "건 · 이번 주 마감 " + dueWeek + "건" })
       ),
       h("div", { class: "hero-act" },
         canWriteBoard()
@@ -3420,33 +3923,19 @@
           : null
       )
     ));
-    var ab = alertBanner();
-    if (ab) root.appendChild(ab);
-
-    root.appendChild(briefingCard());
-    root.appendChild(todayStrip());
-
-    var total = s.total, done = s.done, open = s.open, overdue = s.overdue;
-    var monthPrefix = TODAY.slice(0, 7);
-    var dueMonth = countBy(function (t) { return (t.due || "").slice(0, 7) === monthPrefix && !taskIsDone(t) && !t.hold; });
-    var pctDone = total ? Math.round(done / total * 100) : 0;
-    var pctOver = total ? Math.round(overdue / total * 100) : 0;
-    var holdCnt = countBy(function (t) { return !!t.hold && !taskIsDone(t); });
-    var extCnt = countBy(function (t) { return !taskIsDone(t) && !t.hold && t.delay_kind === "external"; });
-    var stageCountSub = stageDefsList().filter(function (d) { return !d.is_done; })
-      .map(function (d) { return d.name + " " + countBy(function (t) { return t.stage === d.idx; }); }).join(" · ");
-
-    root.appendChild(h("section", { class: "kpis", "aria-label": "업무 요약" },
-      kpiCard({ icon: "folder", color: "blue", label: "전체 업무", value: total, unit: "건", sub: "이번 달 마감 " + dueMonth + "건 대기" }),
-      kpiCard({ icon: "clock", color: "amber", label: "진행 중", value: open, unit: "건", sub: stageCountSub }),
-      kpiCard({ icon: "done", color: "green", label: "완료", value: done, unit: "건", sub: "완료율 " + pctDone + "%", ring: pctDone, ringColor: "#10B981" }),
-      kpiCard({ icon: "alert", color: overdue ? "red" : "violet", label: "지연 업무", value: overdue, unit: "건", sub: overdue ? ("마감 지난 진행 업무" + (holdCnt ? " · 보류 " + holdCnt + "건" : "") + (extCnt ? " · 자료 대기 " + extCnt + "건" : "")) : ("지연 없음 — 모든 일정 정상" + (holdCnt ? " · 보류 " + holdCnt + "건" : "")), ring: pctOver, ringColor: overdue ? "#EF4444" : "#8B5CF6" })
-    ));
-    root.appendChild(stageDistCard());
+    if (featureOn("alerts")) {
+      var ab = alertBanner();
+      if (ab) root.appendChild(ab);
+    }
+    if (featureOn("briefing")) root.appendChild(briefingCard());
+    root.appendChild(todayStrip(tasks));
+    root.appendChild(dashSummary(tasks));
+    if (admin) root.appendChild(memberStatusCard());
+    if (featureOn("stage_dist")) root.appendChild(stageDistCard(tasks));
   }
 
   function viewBoard(root) {
-    var total = D.tasks.length;
+    var total = scopedTasks().length;
     root.appendChild(h("section", { class: "page-head" },
       h("div", { class: "grow" },
         h("h2", { class: "page", text: "업무 보드" }),
@@ -3457,9 +3946,6 @@
         : null
     ));
 
-    var ab = alertBanner();
-    if (ab) root.appendChild(ab);
-
     var views = [["cards", "카드형", "cards"], ["list", "리스트형", "list"], ["calendar", "캘린더·휴가", "cal"]];
     var bigseg = h("div", { class: "segbig", role: "tablist", "aria-label": "업무 보기 방식" });
     views.forEach(function (m) {
@@ -3468,7 +3954,14 @@
         onclick: function () { VIEWMODE = m[0]; renderView(); }
       }, h("span", { html: ICON[m[2]], style: "display:inline-flex;width:16px;height:16px" }), m[1]));
     });
-    root.appendChild(h("section", { class: "viewhead" }, bigseg,
+    // 전체 업무 / 내게 지정된 업무만 토글
+    var scopeSeg = h("div", { class: "scopetoggle", id: "scopeToggle", role: "group", "aria-label": "업무 범위" },
+      h("button", { type: "button", "data-scope": "all", "aria-pressed": F.scope !== "mine" ? "true" : "false",
+        onclick: function () { F.scope = "all"; renderView(); } }, "전체 업무"),
+      h("button", { type: "button", "data-scope": "mine", "aria-pressed": F.scope === "mine" ? "true" : "false",
+        onclick: function () { F.scope = "mine"; renderView(); } }, "내게 지정된 업무만")
+    );
+    root.appendChild(h("section", { class: "viewhead" }, bigseg, scopeSeg,
       h("div", { class: "seg-meta" }, "총 ", h("b", { text: String(total) }), "건"))
     );
 
@@ -3491,7 +3984,7 @@
     });
 
     // --- 단계 칩 (편집 가능한 진행단계 기준)
-    var stageChips = h("div", { class: "fchips", role: "group", "aria-label": "단계 필터" });
+    var stageChips = h("div", { class: "fchips stagechips", role: "group", "aria-label": "단계 필터" });
     stageChips.appendChild(h("button", {
       class: "fchip", "aria-pressed": F.stage === "all" ? "true" : "false",
       onclick: function () { F.stage = "all"; renderView(); }
@@ -3535,7 +4028,7 @@
     root.appendChild(h("section", { class: "filterbar" },
       h("div", { class: "qrow" }, statusChips),
       stageChips,
-      h("div", { class: "frow" }, who, site, catSel, sortSel,
+      h("div", { class: "frow" }, F.scope === "mine" ? null : who, site, catSel, sortSel,
         h("div", { class: "searchbox" }, h("span", { html: ICON.search, style: "display:contents" }), search))
     ));
 
@@ -3580,13 +4073,17 @@
     return box;
   }
 
-  // ---- 카드형 (단계별 칸반 · 단계 칸은 배경/선 없이 열린 공간, 카드만 또렷하게)
+  // ---- 카드형 (단계별 칸반 · 드래그 앤 드롭 + 빠른 단계 선택으로 이동)
   function cardView(list) {
-    var board = h("div", { class: "board" });
+    var board = h("div", { class: "board", id: "kanbanBoard" });
     board.style.gridTemplateColumns = "repeat(" + Math.max(1, stageDefsList().length) + ",minmax(0,1fr))";
     stageDefsList().forEach(function (d) {
       var ts = list.filter(function (t) { return t.stage === d.idx; });
-      var col = h("section", { class: "col " + stageClass(d.idx), "data-stage": String(d.idx), style: stageCss(d.idx) },
+      var col;
+      col = h("section", { class: "col " + stageClass(d.idx), "data-stage": String(d.idx), style: stageCss(d.idx),
+        ondragover: function (e) { if (!DRAG_TASK) return; e.preventDefault(); try { e.dataTransfer.dropEffect = "move"; } catch (x) {} col.classList.add("drag-over"); },
+        ondragleave: function (e) { if (!e.relatedTarget || !col.contains(e.relatedTarget)) col.classList.remove("drag-over"); },
+        ondrop: function (e) { e.preventDefault(); col.classList.remove("drag-over"); var id = (e.dataTransfer && e.dataTransfer.getData("text/plain")) || DRAG_TASK; var tk = taskById(id); DRAG_TASK = null; if (tk && Number(tk.stage) !== d.idx) moveTaskToStage(tk, d.idx); } },
         h("div", { class: "col-h" },
           h("div", { style: "min-width:0" },
             h("div", { class: "col-t" }, h("span", { class: "col-dot", style: "display:inline-block;vertical-align:1px;margin-right:7px" }), d.name),
@@ -3607,6 +4104,18 @@
     return board;
   }
 
+  function moveTaskToStage(t, stage) {
+    stage = parseInt(stage, 10);
+    if (!t || isNaN(stage) || !stageDef(stage) || stage === Number(t.stage)) return;
+    api("POST", "api/tasks/" + encodeURIComponent(t.id) + "/stage", { stage: stage }).then(function (r) {
+      if (!r.ok) return toast(r.message);
+      D.tasks = D.tasks.map(function (x) { return x.id === t.id ? r.data.task : x; });
+      JUST_MOVED = t.id;
+      toast(stageLabel(r.data.from_stage) + " → " + stageLabel(r.data.to_stage) + " 단계로 이동했습니다");
+      renderView();
+    });
+  }
+
   function taskCard(t) {
     var dur = totalDays(t);
     var editable = canEditTask(t);
@@ -3615,7 +4124,21 @@
     var sig = taskIssue(t) || t.delay_kind === "issue";
     var cls = "tcard " + stageClass(t.stage) + (t.hold ? " holdcard" : "") + (JUST_MOVED === t.id ? " card-anim" : "");
     if (JUST_MOVED === t.id) setTimeout(function () { JUST_MOVED = null; }, 600);
+    // 단계 빠른 선택 (편집 가능한 카드만)
+    var stageSel = editable ? h("select", { class: "card-stage-sel", "aria-label": "단계 이동", title: "단계를 고르면 바로 이동합니다",
+      onclick: function (e) { e.stopPropagation(); },
+      onmousedown: function (e) { e.stopPropagation(); },
+      onchange: function (e) { e.stopPropagation(); moveTaskToStage(t, e.target.value); } },
+      stageDefsList().map(function (d) {
+        var o = h("option", { value: String(d.idx) }, d.name);
+        if (Number(t.stage) === d.idx) o.selected = true;
+        return o;
+      })
+    ) : null;
     return h("article", { class: cls, tabindex: "0", "data-task": t.id, style: stageCss(t.stage),
+      draggable: editable ? "true" : null,
+      ondragstart: editable ? function (e) { DRAG_TASK = t.id; try { e.dataTransfer.setData("text/plain", t.id); e.dataTransfer.effectAllowed = "move"; } catch (x) {} e.currentTarget.classList.add("dragging"); e.stopPropagation(); } : null,
+      ondragend: editable ? function (e) { e.currentTarget.classList.remove("dragging"); DRAG_TASK = null; Array.prototype.forEach.call(document.querySelectorAll(".col.drag-over"), function (c) { c.classList.remove("drag-over"); }); } : null,
       onclick: function () { openTask(t.id); },
       onkeydown: function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openTask(t.id); } } },
       h("div", { class: "tcard-top" },
@@ -3647,6 +4170,7 @@
           avatarNode(t.assignee, "xs"),
           t.assignee || "담당 미지정"
         ),
+        stageSel,
         h("span", { class: "dday " + ddayInfo(t).cls, text: ddayInfo(t).txt, title: t.due ? ("완료 예정일 " + t.due) : "완료 예정일 미정" })
       )
     );
@@ -3669,16 +4193,17 @@
     });
   }
 
-  // ---- ClickUp 스타일 리스트형 (단계 아코디언)
+  // ---- ClickUp 스타일 리스트형 (단계 접기/펴기 + 한 줄 컴팩트 정렬)
   function listView(list) {
     var box = h("div", { class: "cup-list", id: "cupList" });
     box.appendChild(h("div", { class: "cup-head" },
       h("span", {}),
       h("span", { text: "업무명" }),
+      h("span", { text: "구분" }),
       h("span", { text: "담당자" }),
-      h("span", { text: "태그" }),
-      h("span", { class: "cup-dates" }, h("span", { text: "시안 시작일" }), h("span", { text: "완료 예정일" })),
-      h("span", { text: "상태" })
+      h("span", { text: "사이트" }),
+      h("span", { text: "시작 ~ 마감" }),
+      h("span", { text: "단계" })
     ));
     stageDefsList().forEach(function (d) {
       var ts = list.filter(function (t) { return t.stage === d.idx; });
@@ -3686,14 +4211,14 @@
       var open = LG_OPEN[d.idx] !== false;
       var grp = h("section", { class: "cup-group " + stageClass(d.idx), "data-stage": String(d.idx), style: stageCss(d.idx) });
       grp.appendChild(h("button", {
-        class: "cup-ghead", type: "button", "aria-expanded": open ? "true" : "false",
+        class: "cup-ghead", type: "button", "aria-expanded": open ? "true" : "false", "data-toggle-stage": String(d.idx),
         onclick: function () { LG_OPEN[d.idx] = !open; renderBoardBody(); }
       },
         h("span", { class: "cup-gdot" }),
         h("span", { class: "cup-gtitle", text: d.name }),
         h("span", { class: "cup-gcount", text: ts.length + "건" }),
         h("span", { class: "cup-gsub", text: d.sub || "" }),
-        h("span", { class: "cup-gtoggle", "aria-hidden": "true", text: open ? "−" : "+" })
+        h("span", { class: "cup-gtoggle", "aria-hidden": "true", text: open ? "▾" : "▸" })
       ));
       if (open) {
         var body = h("div", { class: "cup-gbody" });
@@ -3709,6 +4234,7 @@
     return box;
   }
 
+  // 한 줄 고정 정렬: 체크 · 업무명 · 구분(단독/하위) · 담당자 · 사이트 · 시작~마감 · 단계
   function listRow(t) {
     var editable = canEditTask(t);
     var done = taskIsDone(t);
@@ -3729,42 +4255,25 @@
     } else {
       checkBtn = h("button", { class: "cup-check disabled", type: "button", disabled: true, "aria-label": "체크 권한 없음", html: ICON.check });
     }
-    var subBits = [t.site, catShort(t.category)];
-    if (t.request_dept) subBits.push("요청 " + t.request_dept);
-    if (t.revision_round > 0) subBits.push("수정 " + t.revision_round + "회차");
-    if (t.hold) subBits.push("보류");
-    if (t.delay_kind === "external") subBits.push("자료 대기");
-    if (sig) subBits.push("이슈");
-    var pillEl;
-    if (st.total) {
-      pillEl = h("button", {
-        type: "button", class: "subpill" + (st.done === st.total ? " done" : ""), "data-toggle-sub": t.id,
-        "aria-expanded": SUB_OPEN[t.id] ? "true" : "false",
-        title: "하위업무 " + st.done + "/" + st.total + " 완료 — 눌러서 미리보기",
-        onclick: function (e) { e.stopPropagation(); SUB_OPEN[t.id] = !SUB_OPEN[t.id]; renderBoardBody(); }
-      }, h("span", { class: "subpill-ic", html: ICON.check }), st.done + "/" + st.total);
-    } else {
-      pillEl = h("span", { class: "solopill", title: "하위업무 없이 단독으로 마무리하는 업무" }, "단독");
-    }
+    var pillEl = st.total
+      ? h("span", { class: "subpill" + (st.done === st.total ? " done" : ""), title: "하위업무 " + st.done + "/" + st.total + " 완료" }, h("span", { class: "subpill-ic", html: ICON.check }), st.done + "/" + st.total)
+      : h("span", { class: "solopill", title: "하위업무 없이 단독으로 마무리하는 업무" }, "단독");
+    var di = ddayInfo(t);
+    var flagTxt = (t.hold ? "보류" : "") + (t.hold && (t.delay_kind || sig) ? " · " : "") + (t.delay_kind === "external" ? "자료 대기" : "") + (t.delay_kind === "external" && sig ? " · " : "") + (sig ? "이슈" : "");
     return h("div", { class: "cup-row " + stageClass(t.stage), "data-task": t.id, tabindex: "0", style: stageCss(t.stage),
+      title: t.title + (flagTxt ? " · " + flagTxt : ""),
       onclick: function () { openTask(t.id); },
       onkeydown: function (e) { if (e.key === "Enter") openTask(t.id); } },
       checkBtn,
-      h("div", { class: "cup-title-wrap" },
-        h("div", { class: "cup-title-line" },
-          h("div", { class: "cup-title", text: t.title }),
-          pillEl
-        ),
-        h("div", { class: "cup-sub", text: subBits.join(" · ") }),
-        SUB_OPEN[t.id] ? subtaskPreview(t, 8, true) : null
-      ),
+      h("div", { class: "cup-title-wrap" }, h("span", { class: "cup-title", text: t.title })),
+      h("span", { class: "cup-pillcell" }, pillEl),
       h("span", { class: "cup-who" + (t.assignee ? "" : " unset") },
-        avatarNode(t.assignee, "xs"), t.assignee || "미지정"
-      ),
-      h("div", { class: "cup-tags" }, tagRow(t.tags, true)),
-      h("div", { class: "cup-dates" },
+        avatarNode(t.assignee, "xs"), h("span", { class: "cup-who-name", text: t.assignee || "미지정" })),
+      h("span", { class: "cup-site" }, h("span", { class: "chip line", text: t.site })),
+      h("span", { class: "cup-dates-line" },
         h("span", { class: "cup-date" + (t.draft_start_date ? "" : " empty"), text: t.draft_start_date ? md(t.draft_start_date) : "—" }),
-        h("span", { class: "cup-date" + (ddayInfo(t).cls === "late" ? " late" : (ddayInfo(t).cls === "soon" ? " soon" : "")), text: ddayInfo(t).cls === "none" ? "—" : ddayInfo(t).txt, title: t.due ? ("완료 예정일 " + t.due) : "완료 예정일 미정" })
+        h("span", { class: "cup-dsep", text: "~" }),
+        h("span", { class: "cup-date " + (di.cls === "late" ? "late" : (di.cls === "soon" ? "soon" : (di.cls === "none" ? "empty" : ""))), text: di.cls === "none" ? "—" : di.txt, title: t.due ? ("완료 예정일 " + t.due) : "완료 예정일 미정" })
       ),
       h("span", { class: "cup-stage badge-stage", style: stageCss(t.stage), text: stageLabel(t.stage) })
     );
@@ -4130,9 +4639,10 @@
     var revInput = h("input", { type: "number", id: "taskRevisionInput", min: "0", max: "99", value: String(draft.revision_round || 0), disabled: !editable,
       oninput: function (e) { draft.revision_round = Math.max(0, Math.min(99, parseInt(e.target.value, 10) || 0)); } });
 
-    // 담당자 — 누구에게 맡길까요?
-    var picker = assigneePicker(draft.assignee, function (v) { draft.assignee = v; },
-      { id: "taskAssigneePicker", disabled: !editable || !ME.can_edit });
+    // 담당자 — 누구에게 맡길까요? (업무배정 권한이 있을 때만 표시)
+    var canAssign = canAssignBoard();
+    var picker = canAssign ? assigneePicker(draft.assignee, function (v) { draft.assignee = v; },
+      { id: "taskAssigneePicker", disabled: !editable }) : null;
 
     // 보류 · 딜레이 사유
     var holdCb = h("input", { type: "checkbox", id: "taskHoldToggle", disabled: !editable });
@@ -4237,8 +4747,8 @@
         h("label", { class: "fld grow" }, h("span", { text: "요청 부서" }), deptInput),
         h("label", { class: "fld revfld" }, h("span", { text: "수정 회차" }), h("div", { class: "revwrap" }, revInput, h("span", { class: "tiny muted", text: "회차" })))
       ),
-      h("div", { class: "subhead", text: "누구에게 맡길까요?" + (editable && !ME.can_edit ? " (담당자 변경은 본인만)" : "") }),
-      picker.el,
+      canAssign ? h("div", { class: "subhead", text: "누구에게 맡길까요?" }) : null,
+      canAssign ? picker.el : null,
       h("div", { class: "row" },
         h("label", { class: "fld grow" }, h("span", { text: "시안 시작일" }), draftStartInput),
         h("label", { class: "fld grow" }, h("span", { text: "완료 예정일" }), dueInput)
@@ -4351,7 +4861,7 @@
       box.appendChild(h("div", { class: "row", style: "margin-top:18px;padding:0 2px 10px" },
         h("button", { class: "btn primary grow", id: "taskSaveBtn", onclick: function () {
           var payload = {
-            title: draft.title, site: draft.site, category: draft.category, assignee: editable ? draft.assignee : t.assignee,
+            title: draft.title, site: draft.site, category: draft.category, assignee: (editable && canAssignBoard()) ? draft.assignee : t.assignee,
             priority: draft.priority, draft_start_date: draft.draft_start_date, due: draft.due,
             stage: draft.stage, tags: draft.tags, stages: draft.stages,
             request_dept: draft.request_dept, revision_round: draft.revision_round, task_type: draft.task_type,
@@ -4541,7 +5051,8 @@
     var revInput = h("input", { type: "number", id: "newRevisionRound", min: "0", max: "99", value: "0", style: "max-width:110px" });
 
     var assignee = ME.name || "";
-    var picker = assigneePicker(assignee, function (v) { assignee = v; }, { id: "assigneePicker" });
+    var canAssign = canAssignBoard();
+    var picker = canAssign ? assigneePicker(assignee, function (v) { assignee = v; }, { id: "assigneePicker" }) : null;
 
     var draftStartInput = h("input", { type: "date", id: "newDraftStart" });
     var dueInput = h("input", { type: "date", id: "newDue" });
@@ -4585,8 +5096,8 @@
         h("label", { class: "fld grow" }, h("span", { text: "요청 부서" }), deptInput),
         h("label", { class: "fld revfld" }, h("span", { text: "수정 회차" }), h("div", { class: "revwrap" }, revInput, h("span", { class: "tiny muted", text: "회차" })))
       ),
-      h("div", { class: "subhead", text: "누구에게 맡길까요?" }),
-      picker.el,
+      canAssign ? h("div", { class: "subhead", text: "누구에게 맡길까요?" }) : null,
+      canAssign ? picker.el : null,
       h("div", { class: "row" },
         h("label", { class: "fld grow" }, h("span", { text: "시안 시작일" }), draftStartInput),
         h("label", { class: "fld grow" }, h("span", { text: "완료 예정일" }), dueInput)
@@ -4628,7 +5139,7 @@
     recs.forEach(function (l) { hours += l.hours; });
     var total = Math.max(0, (Number(D.settings.annual_base) || 16) + (Number(m.adjust) || 0));
     // 비관리자 본인: 개인 증감(adjust)은 비공개 컬럼이므로 서버가 내려준 본인 총 연차를 사용
-    if (!isAdmin() && m && m.name === ME.name && D.my_leave_total !== null && D.my_leave_total !== undefined && isFinite(Number(D.my_leave_total))) {
+    if (!isAdmin() && !PREVIEW && m && m.name === ME.name && D.my_leave_total !== null && D.my_leave_total !== undefined && isFinite(Number(D.my_leave_total))) {
       total = Math.max(0, Number(D.my_leave_total));
     }
     var used = hours / 8;
@@ -4642,17 +5153,27 @@
     var baseDays = D.settings.annual_base || 16;
     root.appendChild(h("h2", { class: "page", text: admin ? "휴가" : "내 휴가" }));
     root.appendChild(h("p", { class: "sub", text: admin
-      ? "팀원별 남은 연차를 한 줄 막대로 보여줍니다. 기본 연차 " + baseDays + "일이며, 팀장이 팀원별로 증감(+/-)할 수 있습니다. 사용한 만큼 막대가 줄어들고, 총일수를 넘기면 주황빛(코랄)으로 초과 표시됩니다."
-      : "내 연차 현황입니다. 남은 연차가 줄어드는 모습을 막대로 보여줍니다. 기본 연차 " + baseDays + "일이고, 사용한 만큼 막대가 줄어들며 총일수를 넘기면 초과로 표시됩니다. (다른 팀원의 연차 현황은 팀장만 볼 수 있습니다.)" }));
+      ? "휴가 신청은 로그인한 본인 이름으로만 됩니다. 아래 연차 현황은 팀원 전체를 팀장이 볼 수 있습니다."
+      : "휴가 신청은 내 이름으로만 됩니다. 내 연차 현황과 내 휴가 기록만 표시됩니다." }));
 
+    // 1) 휴가 신청 폼을 화면 맨 위에
+    var formBox = h("div", { id: "leaveFormBox", class: "leave-form-top" });
+    formBox.appendChild(h("h3", { class: "set-sec", style: "margin-top:0", text: "휴가 신청" }));
+    formBox.appendChild(leaveForm(null));
+    root.appendChild(formBox);
+
+    // 2) 기본 휴가신청 메일 양식 복사 (자동 발송 아님 · 복사만)
+    if (featureOn("leave_mail")) root.appendChild(mailPanel());
+
+    // 3) 오늘 휴가자 (이름·구분만)
     var todayLeavers = leaveSlots().filter(function (l) { return l.date === TODAY; });
     if (todayLeavers.length) {
-      root.appendChild(h("div", { class: "notice-inline",
-        text: "오늘(" + dateLabel(TODAY) + ") 휴가: " + todayLeavers.map(function (l) {
-          return l.member + " " + leaveKindLabel(l.kind);
-        }).join(" · ") }));
+      root.appendChild(h("div", { class: "notice-inline", style: "margin-top:10px",
+        text: "오늘(" + dateLabel(TODAY) + ") 휴가: " + todayLeavers.map(function (l) { return l.member + " " + leaveKindLabel(l.kind); }).join(" · ") }));
     }
 
+    // 4) 연차 현황 (팀장: 팀원 전체 / 팀원: 본인만)
+    root.appendChild(h("h2", { class: "page", text: admin ? "팀원별 연차 현황" : "내 연차 현황" }));
     var slotDays = leaveSlotDays();
     var list = admin ? D.members : D.members.filter(function (m) { return m.name === ME.name; });
     if (!list.length && ME.name) list = [{ name: ME.name, duty: ME.duty || "", adjust: 0 }];
@@ -4665,12 +5186,10 @@
       h("span", {}, "막대 한 줄 = 총 연차 " + baseDays + "일 기준")
     ));
     if (!admin) {
-      root.appendChild(h("p", { class: "tiny muted", style: "margin:4px 0 0", text: "팀원 연차 현황·사용 내역은 팀장만 볼 수 있습니다. 오늘 휴가자 이름과 구분만 팀 일정 확인용으로 표시됩니다." }));
+      root.appendChild(h("p", { class: "tiny muted", style: "margin:4px 0 0", text: "다른 팀원의 연차 현황·사용 내역은 팀장만 볼 수 있습니다. 오늘 휴가자 이름과 구분만 팀 일정 확인용으로 표시됩니다." }));
     }
 
-    root.appendChild(h("h2", { class: "page", text: "휴가 신청" }));
-    root.appendChild(leaveForm(null));
-    root.appendChild(mailPanel());
+    // 5) 최근 휴가 기록 (로그인한 본인 기록만)
     root.appendChild(leaveHistory());
   }
 
@@ -4692,7 +5211,7 @@
     var fill = h("div", { class: "leave-fill" + (over ? " over" : ""), style: "width:" + (over ? 100 : pct) + "%" });
     var bar = h("div", { class: "leave-track" + (over ? " over" : ""), role: "img", "aria-label": aria, title: aria }, fill);
     var summary = h("span", { class: "leave-summary", text: "잔여 " + dayStr(u.remain) + "일 / 총 " + dayStr(u.total) + "일 · 사용 " + dayStr(u.used) + "일" });
-    var box = h("div", { class: "mem" + (over ? " is-over" : ""), "data-member": m.name },
+    return h("div", { class: "mem" + (over ? " is-over" : ""), "data-member": m.name },
       h("div", { class: "mem-h" },
         avatarNode(m.name, "xs"),
         h("span", { class: "nm", text: m.name }),
@@ -4702,47 +5221,19 @@
       ),
       bar,
       h("div", { class: "leave-meta" }, summary,
-        over ? h("span", { class: "chip overchip", text: "초과 " + dayStr(u.over) + "일" }) : null,
-        m.adjust ? h("span", { class: "chip soft", text: "총일수 조정 " + (m.adjust > 0 ? "+" : "") + dayStr(m.adjust) + "일" }) : null)
+        over ? h("span", { class: "chip overchip", text: "초과 " + dayStr(u.over) + "일" }) : null)
     );
-    if (isAdmin()) {
-      box.appendChild(h("div", { class: "adj" },
-        h("button", { "aria-label": "1일 줄이기", onclick: function () { adjustLeave(m, -1); } }, "−"),
-        h("span", { class: "v", text: "총 " + dayStr(u.total) + "일" }),
-        h("button", { "aria-label": "1일 늘리기", onclick: function () { adjustLeave(m, 1); } }, "＋"),
-        h("span", { class: "tiny muted", text: "연차 총일수 증감 (팀장 전용)" })
-      ));
-    }
-    return box;
-  }
-
-  function adjustLeave(m, delta) {
-    api("POST", "api/members/" + encodeURIComponent(m.name) + "/adjust",
-      { adjust: (m.adjust || 0) + delta, note: "" }).then(function (r) {
-      if (!r.ok) return toast(r.message);
-      D.members = r.data.members;
-      render();
-    });
   }
 
   function leaveForm(lockMember) {
-    var forced = !!lockMember;
-    if (forced) LF.member = lockMember;
-    else if (!LF.member) LF.member = ME.name || (D.members[0] && D.members[0].name);
+    LF.member = ME.name || LF.member || "";
     if (!LF.date) LF.date = TODAY;
-    var canAny = caps("leave_any") && !forced;
-    if (!canAny && !caps("leave_own")) {
+    if (!(isAdmin() || ME.can_write)) {
       return h("div", { class: "card-box" }, h("p", { class: "tiny muted", text: "휴가를 신청할 권한이 없습니다." }));
     }
-    var whoSel = h("select", { disabled: !canAny, onchange: function (e) { LF.member = e.target.value; } });
-    D.members.forEach(function (m) {
-      if (!canAny && m.name !== LF.member) return;
-      var isTestMem = TEST_MEMBER_RE.test(m.name || "");
-      var o = h("option", { value: m.name }, m.name + " (" + (m.duty || "") + (isTestMem ? " · 테스트 계정" : "") + ")");
-      if (LF.member === m.name) o.selected = true;
-      whoSel.appendChild(o);
-    });
-    if (!canAny) LF.member = forced ? lockMember : ME.name;
+    // 신청자는 항상 로그인한 본인 고정 (다른 사람 선택 불가)
+    var locked = h("div", { class: "leave-locked", id: "leaveRequester" },
+      avatarNode(ME.name, "xs"), h("b", { text: ME.name }), h("span", { class: "tiny muted", text: "본인 이름으로 신청됩니다" }));
     var dateInput = h("input", { type: "date", value: LF.date, id: "leaveDate", oninput: function (e) { LF.date = e.target.value; } });
     var kindSeg = h("div", { class: "seg" });
     LEAVE_ORDER.forEach(function (k) {
@@ -4756,7 +5247,7 @@
         }
       }, LEAVE[k].label + " " + LEAVE[k].day + "일"));
     });
-    var reason = h("input", { type: "text", placeholder: "사유 (선택)", value: LF.reason, id: "leaveReason", oninput: function (e) { LF.reason = e.target.value; } });
+    var reason = h("input", { type: "text", placeholder: "개인사유 (선택)", value: LF.reason, id: "leaveReason", oninput: function (e) { LF.reason = e.target.value; } });
     var picked = handoverList(LF.handover);
     LF.handover = picked.slice();
     var hoHint = h("span", { class: "tiny muted" });
@@ -4767,7 +5258,7 @@
     paintHoHint();
     var hoChips = h("div", { class: "ho-chips", role: "group", "aria-label": "업무 인수인계자 (선택)" });
     D.members.forEach(function (m) {
-      if (m.name === LF.member) return;
+      if (m.name === ME.name) return;
       var btn = h("button", { type: "button", class: "ho-chip",
         "aria-pressed": picked.indexOf(m.name) >= 0 ? "true" : "false",
         onclick: function () {
@@ -4776,13 +5267,13 @@
           btn.setAttribute("aria-pressed", i >= 0 ? "false" : "true");
           LF.handover = picked.slice();
           paintHoHint();
-        } }, m.name, m.duty ? h("span", { class: "duty", text: m.duty }) : null);
+        } }, m.name);
       hoChips.appendChild(btn);
     });
 
-    return h("div", { class: "card-box stack" },
+    return h("div", { class: "card-box stack", id: "leaveForm" },
       h("div", { class: "row" },
-        h("label", { class: "fld grow" }, h("span", { text: "담당자" }), whoSel),
+        h("div", { class: "fld grow" }, h("span", { text: "신청자" }), locked),
         h("label", { class: "fld grow" }, h("span", { text: "날짜" }), dateInput)
       ),
       h("div", { class: "subhead", text: "구분" }),
@@ -4792,80 +5283,64 @@
       h("label", { class: "fld" }, h("span", { text: "사유" }), reason),
       h("div", { class: "row" },
         h("button", { class: "btn primary grow", id: "leaveSubmitBtn", onclick: function () {
-          if (!LF.member || !LF.date) return toast("담당자와 날짜를 선택하세요");
-          api("POST", "api/leaves", { member: LF.member, date: LF.date, kind: LF.kind, reason: LF.reason, handover: LF.handover.slice() }).then(function (r) {
+          var reasonVal = String(LF.reason || "").trim() || "개인사유";
+          LF.reason = reasonVal;
+          if (!LF.member || !LF.date) return toast("날짜를 선택하세요");
+          api("POST", "api/leaves", { member: ME.name, date: LF.date, kind: LF.kind, reason: reasonVal, handover: LF.handover.slice() }).then(function (r) {
             if (!r.ok) return toast(r.message);
             D.leaves = r.data.leaves;
-            LAST_MAIL = { member: LF.member, date: LF.date, kind: LF.kind, reason: LF.reason, handover: handoverText(LF.handover) };
+            LAST_MAIL = { member: ME.name, date: LF.date, kind: LF.kind, reason: reasonVal, handover: handoverText(LF.handover) };
             toast(LEAVE[LF.kind].label + " " + LEAVE[LF.kind].day + "일이 차감되었습니다");
+            LF.reason = "";
+            LF.handover = [];
             render();
           });
-        } }, "휴가 신청"),
-        h("button", { class: "btn grow", onclick: function () {
-          LAST_MAIL = { member: LF.member, date: LF.date, kind: LF.kind, reason: LF.reason, handover: handoverText(LF.handover) };
-          render();
-        } }, "메일 양식 만들기")
+        } }, "휴가 신청")
       )
     );
   }
 
   function mailPanel() {
-    if (!LAST_MAIL) {
-      var latest = D.leaves.slice().sort(function (a, b) { return a.created < b.created ? 1 : -1; })[0];
-      if (latest) LAST_MAIL = { member: latest.member, date: latest.date, kind: latest.kind, reason: latest.reason, handover: handoverText(latest.handover) };
-    }
-    var box = h("div", { class: "card-box stack", style: "margin-top:12px" });
-    box.appendChild(h("div", { class: "row" }, h("b", { text: "휴가 메일 양식" }),
-      h("span", { class: "tiny muted", text: "날짜·구분·사유·인수인계자가 채워집니다" })));
-    if (!LAST_MAIL) {
-      box.appendChild(h("p", { class: "tiny muted", text: "위에서 휴가를 신청하거나 메일 양식 만들기를 누르면 여기에 채워집니다." }));
-      return box;
-    }
-    var m = memberOf(LAST_MAIL.member) || { name: LAST_MAIL.member, email: "", mail_to: "" };
-    var isTestLeave = TEST_MEMBER_RE.test(m.name || "");
-    var owner = ownerMember();
-    var to = isTestLeave ? "" : (m.mail_to || (owner && owner.email) || "");
-    var subj = (isTestLeave ? "[테스트] " : "") + "[휴가신청] " + m.name + " - " + dateLabel(LAST_MAIL.date) + " " + LEAVE[LAST_MAIL.kind].label;
-    var hoText = handoverText(LAST_MAIL.handover);
+    var own = D.leaves.filter(function (l) { return l.member === ME.name; })
+      .sort(function (a, b) { return a.created < b.created ? 1 : -1; })[0];
+    var src = (LAST_MAIL && LAST_MAIL.member === ME.name) ? LAST_MAIL
+      : (own ? { member: own.member, date: own.date, kind: own.kind, reason: own.reason || "개인사유", handover: handoverText(own.handover) }
+        : { member: ME.name, date: TODAY, kind: "full", reason: "개인사유", handover: "" });
+    var box = h("div", { class: "card-box stack", id: "mailPanel", style: "margin-top:12px" });
+    box.appendChild(h("div", { class: "row" }, h("b", { text: "기본 휴가신청 메일 양식" }),
+      h("span", { class: "tiny muted", text: "날짜·구분·사유·인수인계자가 자동으로 채워집니다" })));
+    var isTestLeave = TEST_MEMBER_RE.test(src.member || "");
+    var subj = (isTestLeave ? "[테스트] " : "") + "[휴가신청] " + src.member + " - " + dateLabel(src.date) + " " + LEAVE[src.kind].label;
+    var hoText = handoverText(src.handover);
     var bodyText = [
-      "안녕하세요, 공교육디자인팀 " + m.name + "입니다.",
+      "안녕하세요, 공교육디자인팀 " + src.member + "입니다.",
       "",
       isTestLeave ? "※ 테스트 계정(화면 확인용)의 휴가 메일 양식입니다. 실제 휴가 신청이 아닙니다." : null,
       "아래와 같이 휴가를 신청합니다.",
       "",
-      "· 일시: " + dateLabel(LAST_MAIL.date),
-      "· 구분: " + LEAVE[LAST_MAIL.kind].label + " (" + LEAVE[LAST_MAIL.kind].hours + "시간 · " + LEAVE[LAST_MAIL.kind].day + "일)",
-      "· 사유: " + (LAST_MAIL.reason || "개인 사유"),
+      "· 일시: " + dateLabel(src.date),
+      "· 구분: " + LEAVE[src.kind].label + " (" + LEAVE[src.kind].hours + "시간 · " + LEAVE[src.kind].day + "일)",
+      "· 사유: " + (src.reason || "개인사유"),
       hoText ? "· 업무 인수인계자: " + hoText : "· 업무 인수인계: ",
       "",
       "감사합니다.",
-      m.name + " 드림"
+      src.member + " 드림"
     ].filter(function (x) { return x !== null; }).join("\n");
-
-    box.appendChild(h("label", { class: "fld" }, h("span", { text: "받는 사람" }), h("div", { class: "tiny", text: to + (m.mail_to ? "" : " (팀장 기본 수신)") })));
-    box.appendChild(h("label", { class: "fld" }, h("span", { text: "제목" }), h("div", { class: "tiny", text: subj })));
-    var pre = h("div", { class: "mailpre", text: bodyText });
+    var templateText = "제목: " + subj + "\n\n" + bodyText;
+    var pre = h("div", { class: "mailpre", id: "mailTemplatePreview", text: templateText });
     box.appendChild(pre);
-    var mailto = "mailto:" + encodeURIComponent(to) + "?subject=" + encodeURIComponent(subj) + "&body=" + encodeURIComponent(bodyText);
-    var link = document.getElementById("mailLink");
-    if (!link) {
-      link = h("a", { id: "mailLink", class: "btn primary", href: mailto, style: "text-decoration:none;display:inline-flex;align-items:center" }, "✉️ 메일 보내기");
-      box.appendChild(h("div", { class: "row", style: "margin-top:6px" }, link,
-        h("button", { class: "btn", onclick: function () { copyText("받는사람: " + to + "\n제목: " + subj + "\n\n" + bodyText, pre); } }, "📋 내용 복사"),
-        h("button", { class: "btn", onclick: function () { copyText(to); } }, "주소만 복사")
-      ));
-    } else {
-      link.setAttribute("href", mailto);
-    }
-    box.appendChild(h("p", { class: "tiny muted", text: "메일 계정을 연결하면 이 양식으로 바로 발송할 수 있습니다. 지금은 메일 앱 열기 또는 복사로 보내 주세요." }));
+    box.appendChild(h("div", { class: "row", style: "margin-top:6px" },
+      h("button", { type: "button", class: "btn primary", id: "mailTemplateCopyBtn",
+        onclick: function () { copyText(templateText, pre); toast("기본 휴가신청 메일 양식을 복사했습니다"); } }, "기본 휴가신청 메일 양식 복사")
+    ));
     return box;
   }
 
   function leaveHistory() {
-    var admin = isAdmin();
-    var box = h("div", { style: "margin-top:16px" });
-    box.appendChild(h("h2", { class: "page", text: admin ? "최근 휴가 기록" : "내 휴가 기록" }));
-    var srcLeaves = admin ? D.leaves : D.leaves.filter(function (l) { return l.member === ME.name; });
+    var box = h("div", { class: "leave-history", id: "leaveHistory" });
+    box.appendChild(h("h2", { class: "page", text: "최근 휴가 기록" }));
+    box.appendChild(h("p", { class: "sub", text: "로그인한 본인의 최근 휴가 기록만 표시됩니다." }));
+    var srcLeaves = D.leaves.filter(function (l) { return l.member === ME.name; });
     var list = srcLeaves.slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; }).slice(0, 14);
     if (!list.length) { box.appendChild(h("p", { class: "tiny muted", text: "기록이 없습니다." })); return box; }
     var wrap = h("div", { class: "tbl-wrap" });
@@ -4904,13 +5379,22 @@
   }
 
   // ================================================================ notices
+  function noticeKindList() {
+    var base = ["공지", "가이드", "규정", "주요정보", "문서"];
+    D.notices.forEach(function (n) { if (n.kind && base.indexOf(n.kind) < 0) base.push(n.kind); });
+    return base;
+  }
+  function noticeIsOpen(n) {
+    if (N_OPEN[n.id] !== undefined) return !!N_OPEN[n.id];
+    return !!n.pinned;
+  }
   function viewNotice(root) {
-    root.appendChild(h("h2", { class: "page", text: "공지 · 문서 · 주요정보" }));
-    root.appendChild(h("p", { class: "sub", text: "필독으로 고정한 항목이 맨 위에 남고 상단 알림 배너에도 표시됩니다. (필독 고정은 팀장만)" }));
+    root.appendChild(h("h2", { class: "page", text: "공지 · 문서" }));
+    root.appendChild(h("p", { class: "sub", text: "공지·가이드·규정·주요정보·문서를 갈래별로 묶어 접고 펼칠 수 있습니다. 검색으로 제목·내용을 찾아보세요." }));
 
     if (caps("notice_write")) {
-      root.appendChild(h("div", { class: "row", style: "margin-bottom:12px" },
-        h("button", { class: "btn primary", onclick: function () { NOTICE_OPEN = !NOTICE_OPEN; render(); } },
+      root.appendChild(h("div", { class: "row", style: "margin-bottom:10px" },
+        h("button", { class: "btn primary", id: "noticeNewBtn", onclick: function () { NOTICE_OPEN = !NOTICE_OPEN; render(); } },
           NOTICE_OPEN ? "닫기" : "＋ 공지 등록")));
       if (NOTICE_OPEN) root.appendChild(noticeForm());
     }
@@ -4918,35 +5402,83 @@
       root.appendChild(h("p", { class: "tiny muted", text: "등록된 공지가 없습니다." }));
       return;
     }
-    D.notices.forEach(function (n) {
-      var canPin = isAdmin();
-      var pinBtn = null;
-      if (canPin) {
-        pinBtn = h("button", { class: "btn small ghost", style: "margin-left:auto",
-          text: n.pinned ? "📌 고정 해제" : "📌 필독 고정",
-          onclick: function () {
-            api("PATCH", "api/notices/" + encodeURIComponent(n.id), { pinned: !n.pinned }).then(function (r) {
-              if (!r.ok) return toast(r.message);
-              D.notices = r.data.notices; render();
-            });
-          } });
-      }
-      var card = h("div", { class: "notice" + (n.pinned ? " pin" : "") },
-        h("div", { class: "meta-line" },
+    var q = (NF.q || "").trim().toLowerCase();
+    var visible = D.notices.filter(function (n) {
+      if (NF.kind !== "all" && n.kind !== NF.kind) return false;
+      if (q && (n.title || "").toLowerCase().indexOf(q) < 0 && (n.body || "").toLowerCase().indexOf(q) < 0) return false;
+      return true;
+    });
+    var single = NF.kind !== "all" || !!q;
+
+    // 검색 + 갈래 필터
+    var tools = h("div", { class: "notice-tools", id: "noticeTools" });
+    var search = h("input", { type: "text", id: "noticeSearch", placeholder: "공지·문서 검색 (제목·내용)", value: NF.q, "aria-label": "공지 검색",
+      oninput: function (e) { NF.q = e.target.value; render(); var el = document.getElementById("noticeSearch"); if (el) { el.focus(); try { el.setSelectionRange(el.value.length, el.value.length); } catch (x) {} } } });
+    tools.appendChild(search);
+    var kinds = h("div", { class: "fchips notice-kinds", role: "group", "aria-label": "공지 갈래" });
+    kinds.appendChild(h("button", { type: "button", class: "fchip", "aria-pressed": NF.kind === "all" ? "true" : "false", onclick: function () { NF.kind = "all"; render(); } },
+      "전체 ", h("span", { class: "n", text: "(" + D.notices.length + ")" })));
+    noticeKindList().forEach(function (k) {
+      var cnt = D.notices.filter(function (n) { return n.kind === k; }).length;
+      if (!cnt) return;
+      kinds.appendChild(h("button", { type: "button", class: "fchip", "aria-pressed": NF.kind === k ? "true" : "false",
+        onclick: function () { NF.kind = NF.kind === k ? "all" : k; render(); } }, k + " ", h("span", { class: "n", text: "(" + cnt + ")" })));
+    });
+    var allOpen = visible.length > 0 && visible.every(function (n) { return noticeIsOpen(n); });
+    var toggleAll = h("button", { type: "button", class: "btn small notice-allbtn", id: "noticeToggleAll", onclick: function () {
+      visible.forEach(function (n) { N_OPEN[n.id] = !allOpen; }); render();
+    } }, allOpen ? "모두 접기" : "모두 펼치기");
+    tools.appendChild(h("div", { class: "notice-toolrow" }, kinds, toggleAll));
+    root.appendChild(tools);
+
+    if (!visible.length) {
+      root.appendChild(h("div", { class: "empty", text: "조건에 맞는 공지·문서가 없습니다." }));
+      return;
+    }
+
+    // 갈래별 묶음 + 접기/펴기 아코디언 카드
+    var groups = {};
+    visible.forEach(function (n) { var k = n.kind || "공지"; (groups[k] = groups[k] || []).push(n); });
+    noticeKindList().forEach(function (k) {
+      var arr = groups[k];
+      if (!arr || !arr.length) return;
+      arr = arr.slice().sort(function (a, b) { return (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0); });
+      var groupEl = h("section", { class: "notice-group", "data-kind": k });
+      groupEl.appendChild(h("div", { class: "ng-head" },
+        h("b", { class: "ng-title", text: k }),
+        h("span", { class: "ng-count", text: arr.length + "건" })
+      ));
+      arr.forEach(function (n) {
+        var open = single ? true : noticeIsOpen(n);
+        var item = h("article", { class: "nacc" + (n.pinned ? " pin" : "") + (open ? " open" : ""), "data-notice": n.id });
+        item.appendChild(h("button", { type: "button", class: "nacc-head", "aria-expanded": open ? "true" : "false",
+          onclick: function () { N_OPEN[n.id] = !open; render(); } },
           h("span", { class: "chip " + (n.pinned ? "soft" : "line"), text: n.kind }),
           n.pinned ? h("span", { class: "chip promo", text: "필독" }) : null,
-          h("span", { text: n.author + " · " + (n.created || "") })
-        ),
-        h("h3", { text: n.title }),
-        h("div", { class: "body", text: n.body })
-      );
-      if (pinBtn || caps("notice_write")) {
-        card.appendChild(h("div", { class: "row", style: "margin-top:10px" },
-          pinBtn || h("span", {}),
-          caps("notice_write") ? deleteNoticeBtn(n) : null
+          h("span", { class: "nacc-title", text: n.title }),
+          h("span", { class: "nacc-meta", text: (n.author || "") + " · " + (n.created || "") }),
+          h("span", { class: "nacc-chev", "aria-hidden": "true", text: open ? "▾" : "▸" })
         ));
-      }
-      root.appendChild(card);
+        if (open) {
+          var bodyEl = h("div", { class: "nacc-body" }, h("div", { class: "nacc-text", text: n.body || "" }));
+          var acts = [];
+          if (isAdmin()) {
+            acts.push(h("button", { class: "btn small ghost",
+              text: n.pinned ? "📌 고정 해제" : "📌 필독 고정",
+              onclick: function () {
+                api("PATCH", "api/notices/" + encodeURIComponent(n.id), { pinned: !n.pinned }).then(function (r) {
+                  if (!r.ok) return toast(r.message);
+                  D.notices = r.data.notices; render();
+                });
+              } }));
+          }
+          if (caps("notice_write")) acts.push(deleteNoticeBtn(n));
+          if (acts.length) bodyEl.appendChild(h("div", { class: "row nacc-acts" }, acts));
+          item.appendChild(bodyEl);
+        }
+        groupEl.appendChild(item);
+      });
+      root.appendChild(groupEl);
     });
   }
 
@@ -4970,10 +5502,10 @@
     var pinned = false;
     var chk = h("input", { type: "checkbox", onchange: function (e) { pinned = e.target.checked; } });
     var seg = h("div", { class: "seg" });
-    ["공지", "가이드", "주요정보", "문서"].forEach(function (k) {
+    ["공지", "가이드", "규정", "주요정보", "문서"].forEach(function (k) {
       seg.appendChild(h("button", {
         type: "button", "aria-pressed": k === kind ? "true" : "false",
-        onclick: function () { kind = k; Array.prototype.forEach.call(seg.children, function (b, i) { b.setAttribute("aria-pressed", ["공지", "가이드", "주요정보", "문서"][i] === k ? "true" : "false"); }); }
+        onclick: function () { kind = k; Array.prototype.forEach.call(seg.children, function (b, i) { b.setAttribute("aria-pressed", ["공지", "가이드", "규정", "주요정보", "문서"][i] === k ? "true" : "false"); }); }
       }, k));
     });
     return h("div", { class: "card-box stack", style: "margin-bottom:12px" },
@@ -4993,7 +5525,7 @@
 
   // ================================================================ mail rules
   function viewMail(root) {
-    root.appendChild(h("h2", { class: "page", text: "메일 규칙" }));
+    root.appendChild(h("h2", { class: "page", id: "setMail", text: "메일 규칙" }));
     root.appendChild(h("p", { class: "sub", text: "요청 메일을 할 일로 자동 등록하는 규칙입니다. 실제 메일 계정 연동 전까지는 본문을 붙여넣어 검사·등록합니다." }));
 
     var w = caps("rules_write");
@@ -5406,7 +5938,7 @@
       return;
     }
     root.appendChild(h("h2", { class: "page", text: "팀구성원" }));
-    root.appendChild(h("p", { class: "sub", text: "팀장만 보이는 화면입니다. 팀원 초대·역할(팀장/팀원/열람)·권한 토글(보기/쓰기/편집·삭제)·비밀번호 초기화·접속 차단/복구, 진행 단계 편집, 업무 성격별 기본 하위업무 템플릿, 네임태그·툴팁과 상단 고정 알림을 관리합니다." }));
+    root.appendChild(h("p", { class: "sub", text: "팀장만 보이는 화면입니다. 팀원 초대·역할(팀장/팀원/열람)·권한 토글(보기/업무등록/업무배정/편집·삭제)·비밀번호 초기화·접속 차단/복구, 업무 성격별 기본 하위업무 템플릿, 네임태그·툴팁과 상단 고정 알림을 관리합니다. 진행 단계 편집은 [설정] 탭에 있습니다." }));
 
     var resultBox = h("div", { id: "adminResult" });
     root.appendChild(resultBox);
@@ -5419,32 +5951,6 @@
     var grid = h("div", { class: "adm-grid", id: "adminMembers" });
     D.members.forEach(function (m) { grid.appendChild(adminMemberCard(m)); });
     root.appendChild(grid);
-
-    // --- 진행 단계 편집 (팀장 전용)
-    root.appendChild(h("h2", { class: "page", text: "진행 단계 편집" }));
-    root.appendChild(h("p", { class: "sub", text: "업무 진행 단계의 이름·부제·색상·순서를 팀장이 직접 편집합니다. 새 단계는 완료 단계 바로 앞에 추가됩니다. 단계별 색상은 보드 카드·배지·타임라인에 바로 반영됩니다." }));
-    var stageBox = h("div", { class: "card-box", id: "adminStages" });
-    var sdefs = stageDefsList();
-    sdefs.forEach(function (def, pos) { stageBox.appendChild(adminStageRow(def, pos, sdefs.length)); });
-    var newStageName = h("input", { type: "text", id: "newStageName", placeholder: "새 단계 이름 (예: 컴펌)", maxlength: "24", style: "flex:1 1 120px;min-width:100px" });
-    var newStageSub = h("input", { type: "text", id: "newStageSub", placeholder: "부제 (선택)", maxlength: "40", style: "flex:1 1 120px;min-width:100px" });
-    var newStageColor = h("input", { type: "color", id: "newStageColor", value: "#7C5CFA", class: "tagcolor" });
-    stageBox.appendChild(h("div", { class: "adm-row", style: "margin-top:6px" },
-      h("span", { class: "tiny muted", style: "font-weight:800", text: "새 단계" }),
-      newStageColor, newStageName, newStageSub,
-      h("button", { type: "button", class: "btn small primary", id: "addStageBtn", onclick: function () {
-        api("POST", "api/stages", { name: newStageName.value, sub: newStageSub.value, color: newStageColor.value }).then(function (r) {
-          if (!r.ok) return toast(r.message);
-          toast("진행 단계를 추가했습니다"); render();
-        });
-      } }, "단계 추가")
-    ));
-    var ssw = h("div", { class: "row", style: "margin-top:8px" });
-    STAGE_COLORS.forEach(function (c) {
-      ssw.appendChild(h("button", { type: "button", "aria-label": "단계 색상 " + c, style: "width:24px;height:24px;min-height:0;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line);background:" + c + ";padding:0", onclick: function () { newStageColor.value = c; } }));
-    });
-    stageBox.appendChild(h("div", { class: "row", style: "margin-top:8px" }, h("span", { class: "tiny muted", text: "빠른 색상" }), ssw));
-    root.appendChild(stageBox);
 
     // --- 업무 성격별 기본 하위업무 템플릿 (팀장 전용)
     root.appendChild(h("h2", { class: "page", text: "업무 성격별 기본 하위업무 템플릿" }));
@@ -5497,12 +6003,12 @@
 
     // --- 상단 고정 알림
     root.appendChild(h("h2", { class: "page", text: "상단 고정 알림" }));
-    root.appendChild(h("p", { class: "sub", text: "상황판·업무 보드 맨 위 주요 알림으로 항상 표시됩니다(최대 3개 한 줄 박스). 긴급/알림을 고르고 사용 여부를 켜고 끌 수 있습니다." }));
+    root.appendChild(h("p", { class: "sub", text: "상황판 맨 위 주요 알림으로 표시됩니다(최대 3개 · 한 줄 목록). 중요/알림을 고르고 사용 여부를 켜고 끌 수 있습니다." }));
     var alertBox = h("div", { class: "card-box", id: "adminAlerts" });
     (D.top_alerts || []).forEach(function (a) { alertBox.appendChild(adminAlertRow(a)); });
     if (!(D.top_alerts || []).length) alertBox.appendChild(h("p", { class: "tiny muted", text: "등록된 고정 알림이 없습니다." }));
     var newMsg = h("input", { type: "text", placeholder: "알림 내용을 입력하세요", maxlength: "200", id: "newAlertMsg", style: "flex:1 1 240px;min-width:180px" });
-    var newLevel = h("select", { id: "newAlertLevel", style: "min-width:90px;width:auto" }, h("option", { value: "urgent" }, "긴급"), h("option", { value: "notice" }, "알림"));
+    var newLevel = h("select", { id: "newAlertLevel", style: "min-width:90px;width:auto" }, h("option", { value: "urgent" }, "중요"), h("option", { value: "notice" }, "알림"));
     alertBox.appendChild(h("div", { class: "adm-row", style: "margin-top:6px" },
       h("span", { class: "tiny muted", style: "font-weight:800", text: "새 알림" }),
       newLevel, newMsg,
@@ -5553,7 +6059,8 @@
     var ro = self;
     card.appendChild(h("div", { class: "adm-toggles" },
       toggle("보기", "can_view", m.can_view, ro),
-      toggle("쓰기", "can_write", m.can_write, ro),
+      toggle("업무등록", "can_write", m.can_write, ro),
+      toggle("업무배정", "can_assign", m.can_assign || m.role === "admin", ro),
       toggle("편집·삭제", "can_edit", m.can_edit, ro)
     ));
     card.appendChild(h("div", { class: "adm-meta" },
@@ -5599,17 +6106,18 @@
   function savePerm(m, patch) {
     var cur = findMember(m.name) || m;
     var payload = {
-      action: "update_permissions", name: m.name,
-      role: patch.role !== undefined ? patch.role : cur.role,
-      can_view: patch.can_view !== undefined ? patch.can_view : cur.can_view,
-      can_write: patch.can_write !== undefined ? patch.can_write : cur.can_write,
-      can_edit: patch.can_edit !== undefined ? patch.can_edit : cur.can_edit
+      p_name: m.name,
+      p_role: patch.role !== undefined ? patch.role : cur.role,
+      p_can_view: patch.can_view !== undefined ? patch.can_view : cur.can_view,
+      p_can_write: patch.can_write !== undefined ? patch.can_write : cur.can_write,
+      p_can_edit: patch.can_edit !== undefined ? patch.can_edit : cur.can_edit,
+      p_can_assign: patch.can_assign !== undefined ? patch.can_assign : (cur.can_assign || cur.role === "admin")
     };
-    adminInvoke(payload).then(function (r) {
-      if (!r.ok) { toast(r.message); refresh().then(function () { if (view === "admin") render(); }); return; }
+    sb.rpc("admin_set_permissions", payload).then(function (r) {
+      if (r.error) { toast(rpcError(r.error).message); refresh().then(function () { if (view === "admin") render(); }); return; }
       toast(m.name + "님 권한을 저장했습니다");
       refresh().then(function () { if (view === "admin") render(); });
-    });
+    }).catch(function (e) { toast(rpcError(e).message); });
   }
 
   function openInviteModal() {
@@ -5621,6 +6129,7 @@
     var vCb = h("input", { type: "checkbox", id: "invView" }); vCb.checked = true;
     var wCb = h("input", { type: "checkbox", id: "invWrite" }); wCb.checked = true;
     var eCb = h("input", { type: "checkbox", id: "invEdit" }); eCb.checked = true;
+    var aCb = h("input", { type: "checkbox", id: "invAssign" });
     var err = h("div", { class: "warnline", id: "invErr", hidden: true });
     content.appendChild(h("div", { class: "stack" },
       h("label", { class: "fld" }, h("span", { text: "이름" }), nameI),
@@ -5629,7 +6138,7 @@
       h("label", { class: "fld" }, h("span", { text: "역할" }), roleS),
       h("div", { class: "fld" }, h("span", { text: "권한" }),
         h("div", { class: "adm-toggles" },
-          h("label", { class: "adm-toggle" }, vCb, "보기"), h("label", { class: "adm-toggle" }, wCb, "쓰기"), h("label", { class: "adm-toggle" }, eCb, "편집·삭제")
+          h("label", { class: "adm-toggle" }, vCb, "보기"), h("label", { class: "adm-toggle" }, wCb, "업무등록"), h("label", { class: "adm-toggle" }, aCb, "업무배정"), h("label", { class: "adm-toggle" }, eCb, "편집·삭제")
         )
       ),
       h("p", { class: "perm-note", text: "초대하면 임시 비밀번호가 발급됩니다. 첫 로그인 시 계정이 활성화되며, [내 공간]에서 비밀번호를 바꿀 수 있습니다." }),
@@ -5643,9 +6152,13 @@
         can_view: vCb.checked, can_write: wCb.checked, can_edit: eCb.checked }).then(function (r) {
         okBtn.disabled = false;
         if (!r.ok) return showInvErr(r.message || "초대하지 못했습니다.");
-        closeModal();
-        showSecretResult(nameI.value.trim() + "님 초대 완료", r.data.email, r.data.temp_password);
-        refresh().then(function () { if (view === "admin") render(); });
+        var finish = function () {
+          closeModal();
+          showSecretResult(nameI.value.trim() + "님 초대 완료", r.data.email, r.data.temp_password);
+          refresh().then(function () { if (view === "admin") render(); });
+        };
+        // 업무배정 권한은 RPC 로 저장(엣지 함수는 기존 가입 초대와 호환)
+        sb.rpc("admin_set_permissions", { p_name: nameI.value.trim(), p_can_assign: aCb.checked }).then(finish, finish);
       });
     } }, "초대하고 임시 비밀번호 발급");
     function showInvErr(msg) { err.textContent = msg; err.hidden = false; }
@@ -5737,7 +6250,7 @@
 
   function adminAlertRow(a) {
     var msgI = h("input", { type: "text", value: a.message, maxlength: "200", style: "flex:1 1 240px;min-width:180px", "aria-label": "알림 내용" });
-    var lvlS = h("select", { style: "min-width:84px;width:auto", "aria-label": "알림 종류" }, h("option", { value: "urgent" }, "긴급"), h("option", { value: "notice" }, "알림"));
+    var lvlS = h("select", { style: "min-width:84px;width:auto", "aria-label": "알림 종류" }, h("option", { value: "urgent" }, "중요"), h("option", { value: "notice" }, "알림"));
     lvlS.value = a.level;
     var actCb = h("input", { type: "checkbox", "aria-label": "사용" });
     actCb.checked = a.active !== false;
@@ -5762,17 +6275,92 @@
   }
 
   // ================================================================ 설정 (팀장 전용)
+  function settingSwitch(label, checked, desc, onChange) {
+    var sw = h("div", { class: "switch", role: "switch", "aria-checked": checked ? "true" : "false", tabindex: "0", "aria-label": label },
+      h("span", { class: "knob" }), h("span", { text: label }));
+    sw.addEventListener("click", function () { onChange(!checked); });
+    sw.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onChange(!checked); } });
+    return h("div", { class: "set-swrow" }, sw, desc ? h("div", { class: "tiny muted set-swdesc", text: desc }) : null);
+  }
+  function saveUiConfig(patch) {
+    var cur = uiConfig();
+    var next = { tabs: Object.assign({}, cur.tabs), features: Object.assign({}, cur.features) };
+    if (patch.tabs) Object.keys(patch.tabs).forEach(function (k) { next.tabs[k] = !!patch.tabs[k]; });
+    if (patch.features) Object.keys(patch.features).forEach(function (k) { next.features[k] = !!patch.features[k]; });
+    api("POST", "api/settings/ui", next).then(function (r) {
+      if (!r.ok) return toast(r.message);
+      if (D.settings) D.settings.ui_config = r.data.ui_config;
+      toast("화면 표시 설정을 저장했습니다");
+      render();
+    });
+  }
   function viewSettings(root) {
     if (!isAdmin()) {
       root.appendChild(h("div", { class: "card-box" }, h("p", { class: "tiny muted", text: "설정은 팀장만 볼 수 있습니다." })));
       return;
     }
-    root.appendChild(h("h2", { class: "page", text: "프로그램 설정" }));
-    root.appendChild(h("p", { class: "sub", text: "팀장 전용 화면입니다. 팀원·권한 관리와 진행 단계 편집·업무 성격별 하위업무 템플릿은 [팀구성원] 탭에서, 평가·근태·평가보고서는 팀장 전용 별도 앱에서 관리합니다." }));
+    root.appendChild(h("h2", { class: "page", text: "설정" }));
+    root.appendChild(h("p", { class: "sub", text: "팀장 전용 화면입니다. 진행 단계, 메뉴·탭 표시, 기능 설정, 메일 규칙, 기본 연차를 관리합니다. 구성원·권한·템플릿·태그·알림은 [팀구성원] 탭에서 관리합니다." }));
 
+    root.appendChild(h("div", { class: "set-toc" },
+      h("a", { href: "#setStages", text: "진행 단계" }), h("a", { href: "#setTabs", text: "메뉴·탭 표시" }),
+      h("a", { href: "#setFeatures", text: "기능 설정" }), h("a", { href: "#setMail", text: "메일 규칙" }),
+      h("a", { href: "#setBase", text: "기본 연차" })
+    ));
+
+    // --- 진행 단계 편집
+    root.appendChild(h("h3", { class: "set-sec", id: "setStages", text: "진행 단계 편집" }));
+    root.appendChild(h("p", { class: "sub", text: "업무 진행 단계의 이름·부제·색상·순서를 팀장이 직접 편집합니다. 새 단계는 완료 단계 바로 앞에 추가됩니다. 기본 5단계: 할 일 > 시안 > 컨펌수정 > 후속작업 > 완료." }));
+    var stageBox = h("div", { class: "card-box", id: "adminStages" });
+    var sdefs = stageDefsList();
+    sdefs.forEach(function (def, pos) { stageBox.appendChild(adminStageRow(def, pos, sdefs.length)); });
+    var newStageName = h("input", { type: "text", id: "newStageName", placeholder: "새 단계 이름 (예: 컴펌)", maxlength: "24", style: "flex:1 1 120px;min-width:100px" });
+    var newStageSub = h("input", { type: "text", id: "newStageSub", placeholder: "부제 (선택)", maxlength: "40", style: "flex:1 1 120px;min-width:100px" });
+    var newStageColor = h("input", { type: "color", id: "newStageColor", value: "#7C5CFA", class: "tagcolor" });
+    stageBox.appendChild(h("div", { class: "adm-row", style: "margin-top:6px" },
+      h("span", { class: "tiny muted", style: "font-weight:800", text: "새 단계" }),
+      newStageColor, newStageName, newStageSub,
+      h("button", { type: "button", class: "btn small primary", id: "addStageBtn", onclick: function () {
+        api("POST", "api/stages", { name: newStageName.value, sub: newStageSub.value, color: newStageColor.value }).then(function (r) {
+          if (!r.ok) return toast(r.message);
+          toast("진행 단계를 추가했습니다"); render();
+        });
+      } }, "단계 추가")
+    ));
+    var ssw = h("div", { class: "row", style: "margin-top:8px" });
+    STAGE_COLORS.forEach(function (c) {
+      ssw.appendChild(h("button", { type: "button", "aria-label": "단계 색상 " + c, style: "width:24px;height:24px;min-height:0;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line);background:" + c + ";padding:0", onclick: function () { newStageColor.value = c; } }));
+    });
+    stageBox.appendChild(h("div", { class: "row", style: "margin-top:8px" }, h("span", { class: "tiny muted", text: "빠른 색상" }), ssw));
+    root.appendChild(stageBox);
+
+    // --- 메뉴·탭 표시 설정
+    root.appendChild(h("h3", { class: "set-sec", id: "setTabs", text: "메뉴 · 탭 표시" }));
+    root.appendChild(h("p", { class: "sub", text: "상단 메뉴에 표시할 탭을 켜고 끕니다. 팀장 전용 탭(팀구성원·설정)은 항상 표시됩니다. 내 공간은 상단 이름을 눌러 엽니다." }));
+    var uc = uiConfig();
+    var tabsBox = h("div", { class: "card-box stack", id: "settingsTabs" });
+    [["dashboard", "상황판", "팀 현황·내 상황 대시보드"], ["board", "업무 보드", "카드형·리스트형·캘린더 업무 보드"], ["leave", "휴가", "휴가 신청·연차 현황·기록"], ["notice", "공지·문서", "공지·가이드·규정·문서"]].forEach(function (t) {
+      tabsBox.appendChild(settingSwitch(t[1], uc.tabs[t[0]] !== false, t[2], function (v) { var o = {}; o[t[0]] = v; saveUiConfig({ tabs: o }); }));
+    });
+    root.appendChild(tabsBox);
+
+    // --- 기능 설정
+    root.appendChild(h("h3", { class: "set-sec", id: "setFeatures", text: "기능 설정" }));
+    root.appendChild(h("p", { class: "sub", text: "상황판·휴가 화면에 표시할 기능을 켜고 끕니다." }));
+    var featBox = h("div", { class: "card-box stack", id: "settingsFeatures" });
+    [["briefing", "업무 브리핑 비서", "상황판 맨 위 오늘 요약 카드"], ["alerts", "주요 알림", "상황판 상단 주요 알림"], ["stage_dist", "단계별 업무 분포", "상황판 단계별 막대 요약"], ["leave_mail", "휴가 메일 양식", "휴가 화면의 기본 휴가신청 메일 양식 복사"]].forEach(function (f) {
+      featBox.appendChild(settingSwitch(f[1], uc.features[f[0]] !== false, f[2], function (v) { var o = {}; o[f[0]] = v; saveUiConfig({ features: o }); }));
+    });
+    root.appendChild(featBox);
+
+    // --- 메일 규칙 (GNB 에서 이동 · 팀장 전용 설정 안에서만)
+    viewMail(root);
+
+    // --- 기본 연차·1일 시간
+    root.appendChild(h("h3", { class: "set-sec", id: "setBase", text: "기본 연차 · 1일 시간" }));
     var base = h("input", { type: "text", inputmode: "numeric", value: String(D.settings.annual_base || 16) });
     var phr = h("input", { type: "text", inputmode: "numeric", value: String(D.settings.hours_per_day || 8) });
-    root.appendChild(h("div", { class: "card-box stack" },
+    root.appendChild(h("div", { class: "card-box stack", id: "settingsBase" },
       h("div", { class: "row" },
         h("label", { class: "fld grow" }, h("span", { text: "기본 연차일수" }), base),
         h("label", { class: "fld grow" }, h("span", { text: "1일 시간" }), phr)
@@ -5788,11 +6376,11 @@
       } }, "설정 저장")
     ));
 
-    root.appendChild(h("div", { class: "subhead", text: "역할 · 권한 안내" }));
+    root.appendChild(h("h3", { class: "set-sec", text: "역할 · 권한 안내" }));
     var perm = [
-      ["팀장 (admin)", "보기 · 쓰기 · 편집·삭제 + 팀원·권한 관리, 네임태그·툴팁, 상단 고정 알림, 연차 기준 설정"],
-      ["팀원 (member)", "권한 토글에 따라 보기 · 쓰기(업무 등록·코멘트·본인 휴가) · 편집·삭제(전체 수정·삭제, 공지·메일 규칙)"],
-      ["열람 (viewer)", "보기 전용 (권한 토글로 쓰기·편집을 켤 수 있음)"]
+      ["팀장 (admin)", "보기 · 업무등록 · 업무배정 · 편집·삭제 + 팀구성원·설정, 메일 규칙, 네임태그·알림, 연차 기준"],
+      ["팀원 (member)", "권한 토글에 따라 보기 · 업무등록(업무 등록·코멘트·본인 휴가) · 업무배정(담당자 지정) · 편집·삭제(전체 수정·삭제, 공지)"],
+      ["열람 (viewer)", "보기 전용 (권한 토글로 업무등록 등을 켤 수 있음)"]
     ];
     var ptb = h("tbody");
     perm.forEach(function (p) {
@@ -5801,9 +6389,8 @@
     root.appendChild(h("div", { class: "tbl-wrap" },
       h("table", { class: "tbl permissions" },
         h("thead", {}, h("tr", {}, h("th", { text: "역할" }), h("th", { text: "할 수 있는 일", style: "text-align:left" }))), ptb)));
-
     root.appendChild(h("div", { class: "card-box", style: "margin-top:12px" },
-      h("p", { class: "tiny muted", style: "margin:0", text: "개인 프로필(사진·한줄 상태·담당 사이트·내선번호)은 [내 공간]에서 본인이 수정합니다. 로그인 계정·권한·초대·차단은 [팀구성원] 탭에서 관리합니다." })
+      h("p", { class: "tiny muted", style: "margin:0", text: "개인 프로필(사진·한줄 상태·담당 사이트·내선번호)은 상단 이름을 눌러 [내 공간]에서 본인이 수정합니다. 로그인 계정·권한·초대·차단은 [팀구성원] 탭에서 관리합니다." })
     ));
   }
 
@@ -5839,7 +6426,8 @@
     if (authLost._busy) return;
     authLost._busy = true;
     try { Promise.resolve(sb.auth.signOut({ scope: "local" })).catch(function () {}); } catch (e) {}
-    D = null; ME = null;
+    D = null; ME = null; REAL_ME = null; PREVIEW = null;
+    try { sessionStorage.removeItem(PREVIEW_KEY); } catch (e) {}
     showLock(msg || "로그인이 만료되었습니다. 다시 로그인해 주세요.");
     setTimeout(function () { authLost._busy = false; }, 1500);
   }
@@ -5881,6 +6469,7 @@
   var logoutBtn = document.getElementById("logoutBtn");
   if (logoutBtn) {
     logoutBtn.addEventListener("click", function () {
+      try { sessionStorage.removeItem(PREVIEW_KEY); } catch (e) {}
       Promise.resolve(sb.auth.signOut()).then(function () { location.reload(); }, function () { location.reload(); });
     });
   }
