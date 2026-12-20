@@ -77,7 +77,7 @@ Deno.serve(async (req) => {
       const role = ROLES.includes(body.role) ? body.role : "member";
       const canView = body.can_view !== false;
       const canWrite = body.can_write !== false;
-      const canEdit = body.can_edit !== false;
+      const canEdit = body.can_edit === true; // 기본 꺼짐: 타인 업무 편집·삭제는 명시적으로 켤 때만
       const canAssign = !!body.can_assign;
       const duty = String(body.duty || "").trim().slice(0, 40);
       if (!name) return json({ ok: false, error: "이름을 입력하세요." }, 400);

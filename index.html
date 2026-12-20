@@ -1647,6 +1647,189 @@
     .ls-row,.ls-row.ls-h{min-width:600px}
   }
 
+  /* ---- 19) 연도별 보기 pill (상황판 · 업무 보드 · 휴가) ---- */
+  .yearbar{display:inline-flex;align-items:center;gap:6px;flex:0 0 auto}
+  .yearbar-lbl{font-size:11.5px;font-weight:800;color:var(--muted);white-space:nowrap}
+  .yearseg{display:inline-flex;align-items:center;gap:2px;background:#EFEAFF;border:1px solid #E1DAF8;border-radius:999px;padding:3px}
+  .yearseg .yearbtn{border:0;background:transparent;color:#6B6785;font-size:11.5px;font-weight:800;line-height:1;padding:5px 10px;border-radius:999px;min-height:28px;white-space:nowrap;cursor:pointer;box-shadow:none !important}
+  .yearseg .yearbtn:hover{color:#6243E8}
+  .yearseg .yearbtn[aria-pressed="true"]{background:#7C5CFA;color:#fff}
+  .leave-year{margin:8px 0 2px}
+  @media (max-width:720px){
+    .yearbar-lbl{display:none}
+    .yearseg{padding:2px}
+    .yearseg .yearbtn{padding:4px 8px;font-size:11px;min-height:26px}
+    .hero-act{flex-wrap:wrap;justify-content:flex-end}
+  }
+  html.pc-zoom .yearseg{padding:3px}
+
+  /* ---- 20) 팀장 전용 📌 화면 메모 (말풍선 핀 + 목록 드로어) ---- */
+  body.pin-mode main.main, body.pin-mode .topbar, body.pin-mode .foot{cursor:crosshair}
+  .pin-dock{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:58;display:flex;align-items:center;gap:6px}
+  .pin-dock[hidden]{display:none}
+  .pindock-btn{display:inline-flex;align-items:center;gap:6px;border:1px solid #E1DAF8;background:#fff;color:#2A2550;border-radius:999px;padding:9px 14px;font-size:12.5px;font-weight:800;line-height:1.1;box-shadow:0 6px 18px rgba(31,27,51,.16);cursor:pointer;white-space:nowrap}
+  .pindock-btn:hover{background:#F6F3FF}
+  .pindock-btn.main.on{background:#7C5CFA;border-color:#7C5CFA;color:#fff}
+  .pindock-btn .pin-badge{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:#7C5CFA;color:#fff;font-size:11px;font-weight:800}
+  .pindock-btn.main.on .pin-badge{background:#fff;color:#6243E8}
+  .pindock-btn.list{padding:9px 11px;font-size:12px}
+  .pin-mode-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(68px + env(safe-area-inset-bottom));z-index:59;display:flex;align-items:center;gap:8px;background:#2A2550;color:#fff;border-radius:999px;padding:8px 12px 8px 14px;font-size:12px;font-weight:700;box-shadow:0 10px 26px rgba(31,27,51,.28);max-width:calc(100vw - 24px);white-space:nowrap}
+  .pin-mode-bar b{font-weight:800;color:#DDD4FF}
+  .pin-mode-bar button{border:0;background:rgba(255,255,255,.16);color:#fff;border-radius:999px;padding:4px 10px;font-size:11.5px;font-weight:800;cursor:pointer;min-height:26px}
+  .pin-mode-bar[hidden]{display:none}
+  .pin-layer{position:fixed;inset:0;z-index:36;pointer-events:none;overflow:hidden}
+  .pin-item{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none}
+  .pin-item.off{display:none}
+  .pin-dot{position:absolute;left:-13px;top:-13px;width:26px;height:26px;border-radius:50% 50% 50% 5px;background:#7C5CFA;border:2px solid #fff;color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;pointer-events:auto;cursor:pointer;box-shadow:0 4px 12px rgba(80,52,190,.42);padding:0;line-height:1}
+  .pin-dot:hover{background:#6243E8}
+  .pin-bubble{position:absolute;left:17px;bottom:14px;max-width:240px;background:#fff;border:1.5px solid #C9B8FF;border-radius:14px;padding:7px 10px 7px 8px;box-shadow:0 8px 22px rgba(50,35,120,.18);pointer-events:auto;cursor:pointer;display:flex;align-items:flex-start;gap:6px;text-align:left;color:#1F1B33;font:inherit;transform:translateX(var(--pin-shift,0px))}
+  .pin-bubble:hover{border-color:#7C5CFA;background:#FBF9FF}
+  .pin-bubble::after{content:"";position:absolute;left:9px;bottom:-7px;width:11px;height:11px;background:#fff;border-right:1.5px solid #C9B8FF;border-bottom:1.5px solid #C9B8FF;transform:rotate(45deg);border-radius:0 0 3px 0}
+  .pin-bubble:hover::after{border-color:#7C5CFA;background:#FBF9FF}
+  .pin-item.flip-x .pin-bubble{left:auto;right:17px}
+  .pin-item.flip-x .pin-bubble::after{left:auto;right:9px}
+  .pin-item.below .pin-bubble{bottom:auto;top:14px}
+  .pin-item.below .pin-bubble::after{bottom:auto;top:-7px;border-right:0;border-bottom:0;border-left:1.5px solid #C9B8FF;border-top:1.5px solid #C9B8FF;border-radius:3px 0 0 0}
+  .pin-b-num{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:#7C5CFA;color:#fff;font-size:10.5px;font-weight:800;margin-top:1px}
+  .pin-b-txt{font-size:12px;font-weight:700;line-height:1.42;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word;min-width:0}
+  .pin-pop{position:fixed;z-index:78;width:300px;max-width:calc(100vw - 16px);background:#fff;border:1px solid #E1DAF8;border-radius:16px;box-shadow:0 18px 46px rgba(31,27,51,.26);padding:12px}
+  .pin-pop[hidden]{display:none}
+  .pin-pop-h{display:flex;align-items:center;gap:6px;margin-bottom:4px}
+  .pin-pop-h b{font-size:13px;font-weight:800;color:#1F1B33}
+  .pin-pop-close{margin-left:auto;border:0;background:transparent;color:#8B86A3;font-size:14px;font-weight:800;cursor:pointer;padding:2px 6px;border-radius:8px;min-height:26px}
+  .pin-pop-close:hover{background:#F1EFF9;color:#1F1B33}
+  .pin-pop-loc{font-size:11px;font-weight:700;color:#7A7594;line-height:1.45;margin:0 0 8px;word-break:break-word}
+  .pin-pop textarea{width:100%;min-height:84px;border:1px solid #D9D3F0;border-radius:11px;padding:9px 10px;font-size:13px;line-height:1.5;resize:vertical;outline:none;background:#FCFBFF}
+  .pin-pop textarea:focus{border-color:#7C5CFA;box-shadow:0 0 0 3px rgba(124,92,250,.15)}
+  .pin-pop-err{font-size:11.5px;font-weight:700;color:#D93848;margin-top:5px}
+  .pin-pop-act{display:flex;align-items:center;gap:6px;margin-top:8px;flex-wrap:wrap}
+  .pin-pop-act .grow{flex:1 1 auto}
+  .pin-pop-act button{border:1px solid #E1DAF8;background:#fff;color:#334155;border-radius:10px;padding:6px 10px;font-size:12px;font-weight:800;cursor:pointer;min-height:32px;white-space:nowrap}
+  .pin-pop-act button:hover{background:#F6F3FF}
+  .pin-pop-act button.primary{background:#7C5CFA;border-color:#7C5CFA;color:#fff}
+  .pin-pop-act button.danger{color:#D93848;border-color:#F3C8CD}
+  .pin-pop-act button.ok{color:#15803D;border-color:#BCE5CE}
+  .pin-pop-act button:disabled{opacity:.5;cursor:default}
+  .pin-drawer-mask{position:fixed;inset:0;z-index:69;background:rgba(24,24,27,.28)}
+  .pin-drawer-mask[hidden]{display:none}
+  .pin-drawer{position:fixed;top:0;right:0;bottom:0;z-index:70;width:min(410px,100vw);background:#fff;box-shadow:-12px 0 40px rgba(31,27,51,.22);display:flex;flex-direction:column}
+  .pin-drawer[hidden]{display:none}
+  .pin-dr-h{display:flex;align-items:center;gap:8px;padding:calc(14px + env(safe-area-inset-top)) 16px 12px;border-bottom:1px solid var(--line)}
+  .pin-dr-h b{font-size:15px;font-weight:800}
+  .pin-dr-count{font-size:11.5px;font-weight:800;color:#6243E8;background:#EFEAFF;border-radius:999px;padding:3px 8px}
+  .pin-dr-close{margin-left:auto;border:1px solid var(--line);background:#fff;border-radius:10px;width:34px;height:34px;font-size:15px;font-weight:800;cursor:pointer;color:#6B6785}
+  .pin-dr-actions{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:10px 16px;border-bottom:1px solid var(--line2);background:#FBFAFF}
+  .pin-dr-actions .pin-copy{border:0;background:#7C5CFA;color:#fff;border-radius:11px;padding:9px 12px;font-size:12.5px;font-weight:800;cursor:pointer;min-height:38px;flex:1 1 auto;white-space:nowrap}
+  .pin-dr-actions .pin-copy:disabled{opacity:.45;cursor:default}
+  .pin-dr-actions .pin-clear{border:1px solid #F3C8CD;background:#fff;color:#D93848;border-radius:11px;padding:8px 10px;font-size:11.5px;font-weight:800;cursor:pointer;min-height:38px;white-space:nowrap}
+  .pin-dr-actions .pin-clear:disabled{opacity:.45;cursor:default}
+  .pin-dr-chk{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;color:#64748B;cursor:pointer;min-height:32px;white-space:nowrap}
+  .pin-dr-body{flex:1 1 auto;overflow-y:auto;padding:10px 16px calc(20px + env(safe-area-inset-bottom))}
+  .pin-dr-group{margin:8px 0 10px}
+  .pin-dr-gh{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:800;color:#4B3F9E;margin:0 0 5px}
+  .pin-dr-gh span{background:#EFEAFF;border-radius:999px;padding:1px 7px;font-size:11px}
+  .pin-dr-item{border:1px solid var(--line);border-radius:13px;padding:9px 10px;margin:0 0 7px;background:#fff}
+  .pin-dr-item.res{background:#FAFAFB;opacity:.82}
+  .pin-dr-item.res .pin-dr-text{text-decoration:line-through;color:#8B86A3}
+  .pin-dr-top{display:flex;align-items:flex-start;gap:7px}
+  .pin-dr-num{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:#7C5CFA;color:#fff;font-size:11px;font-weight:800;margin-top:1px}
+  .pin-dr-item.res .pin-dr-num{background:#94A3B8}
+  .pin-dr-text{flex:1 1 auto;font-size:12.5px;font-weight:700;color:#1F1B33;line-height:1.5;white-space:pre-wrap;word-break:break-word;min-width:0}
+  .pin-dr-meta{font-size:10.5px;font-weight:700;color:#8B86A3;margin:4px 0 0 27px;line-height:1.45;word-break:break-word}
+  .pin-dr-acts{display:flex;gap:5px;margin:6px 0 0 27px;flex-wrap:wrap}
+  .pin-dr-acts button{border:1px solid #E1DAF8;background:#fff;color:#4B3F9E;border-radius:8px;padding:4px 8px;font-size:11px;font-weight:800;cursor:pointer;min-height:28px}
+  .pin-dr-acts button:hover{background:#F6F3FF}
+  .pin-dr-acts button.danger{color:#D93848;border-color:#F3C8CD}
+  .pin-dr-acts button.ok{color:#15803D;border-color:#BCE5CE}
+  .pin-dr-empty{font-size:12px;font-weight:700;color:#8B86A3;text-align:center;padding:28px 10px;line-height:1.7}
+
+  /* ---- 21) 업무 상세 맨 아래: 활동 기록 (작은 회색 글씨 · 최근 5줄 + 전체 보기 토글) ---- */
+  .actlog{margin-top:14px;padding:12px 4px 2px;border-top:1px solid var(--line2);color:#8A94A6}
+  .actlog-head{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+  .actlog-title{font-size:12px;font-weight:800;color:#7C8698;letter-spacing:-.1px}
+  .actlog-count{font-size:11px;font-weight:700;color:#A0A9B8}
+  .actlog-list{display:flex;flex-direction:column;gap:3px}
+  .actlog-row{display:flex;align-items:baseline;gap:6px;font-size:11.5px;line-height:1.55;color:#7E8899;font-weight:600;word-break:break-word}
+  .actlog-when{flex:0 0 auto;font-size:11px;color:#A0A9B8;font-variant-numeric:tabular-nums;min-width:74px}
+  .actlog-dot{flex:0 0 auto;width:3px;height:3px;border-radius:50%;background:#C3CAD6;transform:translateY(-2px)}
+  .actlog-txt{flex:1 1 auto;min-width:0}
+  .actlog-txt b{font-weight:700;color:#6B7688}
+  .actlog-empty{font-size:11.5px;color:#A0A9B8;font-weight:600}
+  .actlog-toggle-wrap{margin-top:6px}
+  .actlog-toggle{border:1px solid #E6ECF5;background:#fff;color:#64748B;border-radius:999px;padding:4px 10px;font-size:11px;font-weight:800;cursor:pointer;min-height:28px}
+  .actlog-toggle:hover{background:#F6F8FC;color:#334155}
+  @media (max-width:720px){ .actlog-row{font-size:11.5px} .actlog-when{min-width:64px} }
+
+
+  .perm-scope{margin:2px 0 0;font-size:11.5px;font-weight:700;color:#8B86A3;line-height:1.5}
+
+
+  /* ---- 23) 휴가 규정 · 구분 정책 카드 (#12692) ---- */
+  .leave-policy{margin:18px 0 0}
+  .leave-policy .page{margin-top:6px}
+  .pol-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:10px;align-items:start}
+  .pol-card{border:1px solid var(--line);border-radius:16px;background:#fff;padding:12px 14px;box-shadow:0 1px 2px rgba(15,23,42,.03);min-width:0}
+  .pol-card.wide{grid-column:1/-1}
+  .pol-title{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:800;color:var(--ink);margin:0 0 8px;letter-spacing:-.1px}
+  .pol-title .chip{margin-left:auto}
+  .pol-sub{font-size:11.5px;font-weight:700;color:var(--muted);margin:-4px 0 8px;line-height:1.5}
+  .pol-units{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:6px}
+  .pol-unit{border:1px solid var(--line2);border-radius:11px;padding:7px 9px;background:#FAFBFF;min-width:0}
+  .pol-unit b{display:block;font-size:12px;font-weight:800;color:var(--ink)}
+  .pol-unit span{display:block;font-size:11px;font-weight:700;color:#6B7688;margin-top:1px;line-height:1.4}
+  .pol-list{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px}
+  .pol-list li{position:relative;padding-left:12px;font-size:12px;font-weight:600;color:var(--ink2);line-height:1.55}
+  .pol-list li::before{content:"";position:absolute;left:2px;top:7px;width:4px;height:4px;border-radius:50%;background:#B8A8F5}
+  .pol-list li b{font-weight:800;color:var(--ink)}
+  .pol-steps{margin:0;padding:0;list-style:none;counter-reset:polstep;display:flex;flex-direction:column;gap:6px}
+  .pol-steps li{counter-increment:polstep;position:relative;padding-left:26px;font-size:12px;font-weight:600;color:var(--ink2);line-height:1.55}
+  .pol-steps li::before{content:counter(polstep);position:absolute;left:0;top:0;width:18px;height:18px;border-radius:50%;background:#EFEAFF;color:#6243E8;font-size:10.5px;font-weight:800;display:flex;align-items:center;justify-content:center}
+  .pol-steps li b{font-weight:800;color:var(--ink)}
+  .pol-tblwrap{overflow-x:auto}
+  .pol-tbl{width:100%;border-collapse:collapse;font-size:11.5px;font-weight:600;color:var(--ink2)}
+  .pol-tbl th{text-align:left;font-size:11px;font-weight:800;color:#7C8698;padding:4px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+  .pol-tbl td{padding:4px 6px;border-bottom:1px solid var(--line2);line-height:1.45;vertical-align:top}
+  .pol-tbl td:first-child{font-weight:800;color:var(--ink);white-space:nowrap}
+  .pol-tbl td:nth-child(3){white-space:nowrap;font-weight:800;color:#4B3F9E}
+  .pol-note{font-size:11px;font-weight:700;color:#8B86A3;margin:7px 0 0;line-height:1.55}
+  .pol-toggle{margin-top:8px;border:1px solid #E1DAF8;background:#FBFAFF;color:#4B3F9E;border-radius:999px;padding:5px 11px;font-size:11.5px;font-weight:800;cursor:pointer;min-height:30px}
+  .pol-toggle:hover{background:#F3EFFF}
+  .pol-clauses{margin:8px 0 0;display:flex;flex-direction:column;gap:6px}
+  .pol-clauses[hidden]{display:none}
+  .pol-clauses p{margin:0;font-size:11.5px;font-weight:600;color:#5B6579;line-height:1.6}
+  .pol-clauses p b{font-weight:800;color:var(--ink2);display:block;margin-bottom:1px}
+  @media (max-width:720px){ .pol-grid{grid-template-columns:1fr} }
+
+  /* ---- 22) 권한 ? 도움말 툴팁 (#12626) ---- */
+  .adm-toggle-item{display:inline-flex;align-items:center;gap:4px}
+  .perm-help{position:relative;display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;background:#EFEAFF;color:#6243E8;font-size:10.5px;font-weight:800;cursor:help;flex:0 0 auto}
+  .perm-help:hover,.perm-help:focus{background:#7C5CFA;color:#fff;outline:none}
+  .perm-help::after{content:attr(data-tip);position:absolute;left:50%;transform:translateX(-50%);bottom:calc(100% + 8px);background:var(--ink);color:#fff;font-size:11.5px;font-weight:700;line-height:1.5;padding:7px 10px;border-radius:9px;white-space:normal;width:max-content;max-width:240px;text-align:left;z-index:80;box-shadow:0 8px 20px rgba(15,23,42,.28);pointer-events:none;opacity:0;visibility:hidden;transition:opacity .12s}
+  .perm-help::before{content:"";position:absolute;left:50%;transform:translateX(-50%);bottom:calc(100% + 2px);border:5px solid transparent;border-top-color:var(--ink);z-index:81;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .12s}
+  .perm-help:hover::after,.perm-help:focus::after,.perm-help:hover::before,.perm-help:focus::before{opacity:1;visibility:visible}
+
+  .pin-tabs{display:flex;gap:4px;padding:8px 14px 0;border-bottom:1px solid var(--line2);background:#fff}
+  .pin-tab{flex:1 1 0;border:0;background:transparent;border-bottom:2px solid transparent;padding:7px 6px 8px;font-size:12.5px;font-weight:800;color:#8B86A3;cursor:pointer;min-height:36px;border-radius:10px 10px 0 0;white-space:nowrap}
+  .pin-tab:hover{color:#4B3F9E;background:#FAF8FF}
+  .pin-tab[aria-selected="true"]{color:#6243E8;border-bottom-color:#7C5CFA}
+  .pin-tab span{font-weight:800}
+  .pin-history-note{padding:9px 16px;font-size:11.5px;font-weight:700;color:#8B86A3;line-height:1.5;border-bottom:1px solid var(--line2);background:#FBFAFF}
+  .pin-batch{border:1px solid var(--line);border-radius:14px;padding:9px 10px;margin:0 0 10px;background:#FBFAFF}
+  .pin-batch-h{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11.5px;font-weight:800;color:#4B3F9E;margin:0 0 6px}
+  .pin-batch-h .pin-batch-time{color:#6B6785;font-variant-numeric:tabular-nums;font-weight:800}
+  .pin-batch-h .pin-batch-note{background:#ECE6FF;border-radius:999px;padding:2px 8px;font-size:11px;font-weight:800;color:#4B3F9E}
+  .pin-batch-h .pin-batch-n{margin-left:auto;font-size:11px;color:#8B86A3;font-weight:800}
+  .pin-batch .pin-dr-item{margin:0 0 6px}
+  .pin-batch .pin-dr-item:last-child{margin-bottom:0}
+  @media (max-width:720px){
+    .pin-dock{right:10px;bottom:calc(10px + env(safe-area-inset-bottom))}
+    .pindock-btn{padding:8px 11px;font-size:11.5px}
+    .pin-mode-bar{bottom:calc(60px + env(safe-area-inset-bottom));font-size:11px}
+    .pin-bubble{max-width:min(210px,calc(100vw - 96px))}
+    .pin-dr-actions{padding:9px 12px}
+    .pin-dr-body{padding:8px 12px calc(18px + env(safe-area-inset-bottom))}
+  }
+
 </style>
 </head>
 <body>
@@ -1747,6 +1930,12 @@
   var NOW = new Date();
   var TODAY = iso(NOW);
   CAL.y = NOW.getFullYear(); CAL.m = NOW.getMonth() + 1;
+
+  // ---- v7: 연도별 보기 + 팀장 전용 화면 메모 상태 ----
+  var YEAR_FILTER = String(TODAY.slice(0, 4));   // "2025" | "2026" | "2027" | "all"
+  var PIN_TABS = { dashboard: "상황판", board: "업무 보드", leave: "휴가", notice: "공지·문서", admin: "팀구성원", settings: "설정", me: "내 공간" };
+  var PIN_TAB_ORDER = ["dashboard", "board", "leave", "notice", "admin", "settings", "me"];
+  var PIN = { MODE: false, DRAFT: null, EDIT_ID: null, DRAWER: false, TAB: "open", PENDING: false, LAYOUT_T: 0, _RO: null };
 
   // ================================================================ helpers
   function iso(d) {
@@ -2039,11 +2228,12 @@
   // ---- permission / session
   function capsFromMember(m) {
     var admin = m.role === "admin";
-    var w = !!m.can_write, e = !!m.can_edit;
+    var w = !!m.can_write;
     var assign = admin || !!m.can_assign;
     return {
-      task_write: w, task_write_own: w, task_edit_any: e, task_assign: assign,
-      notice_write: e, rules_write: e,
+      task_write: w, task_write_own: w, task_edit_any: admin, task_assign: assign,
+      // 공지·문서 / 메일 규칙 쓰기는 권한 토글과 무관하게 팀장(admin) 전용 (#12644 · #12670)
+      notice_write: admin, rules_write: admin,
       leave_any: admin, leave_own: w,
       manage: admin, owner: admin, admin: admin
     };
@@ -2051,7 +2241,8 @@
   function caps(key) { return !!(ME && ME.caps && ME.caps[key]); }
   function canEditTask(t) {
     if (!ME) return false;
-    if (ME.can_edit) return true;
+    if (isAdmin()) return true;
+    // 활성 팀원은 본인 담당 업무를 항상 수정(진행 변경) 가능 — 다른 팀원의 업무는 읽기 전용 (#12670)
     return !!(ME.can_write && ME.name && t && t.assignee === ME.name);
   }
   function canWriteBoard() { return !!(ME && ME.can_write); }
@@ -2220,6 +2411,10 @@
   }
 
   async function apiLoad() {
+    // 📌 화면 메모는 팀장(활성 admin)만 조회 — 팀원 계정은 쿼리 자체를 보내지 않음(RLS상도 0행)
+    var pinJob = (REAL_ME && REAL_ME.role === "admin")
+      ? sb.from("leader_ui_pins").select("*").order("created_at", { ascending: true })
+      : Promise.resolve({ data: [], error: null });
     var res = await Promise.all([
       loadMembersSafe(),
       sb.from("tasks").select("*").order("ord", { ascending: true }),
@@ -2236,7 +2431,8 @@
       sb.from("task_type_templates").select("*").order("ord", { ascending: true }),
       sb.rpc("leave_slots"),
       sb.rpc("my_leave_total"),
-      sb.from("member_eval_notes").select("*")
+      sb.from("member_eval_notes").select("*"),
+      pinJob
     ]);
     res.forEach(function (r) { if (r.error) throw r.error; });
     var members = shapeMembers(unwrap(res[0]));
@@ -2265,6 +2461,7 @@
     var rules = (unwrap(res[5]) || []).map(function (r) { return { id: r.id, keyword: r.keyword, site: r.site || "공통", category: r.category || "auto", enabled: !!r.enabled }; });
     var evalNotes = {};
     (unwrap(res[15]) || []).forEach(function (n) { if (n && n.member) evalNotes[n.member] = n.note || ""; });
+    var uiPins = (unwrap(res[16]) || []).map(shapePin);
     return {
       ok: true, status: 200, data: {
         team: { name: "공교육디자인팀", workspace: "26_EBS 운영디자인" },
@@ -2287,6 +2484,7 @@
         name_tags: (unwrap(res[8]) || []).map(shapeTag),
         top_alerts: (unwrap(res[9]) || []).map(shapeAlert),
         eval_notes: evalNotes,
+        ui_pins: uiPins,
         as_of: asOf
       }
     };
@@ -2541,7 +2739,7 @@
     var curRes = await sb.from("tasks").select("id").eq("id", id).maybeSingle();
     if (curRes.error) throw curRes.error;
     if (!curRes.data) return { ok: false, status: 404, message: "업무를 찾을 수 없습니다." };
-    if (!ME.can_edit) return deny("업무를 삭제할 권한이 없습니다.");
+    if (!isAdmin()) return deny("업무 삭제는 팀장만 할 수 있습니다.");
     var dt = await sb.from("tasks").delete().eq("id", id);
     if (dt.error) throw dt.error;
     return { ok: true, status: 200, data: { deleted: id } };
@@ -2576,7 +2774,8 @@
 
   // ---- 하위업무(체크리스트) API
   async function apiSubtaskAdd(taskId, body) {
-    if (!canWriteBoard()) return deny("하위업무를 추가할 권한이 없습니다.");
+    var tks = taskById(taskId);
+    if (!tks || !canEditTask(tks)) return deny("이 업무의 하위업무를 변경할 권한이 없습니다.");
     var items = [];
     if (body && Array.isArray(body.items)) items = cleanSubtasks(body.items);
     else if (body && body.title) items = cleanSubtasks([body.title]);
@@ -2593,7 +2792,8 @@
     return { ok: true, status: 200, data: { task_id: taskId, subtasks: arr } };
   }
   async function apiSubtaskUpdate(sid, body) {
-    if (!canWriteBoard()) return deny("하위업무를 변경할 권한이 없습니다.");
+    var tku = taskById((body && body.task_id) || "");
+    if (!tku || !canEditTask(tku)) return deny("이 업무의 하위업무를 변경할 권한이 없습니다.");
     var upd = {};
     if (body && body.done !== undefined) upd.done = !!body.done;
     if (body && body.title !== undefined) {
@@ -2611,9 +2811,11 @@
     return { ok: true, status: 200, data: { task_id: taskId, subtasks: arr } };
   }
   async function apiSubtaskDelete(sid, taskId) {
+    var tkd = taskById(taskId);
+    if (!tkd || !canEditTask(tkd)) return deny("이 업무의 하위업무를 삭제할 권한이 없습니다.");
     var d = await sb.from("task_subtasks").delete().eq("id", sid).select();
     if (d.error) throw d.error;
-    if (!d.data || !d.data.length) return deny("하위업무를 삭제할 권한이 없습니다 (편집 권한 또는 담당자만 삭제 가능).");
+    if (!d.data || !d.data.length) return deny("하위업무를 삭제할 권한이 없습니다 (담당자 또는 팀장만 삭제 가능).");
     var arr = await fetchSubtasksOf(taskId);
     syncTaskSubtasks(taskId, arr);
     return { ok: true, status: 200, data: { task_id: taskId, subtasks: arr } };
@@ -2864,7 +3066,7 @@
 
   // ---- notices / rules
   async function apiNoticeCreate(body) {
-    if (!caps("notice_write")) return deny("공지를 등록할 권한이 없습니다.");
+    if (!isAdmin()) return deny("공지·문서는 팀장만 등록할 수 있습니다.");
     body = body || {};
     var title = String(body.title || "").trim().slice(0, 140);
     if (!title) return { ok: false, status: 400, message: "제목을 입력하세요." };
@@ -2879,7 +3081,7 @@
     return { ok: true, status: 200, data: { notices: await fetchNotices() } };
   }
   async function apiNoticeUpdate(id, body) {
-    if (!caps("notice_write")) return deny("공지를 수정할 권한이 없습니다.");
+    if (!isAdmin()) return deny("공지·문서는 팀장만 수정할 수 있습니다.");
     body = body || {};
     var upd = {};
     ["title", "body", "kind"].forEach(function (k) {
@@ -2896,13 +3098,13 @@
     return { ok: true, status: 200, data: { notices: await fetchNotices() } };
   }
   async function apiNoticeDelete(id) {
-    if (!caps("notice_write")) return deny("공지를 삭제할 권한이 없습니다.");
+    if (!isAdmin()) return deny("공지·문서는 팀장만 삭제할 수 있습니다.");
     var d = await sb.from("notices").delete().eq("id", id);
     if (d.error) throw d.error;
     return { ok: true, status: 200, data: { notices: await fetchNotices() } };
   }
   async function apiRuleCreate(body) {
-    if (!caps("rules_write")) return deny("메일 규칙을 바꿀 권한이 없습니다.");
+    if (!isAdmin()) return deny("메일 규칙은 팀장만 바꿀 수 있습니다.");
     body = body || {};
     var keyword = String(body.keyword || "").trim().slice(0, 40);
     if (!keyword) return { ok: false, status: 400, message: "키워드를 입력하세요." };
@@ -2917,7 +3119,7 @@
     return { ok: true, status: 200, data: { rules: await fetchRules() } };
   }
   async function apiRuleUpdate(id, body) {
-    if (!caps("rules_write")) return deny("메일 규칙을 바꿀 권한이 없습니다.");
+    if (!isAdmin()) return deny("메일 규칙은 팀장만 바꿀 수 있습니다.");
     body = body || {};
     var upd = {};
     if (body.enabled !== undefined) upd.enabled = !!body.enabled;
@@ -2930,13 +3132,13 @@
     return { ok: true, status: 200, data: { rules: await fetchRules() } };
   }
   async function apiRuleDelete(id) {
-    if (!caps("rules_write")) return deny("메일 규칙을 바꿀 권한이 없습니다.");
+    if (!isAdmin()) return deny("메일 규칙은 팀장만 바꿀 수 있습니다.");
     var d = await sb.from("rules").delete().eq("id", id);
     if (d.error) throw d.error;
     return { ok: true, status: 200, data: { rules: await fetchRules() } };
   }
   async function apiRuleSettings(body) {
-    if (!caps("rules_write")) return deny("메일 규칙을 바꿀 권한이 없습니다.");
+    if (!isAdmin()) return deny("메일 규칙은 팀장만 바꿀 수 있습니다.");
     body = body || {};
     if (body.first_only !== undefined) await putSetting("rule_first_only", !!body.first_only);
     if (body.exclude_reply !== undefined) await putSetting("rule_exclude_reply", !!body.exclude_reply);
@@ -3085,6 +3287,10 @@
     else if (m === "POST" && p === "owner/settings") job = apiOwnerSettings(body);
     else if (m === "POST" && p === "settings/ui") job = apiUiSave(body);
     else if (m === "POST" && p === "eval-notes") job = apiEvalNoteSave(body);
+    else if (m === "POST" && p === "ui-pins") job = apiPinCreate(body);
+    else if (m === "POST" && p === "ui-pins/resolve-all") job = apiPinResolveAll(body);
+    else if (m === "PATCH" && (mm = /^ui-pins\/([^/]+)$/.exec(p))) job = apiPinUpdate(decodeURIComponent(mm[1]), body);
+    else if (m === "DELETE" && (mm = /^ui-pins\/([^/]+)$/.exec(p))) job = apiPinDelete(decodeURIComponent(mm[1]));
     else if (m === "POST" && p === "name-tags") job = apiTagSave(null, body);
     else if (m === "PATCH" && (mm = /^name-tags\/([^/]+)$/.exec(p))) job = apiTagSave(decodeURIComponent(mm[1]), body);
     else if (m === "DELETE" && (mm = /^name-tags\/([^/]+)$/.exec(p))) job = apiTagDelete(decodeURIComponent(mm[1]));
@@ -3299,6 +3505,736 @@
     bell: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 1 1 12 0c0 5 2 6 2 6H4s2-1 2-6z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>'
   };
 
+
+  // ================================================================ 연도별 보기 (상황판 · 업무 보드 · 휴가)
+  function currentYear() { return String((parse(TODAY) || new Date()).getFullYear()); }
+  function yearLabel(v) { return v === "all" ? "전체" : String(v) + "년"; }
+  function taskYear(t) {
+    if (!t) return currentYear();
+    var d = t.due || t.draft_start_date || "";
+    if (!d) { var sp = taskSpan(t); d = (sp && (sp.end || sp.start)) || ""; }
+    if (!d && t.created) d = String(t.created).slice(0, 10);
+    if (!d) { (t.stages || []).forEach(function (s) { if (!d && s && (s.start || s.end)) d = s.start || s.end; }); }
+    var y = String(d || "").slice(0, 4);
+    return /^\d{4}$/.test(y) ? y : currentYear();
+  }
+  function taskInYear(t) { return YEAR_FILTER === "all" || taskYear(t) === YEAR_FILTER; }
+  function leaveInYear(l) { return YEAR_FILTER === "all" || String((l && l.date) || "").slice(0, 4) === YEAR_FILTER; }
+  function slotInYear(l) { return leaveInYear(l); }
+  function yearFilteredTasks() { return ((D && D.tasks) || []).filter(taskInYear); }
+  function yearOptions() {
+    var cur = Number(currentYear()) || 2026;
+    var set = {};
+    set[String(cur - 1)] = true; set[String(cur)] = true; set[String(cur + 1)] = true;
+    ((D && D.tasks) || []).forEach(function (t) { var y = taskYear(t); if (/^\d{4}$/.test(y)) set[y] = true; });
+    ((D && D.leaves) || []).forEach(function (l) { var y = String((l && l.date) || "").slice(0, 4); if (/^\d{4}$/.test(y)) set[y] = true; });
+    if (YEAR_FILTER !== "all" && /^\d{4}$/.test(YEAR_FILTER)) set[YEAR_FILTER] = true;
+    return Object.keys(set).sort();
+  }
+  function yearSelector() {
+    var box = h("div", { class: "yearbar", id: "yearFilter", role: "group", "aria-label": "연도별 보기" },
+      h("span", { class: "yearbar-lbl", text: "연도별" }));
+    var seg = h("div", { class: "yearseg" });
+    yearOptions().forEach(function (y) {
+      seg.appendChild(h("button", { type: "button", class: "yearbtn", "data-year": y,
+        "aria-pressed": YEAR_FILTER === y ? "true" : "false", title: y + "년 업무·휴가만 보기",
+        onclick: function () { setYearFilter(y); } }, yearLabel(y)));
+    });
+    seg.appendChild(h("button", { type: "button", class: "yearbtn", "data-year": "all",
+      "aria-pressed": YEAR_FILTER === "all" ? "true" : "false", title: "모든 연도 보기",
+      onclick: function () { setYearFilter("all"); } }, "전체"));
+    box.appendChild(seg);
+    return box;
+  }
+  function setYearFilter(y) {
+    YEAR_FILTER = (y === "all") ? "all" : String(y);
+    render();
+    window.scrollTo(0, 0);
+  }
+
+  // ================================================================ 팀장 전용 📌 화면 메모 (leader_ui_pins · 말풍선 핀)
+  function pinAllowed() {
+    return !!(REAL_ME && REAL_ME.role === "admin" && ME && ME.role === "admin" && !PREVIEW && isAdmin());
+  }
+  function shapePin(r) {
+    return {
+      id: r.id, tab: r.tab || "dashboard", tab_label: r.tab_label || "",
+      viewmode: r.viewmode === "mobile" ? "mobile" : "pc", board_mode: r.board_mode || "",
+      x_pct: Math.max(0, Math.min(100, Number(r.x_pct) || 0)),
+      y_pct: Math.max(0, Math.min(100, Number(r.y_pct) || 0)),
+      section: r.section || "", spot: r.spot || "", text: r.text || "",
+      status: (r.status === "resolved" || (r.status === undefined && !!r.resolved)) ? "resolved" : "open",
+      resolved: (r.status === "resolved" || (r.status === undefined && !!r.resolved)),
+      version_note: r.version_note || "",
+      created_by: r.created_by || "",
+      created_at: r.created_at || "", updated_at: r.updated_at || "", resolved_at: r.resolved_at || null
+    };
+  }
+  function pinAll() { return (D && Array.isArray(D.ui_pins)) ? D.ui_pins.slice() : []; }
+  function pinOpenPins() {
+    return pinAll().filter(function (p) { return p.status === "open"; }).sort(function (a, b) {
+      var at = a.created_at || "", bt = b.created_at || "";
+      if (at !== bt) return at < bt ? -1 : 1;
+      return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
+    });
+  }
+  function pinResolvedPins() {
+    return pinAll().filter(function (p) { return p.status === "resolved"; }).sort(function (a, b) {
+      var at = a.resolved_at || "", bt = b.resolved_at || "";
+      if (at !== bt) return at < bt ? 1 : -1;
+      var ac = a.created_at || "", bc = b.created_at || "";
+      return ac < bc ? 1 : ac > bc ? -1 : 0;
+    });
+  }
+  function pinNumberMap() {
+    var map = {};
+    pinOpenPins().forEach(function (p, i) { map[p.id] = i + 1; });
+    return map;
+  }
+  function pinById(id) {
+    var arr = pinAll();
+    for (var i = 0; i < arr.length; i++) if (arr[i].id === id) return arr[i];
+    return null;
+  }
+  function pinTabLabel(tab) { return PIN_TABS[tab] || tab || "화면"; }
+  function pinViewModeLabel(v) { return v === "mobile" ? "모바일" : "PC"; }
+  function pinBoardModeLabel(v) { return v === "list" ? "리스트형" : v === "calendar" ? "캘린더형" : v === "cards" ? "카드형" : ""; }
+  function pinCurrentTab() { return PIN_TABS[view] ? view : "dashboard"; }
+  function pinCurrentBoardMode() { return view === "board" ? (VIEWMODE || "cards") : ""; }
+  function pinWhereText(p) {
+    var parts = [];
+    if (p.section) parts.push(p.section);
+    if (p.spot && p.spot !== p.section) parts.push(p.spot);
+    return parts.join(" · ");
+  }
+  function pinWhereFull(p) {
+    var parts = [pinTabLabel(p.tab)];
+    var bm = pinBoardModeLabel(p.board_mode);
+    if (bm) parts.push(bm);
+    parts.push(pinViewModeLabel(p.viewmode));
+    var w = pinWhereText(p);
+    if (w) parts.push(w);
+    return parts.join(" · ");
+  }
+  function pinDocSize() {
+    var de = document.documentElement;
+    return {
+      w: Math.max(de.scrollWidth || 0, window.innerWidth || 0, 1),
+      h: Math.max(de.scrollHeight || 0, window.innerHeight || 0, 1)
+    };
+  }
+  function pinNearestSection(target) {
+    if (!target || !target.closest) return "";
+    if (target.closest("#pinDock, #pinPop, #pinDrawer, #pinDrawerMask, #pinLayer, #pinModeBar")) return "";
+    var hs = document.querySelectorAll("#view h2, #view h3, #view h4, #view .col-t, #view .set-sec, #view .ls-title");
+    var best = "", bestEl = null;
+    for (var i = 0; i < hs.length; i++) {
+      var el = hs[i];
+      if (el.getClientRects().length === 0) continue;
+      var before = (el === target) || !!(el.compareDocumentPosition(target) & Node.DOCUMENT_POSITION_FOLLOWING);
+      if (!before) continue;
+      var t = String(el.textContent || "").replace(/\s+/g, " ").trim();
+      if (!t) continue;
+      if (!bestEl || (bestEl.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING)) { bestEl = el; best = t.slice(0, 48); }
+    }
+    return best;
+  }
+  function pinNearestSpot(target) {
+    var el = target;
+    for (var d = 0; d < 5 && el && el.nodeType === 1 && el !== document.body; d++, el = el.parentElement) {
+      if (el.closest && el.closest("#pinLayer, #pinPop, #pinDrawer, #pinDock, #pinModeBar")) return "";
+      var lbl = String(el.getAttribute("aria-label") || el.getAttribute("title") || "").replace(/\s+/g, " ").trim();
+      if (lbl && lbl.length <= 60) return lbl.slice(0, 48);
+      if (/^(BUTTON|A|LABEL|TH|SUMMARY|H1|H2|H3|H4|STRONG|B|OPTION)$/.test(el.tagName || "")) {
+        var tx = String(el.textContent || "").replace(/\s+/g, " ").trim();
+        if (tx && tx.length <= 48) return tx;
+      }
+    }
+    return "";
+  }
+  function pinSpotFromClick(e, target) {
+    var sz = pinDocSize();
+    var sx = window.scrollX || window.pageXOffset || 0;
+    var sy = window.scrollY || window.pageYOffset || 0;
+    var px = sx + e.clientX, py = sy + e.clientY;
+    var tab = pinCurrentTab();
+    return {
+      tab: tab, tab_label: pinTabLabel(tab),
+      viewmode: activeViewMode(), board_mode: pinCurrentBoardMode(),
+      x_pct: Math.max(0, Math.min(100, Math.round(px / sz.w * 10000) / 100)),
+      y_pct: Math.max(0, Math.min(100, Math.round(py / sz.h * 10000) / 100)),
+      section: pinNearestSection(target), spot: pinNearestSpot(target)
+    };
+  }
+  function pinCopyText() {
+    var open = pinOpenPins();
+    if (!open.length) return "";
+    var nums = pinNumberMap();
+    var groups = {}, order = [];
+    open.forEach(function (p) {
+      var tab = PIN_TABS[p.tab] ? p.tab : "other";
+      if (!groups[tab]) { groups[tab] = []; order.push(tab); }
+      groups[tab].push(p);
+    });
+    order.sort(function (a, b) {
+      var ia = PIN_TAB_ORDER.indexOf(a), ib = PIN_TAB_ORDER.indexOf(b);
+      if (ia < 0) ia = 99; if (ib < 0) ib = 99;
+      return ia - ib;
+    });
+    var lines = [];
+    lines.push("[EBS 웹 보드 화면 수정 요청 · " + TODAY + " · 열린 메모 " + open.length + "건]");
+    order.forEach(function (tabKey) {
+      lines.push("");
+      lines.push("[" + pinTabLabel(tabKey) + "]");
+      groups[tabKey].forEach(function (p) {
+        var tagParts = [pinViewModeLabel(p.viewmode)];
+        var bm = pinBoardModeLabel(p.board_mode);
+        if (bm && p.tab === "board") tagParts.push(bm);
+        var body = String(p.text || "").replace(/\s+/g, " ").trim();
+        lines.push(nums[p.id] + ". (" + tagParts.join(" · ") + ") " + body);
+        var where = pinWhereText(p);
+        if (where) lines.push("   위치: " + where);
+      });
+    });
+    return lines.join("\n");
+  }
+  function pinShortTime(ts) {
+    if (!ts) return "";
+    var d = new Date(ts);
+    if (isNaN(d.getTime())) return "";
+    var p = function (n) { return (n < 10 ? "0" : "") + n; };
+    return (d.getMonth() + 1) + "/" + d.getDate() + " " + p(d.getHours()) + ":" + p(d.getMinutes());
+  }
+  function pinFullTime(ts) {
+    if (!ts) return "—";
+    var d = new Date(ts);
+    if (isNaN(d.getTime())) return String(ts).slice(0, 16);
+    var p = function (n) { return (n < 10 ? "0" : "") + n; };
+    return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + " " + p(d.getHours()) + ":" + p(d.getMinutes());
+  }
+  function pinUpsertLocal(row) {
+    var p = shapePin(row);
+    if (!D.ui_pins) D.ui_pins = [];
+    var found = false;
+    D.ui_pins = D.ui_pins.map(function (x) { if (x.id === p.id) { found = true; return p; } return x; });
+    if (!found) D.ui_pins.push(p);
+  }
+
+  // ---- pin DOM
+  function ensurePinDom() {
+    if (!document.getElementById("pinDock")) document.body.appendChild(h("div", { class: "pin-dock", id: "pinDock", role: "region", "aria-label": "팀장 전용 화면 메모" }));
+    if (!document.getElementById("pinModeBar")) document.body.appendChild(h("div", { class: "pin-mode-bar", id: "pinModeBar", role: "status", hidden: true }));
+    if (!document.getElementById("pinLayer")) document.body.appendChild(h("div", { class: "pin-layer", id: "pinLayer", "aria-label": "화면 메모 핀" }));
+    if (!document.getElementById("pinPop")) document.body.appendChild(h("div", { class: "pin-pop", id: "pinPop", role: "dialog", hidden: true }));
+    if (!document.getElementById("pinDrawerMask")) document.body.appendChild(h("div", { class: "pin-drawer-mask", id: "pinDrawerMask", hidden: true, onclick: function () { closePinDrawer(); } }));
+    if (!document.getElementById("pinDrawer")) document.body.appendChild(h("aside", { class: "pin-drawer", id: "pinDrawer", "aria-label": "화면 메모 목록", hidden: true }));
+    if (!PIN._RO && window.ResizeObserver) {
+      PIN._RO = new ResizeObserver(function () { schedulePinLayout(); });
+      var v = document.getElementById("view");
+      if (v) PIN._RO.observe(v);
+      if (document.body) PIN._RO.observe(document.body);
+    }
+  }
+  function teardownPinUI() {
+    PIN.MODE = false; PIN.DRAFT = null; PIN.EDIT_ID = null; PIN.PENDING = false;
+    PIN.DRAWER = false; PIN.TAB = "open";
+    document.body.classList.remove("pin-mode");
+    ["pinDock", "pinModeBar", "pinLayer", "pinPop", "pinDrawer", "pinDrawerMask"].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el && el.parentNode) el.parentNode.removeChild(el);
+    });
+  }
+  function refreshPinUI() {
+    if (!pinAllowed()) { teardownPinUI(); return; }
+    ensurePinDom();
+    if (view === "me" && !PIN.MODE) { /* 내 공간에서도 동일하게 핀 표시 */ }
+    paintPinDock();
+    paintPinModeBar();
+    paintPinLayer();
+    paintPinDrawer();
+    if (PIN.EDIT_ID && !pinById(PIN.EDIT_ID)) closePinPop();
+  }
+  function paintPinDock() {
+    var dock = document.getElementById("pinDock");
+    if (!dock) return;
+    clear(dock);
+    var n = pinOpenPins().length;
+    dock.appendChild(h("button", { type: "button", class: "pindock-btn main" + (PIN.MODE ? " on" : ""), id: "pinToggleBtn",
+      "aria-pressed": PIN.MODE ? "true" : "false",
+      title: PIN.MODE ? "화면 메모 위치 선택 끄기 (ESC)" : "화면을 눌러 수정 요청 메모 남기기",
+      onclick: function () { togglePinMode(); } },
+      h("span", { text: "📌 화면 메모" }),
+      h("span", { class: "pin-badge", id: "pinCountBadge", text: String(n) })
+    ));
+    dock.appendChild(h("button", { type: "button", class: "pindock-btn list", id: "pinListBtn",
+      "aria-expanded": PIN.DRAWER ? "true" : "false", title: "화면 메모 목록 · 전체 복사",
+      onclick: function () { togglePinDrawer(); } },
+      h("span", { text: "📋 목록" })
+    ));
+  }
+  function paintPinModeBar() {
+    var bar = document.getElementById("pinModeBar");
+    if (!bar) return;
+    clear(bar);
+    bar.hidden = !PIN.MODE;
+    if (!PIN.MODE) return;
+    bar.appendChild(h("span", {}, "📌 메모할 위치를 화면에서 ", h("b", { text: "클릭" }), "하세요"));
+    bar.appendChild(h("button", { type: "button", id: "pinModeOffBtn", onclick: function () { setPinMode(false); } }, "끄기 (ESC)"));
+  }
+  function setPinMode(on) {
+    if (!pinAllowed()) { PIN.MODE = false; document.body.classList.remove("pin-mode"); return; }
+    PIN.MODE = !!on;
+    if (!PIN.MODE) { PIN.DRAFT = null; if (!PIN.EDIT_ID) closePinPop(); }
+    document.body.classList.toggle("pin-mode", PIN.MODE);
+    paintPinDock();
+    paintPinModeBar();
+  }
+  function togglePinMode() { setPinMode(!PIN.MODE); }
+
+  // ---- speech-bubble pin layer
+  function pinDomPos(p, sz) { return { x: (p.x_pct / 100) * sz.w, y: (p.y_pct / 100) * sz.h }; }
+  function paintPinLayer() {
+    var layer = document.getElementById("pinLayer");
+    if (!layer) return;
+    clear(layer);
+    var nums = pinNumberMap();
+    var tab = pinCurrentTab();
+    pinOpenPins().filter(function (p) { return p.tab === tab; }).forEach(function (p) {
+      var n = nums[p.id];
+      var item = h("div", { class: "pin-item", "data-pin": p.id, "data-num": String(n) },
+        h("button", { type: "button", class: "pin-dot", "aria-label": "화면 메모 " + n + "번 열기: " + (p.text || ""),
+          title: "메모 " + n + "번 · " + pinWhereFull(p),
+          onclick: function (e) { e.stopPropagation(); openPinEditor(p.id); } }, String(n)),
+        h("button", { type: "button", class: "pin-bubble", "data-pin-bubble": p.id, title: p.text || "",
+          onclick: function (e) { e.stopPropagation(); openPinEditor(p.id); } },
+          h("span", { class: "pin-b-num", text: String(n) }),
+          h("span", { class: "pin-b-txt", text: p.text || "(내용 없음)" })
+        )
+      );
+      layer.appendChild(item);
+    });
+    layoutPins();
+  }
+  function schedulePinLayout() {
+    if (PIN.LAYOUT_T) return;
+    PIN.LAYOUT_T = window.requestAnimationFrame(function () {
+      PIN.LAYOUT_T = 0;
+      if (pinAllowed()) layoutPins();
+    });
+  }
+  function layoutPins() {
+    var layer = document.getElementById("pinLayer");
+    if (!layer) return;
+    var items = layer.querySelectorAll(".pin-item");
+    if (!items.length) return;
+    var sz = pinDocSize();
+    var sx = window.scrollX || window.pageXOffset || 0;
+    var sy = window.scrollY || window.pageYOffset || 0;
+    var vw = window.innerWidth || document.documentElement.clientWidth || 0;
+    var vh = window.innerHeight || document.documentElement.clientHeight || 0;
+    var topLimit = 8;
+    var topbar = document.querySelector(".topbar");
+    if (topbar) { var tr = topbar.getBoundingClientRect(); if (tr.bottom > 0 && tr.bottom < vh * 0.4) topLimit = Math.max(8, tr.bottom + 4); }
+    Array.prototype.forEach.call(items, function (item) {
+      var p = pinById(item.getAttribute("data-pin"));
+      if (!p) { item.classList.add("off"); return; }
+      var pos = pinDomPos(p, sz);
+      var vx = pos.x - sx, vy = pos.y - sy;
+      var out = (vy < -24 || vy > vh + 24 || vx < -24 || vx > vw + 24);
+      item.classList.toggle("off", out);
+      item.style.transform = "translate(" + Math.round(vx) + "px," + Math.round(vy) + "px)";
+      if (out) return;
+      var bub = item.querySelector(".pin-bubble");
+      if (!bub) return;
+      bub.style.setProperty("--pin-shift", "0px");
+      item.classList.remove("flip-x", "below");
+      if (vx > vw * 0.62) item.classList.add("flip-x");
+      if (vy < topLimit + 96) item.classList.add("below");
+      var r = bub.getBoundingClientRect();
+      if (r.right > vw - 8 && !item.classList.contains("flip-x")) { item.classList.add("flip-x"); r = bub.getBoundingClientRect(); }
+      if (r.left < 8 && item.classList.contains("flip-x")) { item.classList.remove("flip-x"); r = bub.getBoundingClientRect(); }
+      if (r.bottom > vh - 8 && !item.classList.contains("below")) { item.classList.add("below"); r = bub.getBoundingClientRect(); }
+      if (r.top < topLimit && item.classList.contains("below")) { item.classList.remove("below"); r = bub.getBoundingClientRect(); }
+      var shift = 0;
+      if (r.left < 8) shift = 8 - r.left;
+      else if (r.right > vw - 8) shift = (vw - 8) - r.right;
+      if (shift) bub.style.setProperty("--pin-shift", Math.round(shift) + "px");
+    });
+  }
+
+  // ---- click-to-pin capture
+  function onPinModeCaptureClick(e) {
+    if (!PIN.MODE || !pinAllowed()) return;
+    if (e.button !== undefined && e.button !== 0) return;
+    var t = e.target;
+    if (t && t.closest && t.closest("#pinDock, #pinPop, #pinDrawer, #pinDrawerMask, #pinModeBar, #pinLayer, #toast, #modalRoot, .lock")) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+    var spot = pinSpotFromClick(e, t);
+    openPinPop({ mode: "new", draft: spot, x: e.clientX, y: e.clientY });
+  }
+  function onPinGlobalKeydown(e) {
+    if (e.key !== "Escape") return;
+    if (PIN.EDIT_ID || PIN.DRAFT) { closePinPop(); return; }
+    if (PIN.DRAWER) { closePinDrawer(); return; }
+    if (PIN.MODE) { setPinMode(false); return; }
+  }
+
+  // ---- editor popover
+  function closePinPop() {
+    var pop = document.getElementById("pinPop");
+    if (pop) { pop.hidden = true; clear(pop); }
+    PIN.DRAFT = null; PIN.EDIT_ID = null; PIN.PENDING = false;
+  }
+  function openPinEditor(id) {
+    var p = pinById(id);
+    if (!p || p.resolved) return;
+    PIN.EDIT_ID = id; PIN.DRAFT = null;
+    var vx = window.innerWidth / 2 - 150, vy = window.innerHeight / 2;
+    var dot = document.querySelector('.pin-item[data-pin="' + id + '"] .pin-dot');
+    if (dot) { var r = dot.getBoundingClientRect(); vx = r.left + r.width / 2; vy = r.bottom; }
+    openPinPop({ mode: "edit", pin: p, x: vx, y: vy });
+  }
+  function pinShowErr(msg) {
+    var err = document.getElementById("pinPopErr");
+    if (err) { err.textContent = msg; err.hidden = false; }
+  }
+  function openPinPop(opt) {
+    ensurePinDom();
+    var pop = document.getElementById("pinPop");
+    clear(pop);
+    var mode = opt.mode;
+    var p = opt.pin || null;
+    var draft = opt.draft || null;
+    if (mode === "new") { PIN.EDIT_ID = null; PIN.DRAFT = draft; PIN.PENDING = false; }
+    var locTxt = "";
+    if (mode === "edit") locTxt = pinWhereFull(p);
+    else {
+      locTxt = "📌 " + pinTabLabel(draft.tab) + " · " + pinViewModeLabel(draft.viewmode) +
+        (draft.board_mode && draft.tab === "board" ? " · " + pinBoardModeLabel(draft.board_mode) : "") +
+        (pinWhereText(draft) ? " · " + pinWhereText(draft) : "");
+    }
+    var ta = h("textarea", { id: "pinText", maxlength: "500", placeholder: "수정할 내용을 적어 주세요 (예: 카드 간격이 너무 넓어요)", "aria-label": "화면 메모 내용" });
+    ta.value = mode === "edit" ? (p.text || "") : "";
+    var err = h("div", { class: "pin-pop-err", id: "pinPopErr", hidden: true });
+    var act = h("div", { class: "pin-pop-act" });
+    if (mode === "edit") {
+      act.appendChild(h("button", { type: "button", class: "danger", id: "pinDeleteBtn", onclick: function () { pinDelete(p.id); } }, "🗑 삭제"));
+      act.appendChild(h("button", { type: "button", class: "ok", id: "pinResolveBtn", onclick: function () { pinResolve(p.id); } }, "✓ 해결"));
+    }
+    act.appendChild(h("span", { class: "grow" }));
+    act.appendChild(h("button", { type: "button", id: "pinCancelBtn", onclick: closePinPop }, "취소"));
+    act.appendChild(h("button", { type: "button", class: "primary", id: "pinSaveBtn", onclick: savePinFromPop }, mode === "edit" ? "저장" : "메모 남기기"));
+    pop.appendChild(h("div", { class: "pin-pop-h" },
+      h("b", { id: "pinPopTitle", text: mode === "edit" ? "📌 화면 메모 #" + (pinNumberMap()[p.id] || "") : "📌 새 화면 메모" }),
+      h("button", { type: "button", class: "pin-pop-close", id: "pinPopClose", "aria-label": "메모 창 닫기", onclick: closePinPop }, "✕")
+    ));
+    pop.appendChild(h("div", { class: "pin-pop-loc", id: "pinPopLoc", text: locTxt }));
+    pop.appendChild(ta);
+    pop.appendChild(err);
+    pop.appendChild(act);
+    pop.hidden = false;
+    var vw = window.innerWidth || 0, vh = window.innerHeight || 0;
+    var topLimit = 8;
+    var topbar = document.querySelector(".topbar");
+    if (topbar) { var tr = topbar.getBoundingClientRect(); if (tr.bottom > 0 && tr.bottom < vh * 0.4) topLimit = Math.max(8, tr.bottom + 4); }
+    var pr = pop.getBoundingClientRect();
+    var pw = pr.width || 300, ph = pr.height || 200;
+    var left = Math.max(8, Math.min(vw - pw - 8, (opt.x || 0) + 12));
+    var top = Math.max(topLimit, Math.min(vh - ph - 8, (opt.y || 0) + 12));
+    if (left + pw > vw - 8) left = Math.max(8, vw - pw - 8);
+    if (top < topLimit) top = topLimit;
+    pop.style.left = Math.round(left) + "px";
+    pop.style.top = Math.round(top) + "px";
+    ta.addEventListener("keydown", function (e) {
+      if ((e.metaKey || e.ctrlKey) && e.key === "Enter") { e.preventDefault(); savePinFromPop(); }
+    });
+    setTimeout(function () { try { ta.focus(); } catch (e) {} }, 40);
+  }
+  function savePinFromPop() {
+    if (PIN.PENDING) return;
+    var ta = document.getElementById("pinText");
+    var text = ta ? String(ta.value || "").trim() : "";
+    if (!text) { pinShowErr("메모 내용을 입력해 주세요."); if (ta) ta.focus(); return; }
+    PIN.PENDING = true;
+    var btn = document.getElementById("pinSaveBtn");
+    if (btn) btn.disabled = true;
+    var job;
+    if (PIN.EDIT_ID) job = api("PATCH", "api/ui-pins/" + encodeURIComponent(PIN.EDIT_ID), { text: text });
+    else if (PIN.DRAFT) job = api("POST", "api/ui-pins", Object.assign({}, PIN.DRAFT, { text: text }));
+    else { PIN.PENDING = false; return; }
+    Promise.resolve(job).then(function (r) {
+      PIN.PENDING = false;
+      if (btn) btn.disabled = false;
+      if (!r || !r.ok) { pinShowErr((r && r.message) || "저장하지 못했습니다."); return; }
+      if (r.data && r.data.pin) pinUpsertLocal(r.data.pin);
+      closePinPop();
+      refreshPinUI();
+      toast("화면 메모를 저장했습니다");
+    });
+  }
+  function pinResolve(id) {
+    api("PATCH", "api/ui-pins/" + encodeURIComponent(id), { status: "resolved" }).then(function (r) {
+      if (!r || !r.ok) return toast((r && r.message) || "처리하지 못했습니다.");
+      if (r.data && r.data.pin) pinUpsertLocal(r.data.pin);
+      closePinPop();
+      refreshPinUI();
+      toast("메모를 완료 처리했습니다 — 완료 이력에 기록됐어요");
+    });
+  }
+  function pinRestore(id) {
+    api("PATCH", "api/ui-pins/" + encodeURIComponent(id), { status: "open" }).then(function (r) {
+      if (!r || !r.ok) return toast((r && r.message) || "처리하지 못했습니다.");
+      if (r.data && r.data.pin) pinUpsertLocal(r.data.pin);
+      refreshPinUI();
+      toast("메모를 진행 중으로 되돌렸습니다");
+    });
+  }
+  function pinDelete(id) {
+    api("DELETE", "api/ui-pins/" + encodeURIComponent(id)).then(function (r) {
+      if (!r || !r.ok) return toast((r && r.message) || "삭제하지 못했습니다.");
+      if (D.ui_pins) D.ui_pins = D.ui_pins.filter(function (x) { return x.id !== id; });
+      closePinPop();
+      refreshPinUI();
+      toast("메모를 삭제했습니다");
+    });
+  }
+  function pinResolveAll() {
+    var open = pinOpenPins();
+    if (!open.length) return;
+    var noteI = h("input", { type: "text", id: "pinBatchNote", maxlength: "120", placeholder: "버전/메모 (선택 · 예: 1차 반영)" });
+    var content = h("div");
+    content.appendChild(h("p", { text: "진행 중인 화면 메모 " + open.length + "건을 모두 완료 처리합니다. 화면의 말풍선에서는 사라지고 [완료 이력]에 기록됩니다." }));
+    content.appendChild(h("label", { class: "fld" }, h("span", { text: "완료 메모 · 버전/메모 (선택 · 비우면 '일괄 완료')" }), noteI));
+    content.appendChild(h("div", { class: "modal-act" },
+      h("button", { class: "btn", type: "button", onclick: closeModal }, "취소"),
+      h("button", { class: "btn primary", type: "button", id: "confirmOkBtn", onclick: function () {
+        var note = String(noteI.value || "").trim().slice(0, 120) || "일괄 완료";
+        closeModal();
+        api("POST", "api/ui-pins/resolve-all", { version_note: note }).then(function (r) {
+          if (!r || !r.ok) return toast((r && r.message) || "처리하지 못했습니다.");
+          ((r.data && r.data.pins) || []).forEach(pinUpsertLocal);
+          PIN.TAB = "history";
+          refreshPinUI();
+          toast(open.length + "건을 일괄 완료 처리했습니다 — 완료 이력에 기록했어요");
+        });
+      } }, "✅ " + open.length + "건 일괄 완료")
+    ));
+    showModal("✅ 일괄 완료 처리", content);
+  }
+  function pinJumpTo(p) {
+    closePinDrawer();
+    if (PIN.MODE) setPinMode(false);
+    if (view !== p.tab) { view = p.tab; }
+    render();
+    var sz = pinDocSize();
+    var targetY = (p.y_pct / 100) * sz.h;
+    var topbar = document.querySelector(".topbar");
+    var off = topbar ? topbar.getBoundingClientRect().height : 0;
+    window.scrollTo(0, Math.max(0, targetY - (window.innerHeight - off) / 2));
+    schedulePinLayout();
+  }
+  function pinCopyAll() {
+    var open = pinOpenPins();
+    if (!open.length) { toast("복사할 열린 메모가 없습니다"); return; }
+    var text = pinCopyText();
+    var done = function () { toast("화면 수정 요청 " + open.length + "건을 복사했습니다 — 채팅에 붙여넣어 주세요"); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function () { copyText(text, null); });
+    } else copyText(text, null);
+  }
+
+  // ---- list drawer
+  function togglePinDrawer() {
+    PIN.DRAWER = !PIN.DRAWER;
+    paintPinDrawer();
+    paintPinDock();
+  }
+  function closePinDrawer() {
+    PIN.DRAWER = false; PIN.TAB = "open";
+    paintPinDrawer();
+    paintPinDock();
+  }
+  function paintPinDrawer() {
+    var dr = document.getElementById("pinDrawer");
+    var mk = document.getElementById("pinDrawerMask");
+    if (!dr || !mk) return;
+    mk.hidden = !PIN.DRAWER;
+    dr.hidden = !PIN.DRAWER;
+    if (!PIN.DRAWER) return;
+    clear(dr);
+    var open = pinOpenPins();
+    var done = pinResolvedPins();
+    var tab = PIN.TAB === "history" ? "history" : "open";
+    var nums = pinNumberMap();
+    dr.appendChild(h("div", { class: "pin-dr-h" },
+      h("b", { text: "📌 화면 메모 목록" }),
+      h("span", { class: "pin-dr-count", id: "pinDrawerCount", text: "열림 " + open.length }),
+      h("button", { type: "button", class: "pin-dr-close", id: "pinDrawerClose", "aria-label": "메모 목록 닫기", onclick: closePinDrawer }, "✕")
+    ));
+    dr.appendChild(h("div", { class: "pin-tabs", role: "tablist", "aria-label": "화면 메모 탭" },
+      h("button", { type: "button", class: "pin-tab", id: "pinTabOpen", role: "tab", "data-pin-tab": "open",
+        "aria-selected": tab === "open" ? "true" : "false",
+        onclick: function () { PIN.TAB = "open"; paintPinDrawer(); } },
+        "진행 중 (", h("span", { id: "pinOpenCount", text: String(open.length) }), ")"),
+      h("button", { type: "button", class: "pin-tab", id: "pinTabHistory", role: "tab", "data-pin-tab": "history",
+        "aria-selected": tab === "history" ? "true" : "false",
+        onclick: function () { PIN.TAB = "history"; paintPinDrawer(); } },
+        "완료 이력 (", h("span", { id: "pinDoneCount", text: String(done.length) }), ")")
+    ));
+    if (tab === "open") {
+      dr.appendChild(h("div", { class: "pin-dr-actions" },
+        h("button", { type: "button", class: "pin-copy", id: "pinCopyAllBtn", disabled: open.length ? null : true,
+          onclick: pinCopyAll }, "📋 수정 요청 전체 복사"),
+        h("button", { type: "button", class: "pin-clear", id: "pinClearAllBtn", disabled: open.length ? null : true,
+          onclick: pinResolveAll }, "✅ 일괄 완료 처리")
+      ));
+      var body = h("div", { class: "pin-dr-body", id: "pinDrawerBody" });
+      if (!open.length) {
+        body.appendChild(h("div", { class: "pin-dr-empty", id: "pinDrawerEmpty" },
+          "진행 중인 화면 메모가 없습니다.", h("br"), "📌 화면 메모를 누른 뒤 수정할 위치를 클릭해 남겨 보세요."));
+      }
+      var groups = {}, order = [];
+      open.forEach(function (p) {
+        var k = PIN_TABS[p.tab] ? p.tab : "other";
+        if (!groups[k]) { groups[k] = []; order.push(k); }
+        groups[k].push(p);
+      });
+      order.sort(function (a, b) {
+        var ia = PIN_TAB_ORDER.indexOf(a), ib = PIN_TAB_ORDER.indexOf(b);
+        if (ia < 0) ia = 99; if (ib < 0) ib = 99;
+        return ia - ib;
+      });
+      order.forEach(function (tabKey) {
+        var g = h("div", { class: "pin-dr-group", "data-pin-group": tabKey },
+          h("div", { class: "pin-dr-gh" }, "[" + pinTabLabel(tabKey) + "]", h("span", { text: groups[tabKey].length + "개" })));
+        groups[tabKey].forEach(function (p) { g.appendChild(pinDrawerItem(p, nums[p.id], false)); });
+        body.appendChild(g);
+      });
+      dr.appendChild(body);
+      return;
+    }
+    // 완료 이력 (로그): 완료 시각 + 버전/메모(배치)별로 묶어 기록 — 화면 말풍선에서는 숨김
+    dr.appendChild(h("div", { class: "pin-history-note", id: "pinHistoryNote",
+      text: "완료 처리된 메모 " + done.length + "건 · 화면 말풍선에서는 숨겨지고 이 이력에만 남습니다." }));
+    var hbody = h("div", { class: "pin-dr-body", id: "pinHistoryBody" });
+    if (!done.length) {
+      hbody.appendChild(h("div", { class: "pin-dr-empty", id: "pinHistoryEmpty" },
+        "아직 완료 처리된 메모가 없습니다.", h("br"), "진행 중 탭에서 [✅ 일괄 완료 처리]를 누르면 여기에 기록됩니다."));
+      dr.appendChild(hbody);
+      return;
+    }
+    var batches = {}, border = [];
+    done.forEach(function (p) {
+      var at = p.resolved_at || "";
+      var key = at + "|" + (p.version_note || "");
+      if (!batches[key]) { batches[key] = { at: at, note: p.version_note || "", items: [] }; border.push(key); }
+      batches[key].items.push(p);
+    });
+    border.sort(function (a, b) { return (batches[a].at || "") < (batches[b].at || "") ? 1 : -1; });
+    border.forEach(function (key, bi) {
+      var b = batches[key];
+      var label = b.note || (b.items.length > 1 ? "일괄 완료" : "개별 해결");
+      var grp = h("div", { class: "pin-dr-group pin-batch", "data-pin-batch": key, "data-pin-batch-idx": String(bi) },
+        h("div", { class: "pin-batch-h" },
+          h("span", { "aria-hidden": "true", text: "✅" }),
+          h("span", { class: "pin-batch-time", text: pinFullTime(b.at) }),
+          h("span", { class: "pin-batch-note", text: label }),
+          h("span", { class: "pin-batch-n", text: b.items.length + "건" })
+        ));
+      b.items.forEach(function (p) { grp.appendChild(pinDrawerItem(p, null, true)); });
+      hbody.appendChild(grp);
+    });
+    dr.appendChild(hbody);
+  }
+  function pinDrawerItem(p, num, isRes) {
+    var meta = pinWhereFull(p) + " · " + pinShortTime(p.created_at) + (isRes && p.resolved_at ? " · 완료 " + pinShortTime(p.resolved_at) : "");
+    var acts = h("div", { class: "pin-dr-acts" });
+    if (isRes) {
+      acts.appendChild(h("button", { type: "button", class: "ok", "data-pin-act": "restore", onclick: function () { pinRestore(p.id); } }, "되돌리기"));
+      acts.appendChild(h("button", { type: "button", class: "danger", "data-pin-act": "delete", onclick: function () { pinDelete(p.id); } }, "삭제"));
+    } else {
+      acts.appendChild(h("button", { type: "button", "data-pin-act": "move", onclick: function () { pinJumpTo(p); } }, "이동"));
+      acts.appendChild(h("button", { type: "button", class: "ok", "data-pin-act": "resolve", onclick: function () { pinResolve(p.id); } }, "완료"));
+      acts.appendChild(h("button", { type: "button", class: "danger", "data-pin-act": "delete", onclick: function () { pinDelete(p.id); } }, "삭제"));
+    }
+    return h("div", { class: "pin-dr-item" + (isRes ? " res" : ""), "data-pin-id": p.id },
+      h("div", { class: "pin-dr-top" },
+        h("span", { class: "pin-dr-num", text: isRes ? "✓" : String(num) }),
+        h("div", { class: "pin-dr-text", text: p.text || "" })
+      ),
+      h("div", { class: "pin-dr-meta", text: meta }),
+      acts
+    );
+  }
+
+  // ---- leader_ui_pins API (팀장 전용 · PREVIEW 쓰기 차단은 api() 공통 가드 + RLS)
+  function pinValidStr(v, max) {
+    return String(v === null || v === undefined ? "" : v).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "").slice(0, max);
+  }
+  async function apiPinCreate(body) {
+    if (!pinAllowed()) return deny("화면 메모는 팀장만 사용할 수 있습니다.");
+    body = body || {};
+    var text = pinValidStr(body.text, 500).trim();
+    if (!text) return { ok: false, status: 400, message: "메모 내용을 입력해 주세요." };
+    var tab = PIN_TABS[body.tab] ? body.tab : "dashboard";
+    var now = new Date().toISOString();
+    var row = {
+      id: "pin-" + Date.now().toString(36) + "-" + randHex(4),
+      tab: tab, tab_label: pinTabLabel(tab),
+      viewmode: body.viewmode === "mobile" ? "mobile" : "pc",
+      board_mode: pinValidStr(body.board_mode, 12),
+      x_pct: Math.max(0, Math.min(100, Math.round((Number(body.x_pct) || 0) * 100) / 100)),
+      y_pct: Math.max(0, Math.min(100, Math.round((Number(body.y_pct) || 0) * 100) / 100)),
+      section: pinValidStr(body.section, 80),
+      spot: pinValidStr(body.spot, 80),
+      text: text, resolved: false, status: "open", version_note: "", created_by: ME.name || "",
+      created_at: now, updated_at: now, resolved_at: null
+    };
+    var ins = await sb.from("leader_ui_pins").insert(row);
+    if (ins.error) throw ins.error;
+    return { ok: true, status: 200, data: { pin: row } };
+  }
+  async function apiPinUpdate(id, body) {
+    if (!pinAllowed()) return deny("화면 메모는 팀장만 사용할 수 있습니다.");
+    body = body || {};
+    var patch = { updated_at: new Date().toISOString() };
+    if (body.text !== undefined) {
+      var text = pinValidStr(body.text, 500).trim();
+      if (!text) return { ok: false, status: 400, message: "메모 내용을 입력해 주세요." };
+      patch.text = text;
+    }
+    if (body.status !== undefined || body.resolved !== undefined) {
+      var isRes = body.status !== undefined ? (body.status === "resolved") : !!body.resolved;
+      patch.status = isRes ? "resolved" : "open";
+      patch.resolved = isRes;
+      patch.resolved_at = isRes ? new Date().toISOString() : null;
+      if (body.version_note !== undefined) patch.version_note = pinValidStr(body.version_note, 120).trim();
+      else if (!isRes) patch.version_note = "";
+    }
+    var up = await sb.from("leader_ui_pins").update(patch).eq("id", id).select();
+    if (up.error) throw up.error;
+    if (!up.data || !up.data.length) return { ok: false, status: 404, message: "메모를 찾을 수 없습니다." };
+    return { ok: true, status: 200, data: { pin: up.data[0] } };
+  }
+  async function apiPinDelete(id) {
+    if (!pinAllowed()) return deny("화면 메모는 팀장만 사용할 수 있습니다.");
+    var del = await sb.from("leader_ui_pins").delete().eq("id", id);
+    if (del.error) throw del.error;
+    return { ok: true, status: 200, data: { id: id } };
+  }
+  async function apiPinResolveAll(body) {
+    if (!pinAllowed()) return deny("화면 메모는 팀장만 사용할 수 있습니다.");
+    var note = pinValidStr((body && body.version_note) || "", 120).trim() || "일괄 완료";
+    var now = new Date().toISOString();
+    var up = await sb.from("leader_ui_pins")
+      .update({ status: "resolved", resolved: true, resolved_at: now, version_note: note, updated_at: now })
+      .eq("status", "open").select();
+    if (up.error) throw up.error;
+    return { ok: true, status: 200, data: { pins: (up.data || []).map(shapePin) } };
+  }
+
   // ================================================================ view mode (PC / 모바일 보기)
   var VIEW_PREF_KEY = "ebs_board_view_pref";
   function viewPref() {
@@ -3410,6 +4346,7 @@
     applyViewMode();
     renderTabs();
     renderView();
+    refreshPinUI();
   }
 
   // 내 공간은 GNB 에서 빼고(상단 이름 클릭으로 열기), 메일 규칙은 팀장 [설정] 안으로 이동
@@ -3434,7 +4371,7 @@
     var admin = isAdmin();
     var isMine = function (t) { return admin || (ME && t.assignee === ME.name); };
     if (key === "dashboard") {
-      var urgent = D.tasks.filter(function (t) {
+      var urgent = yearFilteredTasks().filter(function (t) {
         if (!isMine(t) || taskIsDone(t) || t.hold) return false;
         if (taskOverdue(t) || t.due === TODAY || taskIssueSignal(t)) return true;
         var d = dueDiff(t); return d !== null && d >= 1 && d <= 3;
@@ -3444,7 +4381,7 @@
       return { n: 0, dot: alerts.length > 0 };
     }
     if (key === "board") {
-      var n = D.tasks.filter(function (t) { return isMine(t) && !taskIsDone(t) && !t.hold && (taskOverdue(t) || t.due === TODAY); }).length;
+      var n = yearFilteredTasks().filter(function (t) { return isMine(t) && !taskIsDone(t) && !t.hold && (taskOverdue(t) || t.due === TODAY); }).length;
       return { n: n, dot: n > 0 };
     }
     if (key === "notice") {
@@ -3500,8 +4437,9 @@
 
   // ================================================================ board
   function scopedTasks() {
-    if (F.scope === "mine") return D.tasks.filter(function (t) { return ME && t.assignee === ME.name; });
-    return D.tasks;
+    var list = yearFilteredTasks();
+    if (F.scope === "mine") return list.filter(function (t) { return ME && t.assignee === ME.name; });
+    return list;
   }
   function filteredTasks() {
     var q = F.q.trim().toLowerCase();
@@ -3607,12 +4545,13 @@
     D.notices.filter(function (n) { return n.pinned; }).forEach(function (n) {
       items.push({ key: "notice:" + n.id, cls: "notice", tag: "필독", msg: n.title, actLabel: "공지 보기", act: function () { view = "notice"; render(); window.scrollTo(0, 0); } });
     });
-    var todayLeaves = leaveSlots().filter(function (l) { return l.date === TODAY; });
+    var todayLeaves = leaveSlots().filter(function (l) { return l.date === TODAY && slotInYear(l); });
     if (todayLeaves.length) {
       items.push({ key: "leave:" + TODAY, cls: "leave", tag: "오늘 휴가", msg: todayLeaves.map(function (l) { return l.member + " " + leaveKindLabel(l.kind); }).join(" · "), actLabel: "휴가 현황", act: function () { view = "leave"; render(); window.scrollTo(0, 0); } });
     }
-    // 팀원은 본인 업무 기준으로만 마감·지연 알림을 계산 (팀장은 팀 전체)
-    var scopeT = isAdmin() ? D.tasks : D.tasks.filter(function (t) { return ME && t.assignee === ME.name; });
+    // 팀원은 본인 업무 기준으로만 마감·지연 알림을 계산 (팀장은 팀 전체) · 선택한 연도 기준
+    var yTasks = yearFilteredTasks();
+    var scopeT = isAdmin() ? yTasks : yTasks.filter(function (t) { return ME && t.assignee === ME.name; });
     var dueToday = scopeT.filter(function (t) { return !taskIsDone(t) && !t.hold && t.due && t.due === TODAY; });
     if (dueToday.length) {
       items.push({ key: "due:" + TODAY, cls: "due", tag: "오늘 마감 " + dueToday.length + "건", msg: dueToday.slice(0, 3).map(function (t) { return t.title + (t.assignee ? " (" + t.assignee + ")" : ""); }).join(", ") + (dueToday.length > 3 ? " 외 " + (dueToday.length - 3) + "건" : ""), actLabel: "보드에서 보기", act: function () { F.status = "due"; F.who = "all"; F.scope = isAdmin() ? "all" : "mine"; view = "board"; render(); window.scrollTo(0, 0); } });
@@ -3659,13 +4598,14 @@
       label + " ", h("b", { text: String(n) }), "건");
   }
   function scopedDashTasks() {
-    if (isAdmin()) return D.tasks;
+    var list = yearFilteredTasks();
+    if (isAdmin()) return list;
     var n = ME && ME.name;
-    return D.tasks.filter(function (t) { return t.assignee === n; });
+    return list.filter(function (t) { return t.assignee === n; });
   }
   // 오늘 챙길 일: 0건 칩은 숨기고, 원형 차트 없이 한 줄 요약만
   function todayStrip(tasks) {
-    tasks = tasks || D.tasks;
+    tasks = tasks || yearFilteredTasks();
     function cnt(pred) { return tasks.filter(pred).length; }
     var overdue = cnt(taskOverdue);
     var dueToday = cnt(function (t) { return !taskIsDone(t) && !t.hold && t.due === TODAY; });
@@ -3708,7 +4648,7 @@
 
   // KPI 카드·원형 차트를 하나로 합친 슬림 한 줄 요약
   function dashSummary(tasks) {
-    tasks = tasks || D.tasks;
+    tasks = tasks || yearFilteredTasks();
     var total = tasks.length;
     var done = tasks.filter(taskIsDone).length;
     var open = total - done;
@@ -3749,7 +4689,7 @@
       h("span", { text: "완료" }), h("span", { text: "잔여 연차" })
     ));
     members.forEach(function (m) {
-      var mine = D.tasks.filter(function (t) { return t.assignee === m.name; });
+      var mine = yearFilteredTasks().filter(function (t) { return t.assignee === m.name; });
       var open = mine.filter(function (t) { return !taskIsDone(t); });
       var late = mine.filter(taskOverdue).length;
       var weekDue = open.filter(function (t) { return t.due && t.due >= wr.start && t.due <= wr.end && !t.hold; }).length;
@@ -3770,7 +4710,7 @@
   }
 
   function boardStats() {
-    var total = D.tasks.length;
+    var total = scopedTasks().length;
     var done = countBy(taskIsDone);
     return {
       total: total, done: done, open: total - done, overdue: countBy(taskOverdue),
@@ -3784,7 +4724,7 @@
   }
 
   function stageDistCard(tasks) {
-    tasks = tasks || D.tasks;
+    tasks = tasks || yearFilteredTasks();
     function cnt(pred) { return tasks.filter(pred).length; }
     var defs = stageDefsList();
     var total = tasks.length;
@@ -3827,7 +4767,8 @@
   function briefName(t) { return (t.title || "") + (t.assignee ? " (" + t.assignee + ")" : ""); }
   function briefState() {
     var admin = isAdmin();
-    var scope = admin ? D.tasks : D.tasks.filter(function (t) { return t.assignee === ME.name; });
+    var yTasks = yearFilteredTasks();
+    var scope = admin ? yTasks : yTasks.filter(function (t) { return t.assignee === ME.name; });
     var wr = weekRange();
     var doneWeek = scope.filter(function (t) { if (!taskIsDone(t)) return false; var dn = taskDone(t); return dn ? (dn >= wr.start && dn <= wr.end) : false; });
     var active = scope.filter(function (t) { return !taskIsDone(t); });
@@ -3840,11 +4781,11 @@
       ext: active.filter(function (t) { return !t.hold && t.delay_kind === "external"; }),
       issue: active.filter(function (t) { return !t.hold && t.delay_kind === "issue"; }),
       doneWeek: doneWeek,
-      todayLeaves: leaveSlots().filter(function (l) { return l.date === TODAY; })
+      todayLeaves: leaveSlots().filter(function (l) { return l.date === TODAY && slotInYear(l); })
     };
     if (admin) {
       var loads = D.members.filter(function (m) { return m.can_view && !TEST_MEMBER_RE.test(m.name || ""); }).map(function (m) {
-        return { name: m.name, n: D.tasks.filter(function (t) { return t.assignee === m.name && !taskIsDone(t); }).length };
+        return { name: m.name, n: yTasks.filter(function (t) { return t.assignee === m.name && !taskIsDone(t); }).length };
       }).sort(function (a, b) { return b.n - a.n || (a.name < b.name ? -1 : 1); });
       st.loads = loads;
     } else {
@@ -3951,11 +4892,12 @@
   function leaderScorecardCard() {
     var members = D.members.filter(function (m) { return m.can_view && !TEST_MEMBER_RE.test(m.name || ""); });
     var notes = (D && D.eval_notes) || {};
+    var scoreTasks = yearFilteredTasks();
     var box = h("section", { class: "card-box leader-scorecard", id: "leaderScorecard", "aria-label": "기본 업무 진행 성적표 & 한줄평" },
       h("div", { class: "ls-head" },
         h("b", { class: "ls-title", text: "기본 업무 진행 성적표 & 한줄평" }),
         h("span", { class: "chip soft", text: "팀장 전용" }),
-        h("span", { class: "tiny muted ls-sub", text: "배정·진행·완료·지연·완료율은 보드 업무에서 자동 집계 · 상세 평가는 [팀장전용] 업무평가 앱에서" })
+        h("span", { class: "tiny muted ls-sub", text: yearLabel(YEAR_FILTER) + " 기준 · 배정·진행·완료·지연·완료율은 보드 업무에서 자동 집계 · 상세 평가는 [팀장전용] 업무평가 앱에서" })
       )
     );
     box.appendChild(h("div", { class: "ls-row ls-h" },
@@ -3965,7 +4907,7 @@
       h("span", { class: "ls-note-h", text: "평가 한줄평" })
     ));
     members.forEach(function (m) {
-      var mine = D.tasks.filter(function (t) { return t.assignee === m.name; });
+      var mine = scoreTasks.filter(function (t) { return t.assignee === m.name; });
       var assigned = mine.length;
       var done = mine.filter(taskIsDone).length;
       var open = assigned - done;
@@ -4006,9 +4948,10 @@
     root.appendChild(h("section", { class: "hero" },
       h("div", { class: "grow" },
         h("h1", { text: "안녕하세요" + (ME.name ? ", " + ME.name + "님" : "") + " 👋" }),
-        h("p", { class: "hero-sub", text: dateLabel(TODAY) + " · " + (admin ? "팀 전체" : "내 업무") + " · 오늘 마감 " + dueToday + "건 · 지연 " + overdue + "건 · 이번 주 마감 " + dueWeek + "건" })
+        h("p", { class: "hero-sub", text: dateLabel(TODAY) + " · " + (admin ? "팀 전체" : "내 업무") + " · " + yearLabel(YEAR_FILTER) + " 기준 · 오늘 마감 " + dueToday + "건 · 지연 " + overdue + "건 · 이번 주 마감 " + dueWeek + "건" })
       ),
       h("div", { class: "hero-act" },
+        yearSelector(),
         canWriteBoard()
           ? h("button", { class: "btn primary", id: "newTaskBtn", onclick: function () { openNewTask(firstStageIdx()); } }, "＋ 업무 등록")
           : null
@@ -4033,6 +4976,7 @@
         h("h2", { class: "page", text: "업무 보드" }),
         h("p", { class: "sub", text: "상태·단계·담당자로 걸러 카드형·리스트형·캘린더로 업무를 봅니다." })
       ),
+      yearSelector(),
       canWriteBoard()
         ? h("button", { class: "btn primary", id: "newTaskBtn", onclick: function () { openNewTask(firstStageIdx()); } }, "＋ 업무 등록")
         : null
@@ -4054,7 +4998,7 @@
         onclick: function () { F.scope = "mine"; renderView(); } }, "내게 지정된 업무만")
     );
     root.appendChild(h("section", { class: "viewhead" }, bigseg, scopeSeg,
-      h("div", { class: "seg-meta" }, "총 ", h("b", { text: String(total) }), "건"))
+      h("div", { class: "seg-meta", id: "boardMeta" }, yearLabel(YEAR_FILTER) + " · 총 ", h("b", { text: String(total) }), "건"))
     );
 
     // --- 상태 빠른 필터 5종 (전체 · 이슈 있음 · 마감 임박 · 순조로움 · 보류)
@@ -4398,7 +5342,7 @@
         if (cs.start) eachDay(cs.start, cs.end || cs.start, function (d) { add(d, { key: "run-" + t.id, kind: "run", t: t }); });
       }
     });
-    leaveSlots().forEach(function (l) {
+    leaveSlots().filter(slotInYear).forEach(function (l) {
       add(l.date, { key: "leave-" + l.member + "-" + l.kind + "-" + l.date, kind: "leave", l: l });
     });
     return ev;
@@ -4460,7 +5404,7 @@
 
     var prefix = y + "-" + (m < 10 ? "0" : "") + m;
     var adminCal = isAdmin();
-    var lm = (adminCal ? D.leaves : leaveSlots()).filter(function (l) { return (l.date || "").slice(0, 7) === prefix; })
+    var lm = (adminCal ? D.leaves : leaveSlots()).filter(function (l) { return (l.date || "").slice(0, 7) === prefix && slotInYear(l); })
       .sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
     var lbox = h("div", { class: "card-box leave-month" },
       h("div", { class: "row" }, h("b", { text: "이달의 휴가 (" + lm.length + "건)" }),
@@ -4965,7 +5909,7 @@
             refresh();
           });
         } }, "저장"),
-        ME.can_edit ? delBtn : null
+        isAdmin() ? delBtn : null
       ));
     } else {
       box.appendChild(h("p", { class: "tiny muted", style: "margin-top:16px",
@@ -5055,6 +5999,7 @@
         allComments = (rs[0] && rs[0].ok) ? (rs[0].data.comments || []) : [];
         allLogs = (rs[1] && rs[1].ok) ? (rs[1].data.logs || []) : [];
         paintTimeline();
+        paintActivityLog();
       });
     }
     var cmtInput = h("textarea", { id: "commentInput", placeholder: canWriteBoard() ? "코멘트를 입력하세요 (Ctrl+Enter로 등록)" : "쓰기 권한이 없습니다", maxlength: "2000", disabled: !canWriteBoard(), style: "min-height:70px" });
@@ -5083,6 +6028,48 @@
       cmtCatChips,
       cmtInput,
       h("div", { class: "row" }, h("button", { class: "btn primary small", id: "commentAddBtn", disabled: !canWriteBoard(), onclick: addComment }, "코멘트 등록"))
+    ));
+    // --- 활동 기록: 상세 모달 맨 아래 · 작은 회색 텍스트 · 최근 5줄 + [전체 기록 보기 (+N건)] / [접기]
+    var ACTLOG_LIMIT = 5;
+    var actExpanded = false;
+    var actListEl = h("div", { class: "actlog-list", id: "taskActivityList" }, h("div", { class: "actlog-empty", text: "불러오는 중…" }));
+    var actToggleWrap = h("div", { class: "actlog-toggle-wrap" });
+    function paintActivityLog() {
+      clear(actListEl); clear(actToggleWrap);
+      var logs = (allLogs || []).slice().sort(function (a, b) {
+        var at = a.created_at || "", bt = b.created_at || "";
+        return at < bt ? 1 : (at > bt ? -1 : 0);
+      });
+      var cnt = document.getElementById("taskActivityCount");
+      if (cnt) cnt.textContent = logs.length ? "총 " + logs.length + "건" : "";
+      if (!logs.length) {
+        actListEl.appendChild(h("div", { class: "actlog-empty", text: "아직 활동 기록이 없습니다." }));
+        return;
+      }
+      var shown = actExpanded ? logs : logs.slice(0, ACTLOG_LIMIT);
+      shown.forEach(function (l) {
+        actListEl.appendChild(h("div", { class: "actlog-row", "data-action": l.action || "" },
+          h("span", { class: "actlog-when", text: tsLabel(l.created_at) }),
+          h("span", { class: "actlog-dot", "aria-hidden": "true" }),
+          h("span", { class: "actlog-txt" }, h("b", { text: l.actor || "시스템" }), " · " + (l.detail || ""))
+        ));
+      });
+      if (logs.length > ACTLOG_LIMIT) {
+        var remain = logs.length - ACTLOG_LIMIT;
+        actToggleWrap.appendChild(h("button", { type: "button", class: "actlog-toggle", id: "taskActivityToggle",
+          "aria-expanded": actExpanded ? "true" : "false",
+          onclick: function () { actExpanded = !actExpanded; paintActivityLog(); } },
+          actExpanded ? "접기" : ("전체 기록 보기 (+" + remain + "건)")));
+      }
+    }
+    box.appendChild(h("section", { class: "actlog", id: "taskActivityLog", "aria-label": "활동 기록",
+      style: "margin-left:-14px;margin-right:-14px;padding-left:18px;padding-right:18px" },
+      h("div", { class: "actlog-head" },
+        h("b", { class: "actlog-title", text: "활동 기록" }),
+        h("span", { class: "actlog-count", id: "taskActivityCount", text: "" })
+      ),
+      actListEl,
+      actToggleWrap
     ));
     loadTimeline();
   }
@@ -5225,7 +6212,7 @@
   function dayStr(x) { return String(r2(x)); }
 
   function leaveUse(m) {
-    var recs = D.leaves.filter(function (l) { return l.member === m.name; })
+    var recs = D.leaves.filter(function (l) { return l.member === m.name && leaveInYear(l); })
       .sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
     var hours = 0;
     recs.forEach(function (l) { hours += l.hours; });
@@ -5247,6 +6234,7 @@
     root.appendChild(h("p", { class: "sub", text: admin
       ? "휴가 신청은 로그인한 본인 이름으로만 됩니다. 아래 연차 현황은 팀원 전체를 팀장이 볼 수 있습니다."
       : "휴가 신청은 내 이름으로만 됩니다. 내 연차 현황과 내 휴가 기록만 표시됩니다." }));
+    root.appendChild(h("div", { class: "leave-year" }, yearSelector()));
 
     // 1) 휴가 신청 폼을 화면 맨 위에
     var formBox = h("div", { id: "leaveFormBox", class: "leave-form-top" });
@@ -5258,7 +6246,7 @@
     if (featureOn("leave_mail")) root.appendChild(mailPanel());
 
     // 3) 오늘 휴가자 (이름·구분만)
-    var todayLeavers = leaveSlots().filter(function (l) { return l.date === TODAY; });
+    var todayLeavers = leaveSlots().filter(function (l) { return l.date === TODAY && slotInYear(l); });
     if (todayLeavers.length) {
       root.appendChild(h("div", { class: "notice-inline", style: "margin-top:10px",
         text: "오늘(" + dateLabel(TODAY) + ") 휴가: " + todayLeavers.map(function (l) { return l.member + " " + leaveKindLabel(l.kind); }).join(" · ") }));
@@ -5283,6 +6271,132 @@
 
     // 5) 최근 휴가 기록 (로그인한 본인 기록만)
     root.appendChild(leaveHistory());
+
+    // 6) 휴가 구분 · 휴가 규정 카드 (ClickUp [기본 공지 사항] Project Notes > 휴가)
+    root.appendChild(leavePolicySection());
+  }
+
+
+  // ================================================================ 휴가 구분 · 휴가 규정 카드 (#12692)
+  // 출처: ClickUp 디자인팀 [기본 공지 사항] Project Notes (LIG 컨소시엄) — 📅 휴가 / ⛱️휴가구분 / 😎휴가 진행 절차 / 👀연장근무 및 대체휴가 사용규정
+  function leavePolicySection() {
+    var sec = h("section", { class: "leave-policy", id: "leavePolicy", "aria-label": "휴가 구분 · 휴가 규정" });
+    sec.appendChild(h("h2", { class: "page", text: "📋 휴가 규정 · 구분" }));
+    sec.appendChild(h("p", { class: "sub", text: "사내 [기본 공지 사항] Project Notes (LIG 컨소시엄) 문서의 「휴가」·「휴가구분」·「휴가 진행 절차」·「연장근무 및 대체휴가 사용규정」을 정리했습니다." }));
+    var grid = h("div", { class: "pol-grid" });
+
+    // 1) 휴가 구분 · 사용 단위
+    grid.appendChild(h("article", { class: "pol-card", id: "polTypes" },
+      h("div", { class: "pol-title" }, "⛱️ 휴가 구분 · 사용 단위"),
+      h("div", { class: "pol-units" },
+        [
+          ["연차", "1일 · 8시간"],
+          ["오전 반차", "4시간 · 0.5일"],
+          ["오후 반차", "4시간 · 0.5일"],
+          ["오전 반반차", "2시간 · 0.25일"],
+          ["오후 반반차", "2시간 · 0.25일"],
+          ["대체휴무", "대체오전 · 대체오후 · 대체휴무"],
+          ["하계", "하계 휴가"],
+          ["기타휴무", "경조사 · 교육/기타 · 병가 · 배우자 출산휴가"]
+        ].map(function (u) {
+          return h("div", { class: "pol-unit" }, h("b", { text: u[0] }), h("span", { text: u[1] }));
+        })
+      ),
+      h("p", { class: "pol-note", text: "휴가 신청 구분(연차 · 오전/오후 반차 · 오전/오후 반반차)과 같은 단위입니다. 반차 4시간 · 반반차 2시간." })
+    ));
+
+    // 2) 사용 일수 · 공지 원칙
+    grid.appendChild(h("article", { class: "pol-card", id: "polDays" },
+      h("div", { class: "pol-title" }, "📅 사용 일수 · 공지 원칙"),
+      h("ul", { class: "pol-list" },
+        h("li", {}, h("b", { text: "사용 원칙: " }), "휴가 사용 시 업무 공백 최소화 · 업무 대체자 및 관련 자료 인수인계 철저"),
+        h("li", {}, h("b", { text: "공지: " }), "최소 3~7일 전 공지"),
+        h("li", {}, h("b", { text: "사용 일수: " }), "월차 12일 + 여름휴가 4일 (1개월 근무 후 1개 생성)"),
+        h("li", {}, h("b", { text: "여름휴가 4일: " }), "최대 5일 이내 사용(연차 1일 포함) · 1~4월 입사 4일 / 5~7월 입사 2일 / 8월 이후 없음"),
+        h("li", {}, h("b", { text: "집중 사용: " }), "7월~9월 권장 · 업무로 부득이한 경우 당해 연도 내 소진"),
+        h("li", {}, h("b", { text: "기타: " }), "EBS 가정의 날(5월 중, 별도 지정) · EBS 창립 기념일(6/22)")
+      )
+    ));
+
+    // 3) 병가 · 배우자 출산휴가 · 기타 휴무
+    grid.appendChild(h("article", { class: "pol-card", id: "polSick" },
+      h("div", { class: "pol-title" }, "🤒 병가 · 배우자 출산휴가 · 기타 휴무"),
+      h("ul", { class: "pol-list" },
+        h("li", {}, h("b", { text: "병가: " }), "연차를 먼저 모두 소진한 후 사용 · 총 10일(근무일 기준) 초과하지 않는 것이 원칙(10일 이하 유급)"),
+        h("li", {}, "10일 초과분은 무급 · 병가 사용 시 의사진단서 제출 필수"),
+        h("li", {}, h("b", { text: "배우자 출산휴가: " }), "'25년 2월 개정 규정 · 총 20일 내, 분할 사용(1회 최대 5일) — 5일 × 4회 = 20일"),
+        h("li", {}, h("b", { text: "기타 휴무: " }), "EBS 창립기념일(6/22) 1일 · EBS 가정의 날(별도 지정) 1일 · 방송의 날(9/3) 1일"),
+        h("li", {}, h("b", { text: "하계 휴가: " }), "4일(7~9월) · 최대 5일 이내(연차 1일 포함) · 고객사 정책에 따름")
+      )
+    ));
+
+    // 4) 경조휴가 (연차 이외에 별도 부여)
+    var famRows = [
+      ["결혼", "본인", "5일", "Working Day 기준(주말/연휴 미포함)"],
+      ["결혼", "자녀", "2일", "발생일 기준(주말/연휴 포함)"],
+      ["회갑", "조부모 · 부모 · 배우자 부모", "1일", ""],
+      ["조상", "배우자 · 부모 · 배우자 부모 · 승중상", "5일", ""],
+      ["조상", "자녀", "4일", ""],
+      ["조상", "조부모 · 형제자매 · 배우자 형제자매", "3일", ""],
+      ["탈상", "부모 · 배우자 부모", "1일", ""]
+    ];
+    var famBody = h("tbody");
+    famRows.forEach(function (r) {
+      famBody.appendChild(h("tr", {}, h("td", { text: r[0] }), h("td", { text: r[1] }), h("td", { text: r[2] }), h("td", { text: r[3] || "—" })));
+    });
+    grid.appendChild(h("article", { class: "pol-card wide", id: "polFamily" },
+      h("div", { class: "pol-title" }, "🕊️ 경조휴가", h("span", { class: "chip soft", text: "연차 이외에 별도 부여" })),
+      h("div", { class: "pol-tblwrap" },
+        h("table", { class: "pol-tbl" },
+          h("thead", {}, h("tr", {}, h("th", { text: "구분" }), h("th", { text: "대상" }), h("th", { text: "휴가일수" }), h("th", { text: "비고" }))),
+          famBody)
+      )
+    ));
+
+    // 5) 휴가 진행 절차
+    grid.appendChild(h("article", { class: "pol-card", id: "polSteps" },
+      h("div", { class: "pol-title" }, "😎 휴가 진행 절차"),
+      h("ol", { class: "pol-steps" },
+        h("li", {}, h("b", { text: "신청서 작성: " }), "개인별 휴가/특근 신청서 작성 후 PDF 파일로 변환"),
+        h("li", {}, h("b", { text: "메일 승인: " }), "사이트 매니저 메일 발송 → 승인 → PMO 승인"),
+        h("li", {}, h("b", { text: "업무 공유: " }), "대체 근무자 업무 공유 및 업무 관계자에게 휴가 공유"),
+        h("li", {}, h("b", { text: "휴가공유 작성: " }), "클릭업 디자인팀 `휴가공유` 작성")
+      ),
+      h("p", { class: "pol-note", text: "신청서 양식: 공용폴더 \\172.20.150.220\\16. 공용폴더\\02.휴가관리 > (배포용) 휴가.특근신청서 v6.2 — 다운로드 후 개인 로컬PC 관리" })
+    ));
+
+    // 6) 연장근무 · 대체휴가 사용규정 (요약 + 전문 접기/펼치기)
+    var clauseBox = h("div", { class: "pol-clauses", id: "leavePolicyClauses", hidden: true },
+      h("p", {}, h("b", { text: "제1조 (목적) · 제2조 (적용 범위)" }), "프로젝트 수행 중 발생하는 연장근무·대체휴가 사용 기준을 정해 권익 보호와 업무 효율을 높이는 것이 목적입니다. 프로젝트에 참여하는 모든 담당자 중 규정을 인지·승인한 자에게 적용합니다."),
+      h("p", {}, h("b", { text: "제3조 (연장근로 승인 절차)" }), "사전 승인 원칙 — 개인별 연장근무 Excel 기록 → PDF 신청서 제출 → 사이트매니저 승인 → 최종 문서를 PMO·사이트매니저가 이중 보관. 사이트매니저 부재·긴급 장애 등은 사후 승인. 주 52시간 근무제 내에서 운영하며 초과 근무를 강요·승인할 수 없습니다."),
+      h("p", {}, h("b", { text: "제4조 (연장근무의 기준 및 인정)" }), "1시간 단위 신청. 평일 주간 06:00~22:00 중 근무시간 제외(8to5 / 9to6 / 10to7), 평일 심야 22:00~06:00, 휴일 주간 06:00~22:00, 휴일 심야 22:00~06:00."),
+      h("p", {}, h("b", { text: "제5조 (대체휴가 부여 및 사용 기준)" }), "연장근무 4시간당 0.5일 부여 · 평일 심야 1.5배 · 휴일 주간/야간 1.5배, 심야 2배 · 발생일로부터 6개월 이내 사용(미사용 소멸) · 최대 5일 이상 연속 사용 불가, 정기휴가와 합하여 월 5일 초과 불가 · 이연 가능(이연분 우선 사용), 다음 해 1분기(3월 31일)까지 사용하고 미사용 시 소멸 · 연휴 기간 VPN 대기자에게 매년 2일 부여."),
+      h("p", {}, h("b", { text: "제6조 (식권 지급 기준)" }), "휴일 근무 시 14:00 이후까지, 휴일·평일 근무 시 20:00 이후까지 근무하면 EBS 식권을 지급합니다. 대체식사가 제공된 경우 식권 지급으로 간주합니다."),
+      h("p", {}, h("b", { text: "제7조 (예외 조항) · 제8조 (시행일) · 제9조 (합의 및 서명)" }), "긴급 업무로 사전 승인 없이 연장근무한 경우 사후 승인 절차로 인정 여부를 정합니다. 특정 상황에서는 PM·사이트매니저 판단으로 예외 조정할 수 있습니다. 본 규정은 2025년 4월 1일부터 시행합니다.")
+    );
+    var moreBtn = h("button", { type: "button", class: "pol-toggle", id: "leavePolicyMoreBtn", "aria-expanded": "false", "aria-controls": "leavePolicyClauses",
+      onclick: function () {
+        var open = clauseBox.hidden;
+        clauseBox.hidden = !open;
+        moreBtn.setAttribute("aria-expanded", open ? "true" : "false");
+        moreBtn.textContent = open ? "규정 전문 접기" : "규정 전문 보기 (제1조~제9조)";
+      } }, "규정 전문 보기 (제1조~제9조)");
+    grid.appendChild(h("article", { class: "pol-card wide", id: "polOvertime" },
+      h("div", { class: "pol-title" }, "👀 연장근무 · 대체휴가 사용규정", h("span", { class: "chip soft", text: "2025.04.01 시행" })),
+      h("ul", { class: "pol-list" },
+        h("li", {}, h("b", { text: "신청 단위: " }), "연장근무는 1시간 단위 신청 · 사전 승인 원칙(긴급 시 사후 승인) · 주 52시간 내"),
+        h("li", {}, h("b", { text: "대체휴가 부여: " }), "연장근무 4시간당 0.5일 · 평일 심야 1.5배 · 휴일 주간/야간 1.5배, 심야 2배"),
+        h("li", {}, h("b", { text: "사용 기한: " }), "발생일로부터 6개월 이내(미사용 소멸) · 최대 5일 연속 불가, 정기휴가 합산 월 5일 초과 불가"),
+        h("li", {}, h("b", { text: "이연: " }), "가능하며 이연분 우선 사용 · 다음 해 1분기(3월 31일)까지, 미사용 시 소멸 · 연휴 VPN 대기자 매년 2일"),
+        h("li", {}, h("b", { text: "식권: " }), "휴일 14:00 이후 / 평일·휴일 20:00 이후 근무 시 EBS 식권 지급")
+      ),
+      moreBtn,
+      clauseBox
+    ));
+
+    sec.appendChild(grid);
+    sec.appendChild(h("p", { class: "pol-note", text: "출처: ClickUp · 디자인 Team Space · [기본 공지 사항] Project Notes — LIG 컨소시엄 문서 (최종 업데이트 2026-11-26)" }));
+    return sec;
   }
 
   function leaveSlotDays() {
@@ -5431,8 +6545,8 @@
   function leaveHistory() {
     var box = h("div", { class: "leave-history", id: "leaveHistory" });
     box.appendChild(h("h2", { class: "page", text: "최근 휴가 기록" }));
-    box.appendChild(h("p", { class: "sub", text: "로그인한 본인의 최근 휴가 기록만 표시됩니다." }));
-    var srcLeaves = D.leaves.filter(function (l) { return l.member === ME.name; });
+    box.appendChild(h("p", { class: "sub", text: yearLabel(YEAR_FILTER) + " · 로그인한 본인의 최근 휴가 기록만 표시됩니다." }));
+    var srcLeaves = D.leaves.filter(function (l) { return l.member === ME.name && leaveInYear(l); });
     var list = srcLeaves.slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; }).slice(0, 14);
     if (!list.length) { box.appendChild(h("p", { class: "tiny muted", text: "기록이 없습니다." })); return box; }
     var wrap = h("div", { class: "tbl-wrap" });
@@ -6030,7 +7144,7 @@
       return;
     }
     root.appendChild(h("h2", { class: "page", text: "팀구성원" }));
-    root.appendChild(h("p", { class: "sub", text: "팀장만 보이는 화면입니다. 팀원 초대·역할(팀장/팀원/열람)·권한 토글(보기/업무등록/업무배정/편집·삭제)·비밀번호 초기화·접속 차단/복구, 업무 성격별 기본 하위업무 템플릿, 네임태그·툴팁과 상단 고정 알림을 관리합니다. 진행 단계 편집은 [설정] 탭에 있습니다." }));
+    root.appendChild(h("p", { class: "sub", text: "팀장만 보이는 화면입니다. 팀원 초대·역할(팀장/팀원/열람)·권한 토글(보기/업무등록/업무배정)·비밀번호 초기화·접속 차단/복구, 업무 성격별 기본 하위업무 템플릿, 네임태그·툴팁과 상단 고정 알림을 관리합니다. 진행 단계 편집은 [설정] 탭에 있습니다." }));
 
     var resultBox = h("div", { id: "adminResult" });
     root.appendChild(resultBox);
@@ -6136,25 +7250,27 @@
       roleSel
     ));
 
-    function toggle(label, key, checked, disabled) {
+    function toggle(label, key, checked, disabled, tip) {
       var cb = h("input", { type: "checkbox", "data-perm": key, "aria-label": m.name + " " + label, disabled: disabled });
       cb.checked = checked;
       cb.addEventListener("change", function () {
         var patch = {};
         patch[key] = cb.checked;
-        if (key === "can_write" && !cb.checked) patch.can_edit = false;
-        if (key === "can_edit" && cb.checked) patch.can_write = true;
         savePerm(m, patch);
       });
-      return h("label", { class: "adm-toggle" }, cb, label);
+      return h("span", { class: "adm-toggle-item" },
+        h("label", { class: "adm-toggle", title: tip || null }, cb, label),
+        tip ? h("span", { class: "perm-help", tabindex: "0", role: "img", "aria-label": label + " 권한 설명", "data-tip": tip }, "?") : null
+      );
     }
     var ro = self;
     card.appendChild(h("div", { class: "adm-toggles" },
-      toggle("보기", "can_view", m.can_view, ro),
-      toggle("업무등록", "can_write", m.can_write, ro),
-      toggle("업무배정", "can_assign", m.can_assign || m.role === "admin", ro),
-      toggle("편집·삭제", "can_edit", m.can_edit, ro)
+      toggle("보기", "can_view", m.can_view, ro, "보드·업무·휴가·공지 화면을 볼 수 있습니다. 끄면 로그인해도 보드가 열리지 않습니다."),
+      toggle("업무등록", "can_write", m.can_write, ro, "업무 등록·코멘트·본인 휴가 신청, 그리고 본인 담당 업무의 진행 변경·수정이 가능합니다. 끄면 읽기만 됩니다."),
+      toggle("업무배정", "can_assign", m.can_assign || m.role === "admin", ro, "업무를 만들거나 수정할 때 담당자를 지정·변경할 수 있습니다. (팀장은 항상 가능)")
     ));
+    card.appendChild(h("p", { class: "perm-scope", id: "permScope-" + m.name,
+      text: "본인 담당 업무는 항상 수정(진행 변경)할 수 있고, 다른 팀원 업무는 읽기 전용입니다. 업무 삭제 · 타인 업무 편집 · 공지·문서 · 주요 알림 관리는 팀장만 가능합니다." }));
     card.appendChild(h("div", { class: "adm-meta" },
       h("span", { class: "statpill " + st, text: memberStatusLabel(m) }),
       h("span", { text: "최근 로그인 " + (m.last_seen_at ? tsLabel(m.last_seen_at) : "기록 없음") }),
@@ -6202,7 +7318,7 @@
       p_role: patch.role !== undefined ? patch.role : cur.role,
       p_can_view: patch.can_view !== undefined ? patch.can_view : cur.can_view,
       p_can_write: patch.can_write !== undefined ? patch.can_write : cur.can_write,
-      p_can_edit: patch.can_edit !== undefined ? patch.can_edit : cur.can_edit,
+      p_can_edit: null, // can_edit(구 편집·삭제)는 더 이상 UI 권한이 아님 — 레거시 값 유지 (#12670)
       p_can_assign: patch.can_assign !== undefined ? patch.can_assign : (cur.can_assign || cur.role === "admin")
     };
     sb.rpc("admin_set_permissions", payload).then(function (r) {
@@ -6220,8 +7336,10 @@
     var roleS = h("select", { id: "invRole" }, h("option", { value: "member" }, "팀원"), h("option", { value: "viewer" }, "열람"), h("option", { value: "admin" }, "팀장"));
     var vCb = h("input", { type: "checkbox", id: "invView" }); vCb.checked = true;
     var wCb = h("input", { type: "checkbox", id: "invWrite" }); wCb.checked = true;
-    var eCb = h("input", { type: "checkbox", id: "invEdit" }); eCb.checked = true;
     var aCb = h("input", { type: "checkbox", id: "invAssign" });
+    roleS.addEventListener("change", function () {
+      aCb.checked = (roleS.value === "admin");
+    });
     var err = h("div", { class: "warnline", id: "invErr", hidden: true });
     content.appendChild(h("div", { class: "stack" },
       h("label", { class: "fld" }, h("span", { text: "이름" }), nameI),
@@ -6230,7 +7348,12 @@
       h("label", { class: "fld" }, h("span", { text: "역할" }), roleS),
       h("div", { class: "fld" }, h("span", { text: "권한" }),
         h("div", { class: "adm-toggles" },
-          h("label", { class: "adm-toggle" }, vCb, "보기"), h("label", { class: "adm-toggle" }, wCb, "업무등록"), h("label", { class: "adm-toggle" }, aCb, "업무배정"), h("label", { class: "adm-toggle" }, eCb, "편집·삭제")
+          h("span", { class: "adm-toggle-item" }, h("label", { class: "adm-toggle", title: "보드·업무·휴가·공지 화면 보기" }, vCb, "보기"),
+            h("span", { class: "perm-help", tabindex: "0", role: "img", "aria-label": "보기 권한 설명", "data-tip": "보드·업무·휴가·공지 화면을 볼 수 있습니다. 끄면 로그인해도 보드가 열리지 않습니다." }, "?")),
+          h("span", { class: "adm-toggle-item" }, h("label", { class: "adm-toggle", title: "업무 등록·코멘트·본인 휴가·본인 담당 업무 수정" }, wCb, "업무등록"),
+            h("span", { class: "perm-help", tabindex: "0", role: "img", "aria-label": "업무등록 권한 설명", "data-tip": "업무 등록·코멘트·본인 휴가 신청, 그리고 본인 담당 업무의 진행 변경·수정이 가능합니다." }, "?")),
+          h("span", { class: "adm-toggle-item" }, h("label", { class: "adm-toggle", title: "담당자 지정·변경 권한 (팀장은 항상 가능)" }, aCb, "업무배정"),
+            h("span", { class: "perm-help", tabindex: "0", role: "img", "aria-label": "업무배정 권한 설명", "data-tip": "업무를 만들거나 수정할 때 담당자를 지정·변경할 수 있습니다. (팀장은 항상 가능)" }, "?"))
         )
       ),
       h("p", { class: "perm-note", text: "초대하면 임시 비밀번호가 발급됩니다. 첫 로그인 시 계정이 활성화되며, [내 공간]에서 비밀번호를 바꿀 수 있습니다." }),
@@ -6241,7 +7364,7 @@
       if (!emailI.value.trim()) return showInvErr("이메일을 입력하세요.");
       okBtn.disabled = true;
       adminInvoke({ action: "invite", name: nameI.value.trim(), email: emailI.value.trim(), duty: dutyI.value.trim(), role: roleS.value,
-        can_view: vCb.checked, can_write: wCb.checked, can_edit: eCb.checked }).then(function (r) {
+        can_view: vCb.checked, can_write: wCb.checked, can_edit: roleS.value === "admin" }).then(function (r) {
         okBtn.disabled = false;
         if (!r.ok) return showInvErr(r.message || "초대하지 못했습니다.");
         var finish = function () {
@@ -6470,8 +7593,8 @@
 
     root.appendChild(h("h3", { class: "set-sec", text: "역할 · 권한 안내" }));
     var perm = [
-      ["팀장 (admin)", "보기 · 업무등록 · 업무배정 · 편집·삭제 + 팀구성원·설정, 메일 규칙, 네임태그·알림, 연차 기준"],
-      ["팀원 (member)", "권한 토글에 따라 보기 · 업무등록(업무 등록·코멘트·본인 휴가) · 업무배정(담당자 지정) · 편집·삭제(전체 수정·삭제, 공지)"],
+      ["팀장 (admin)", "보기·업무등록·업무배정 + 전체 업무 수정·삭제(타인 업무 포함), 공지·문서·주요 알림·메일 규칙, 팀구성원·설정, 연차 기준"],
+      ["팀원 (member)", "권한 토글 3개(보기 · 업무등록 · 업무배정). 본인 담당 업무는 항상 수정(진행 변경) 가능, 다른 팀원 업무는 읽기 전용. 업무 삭제·공지·문서·주요 알림은 팀장만"],
       ["열람 (viewer)", "보기 전용 (권한 토글로 업무등록 등을 켤 수 있음)"]
     ];
     var ptb = h("tbody");
@@ -6502,6 +7625,7 @@
   }
   function showLock(msg) {
     if (!lockEl) return;
+    teardownPinUI();
     lockEl.hidden = false;
     lockMessage(msg || "");
     if (document.getElementById("sheet") && !document.getElementById("sheet").hidden) closeSheet();
@@ -6607,6 +7731,10 @@
   }
 
   // start
+  window.addEventListener("scroll", schedulePinLayout, { passive: true });
+  window.addEventListener("resize", schedulePinLayout);
+  document.addEventListener("click", onPinModeCaptureClick, true);
+  document.addEventListener("keydown", onPinGlobalKeydown);
   applyViewMode();
   window.addEventListener("resize", function () {
     clearTimeout(applyViewMode._t);

@@ -1,4 +1,4 @@
-# EBS 공교육디자인팀 공유 보드 — 웹 버전 (v5)
+# EBS 공교육디자인팀 공유 보드 — 웹 버전 (v10)
 
 EBS 공교육디자인팀의 업무·일정·휴가 공유 보드를 **GitHub Pages + Supabase**로 옮긴 웹버전입니다.
 팀원은 각자에게 발급된 **개인 이메일 + 비밀번호**로 로그인하고, 팀장은 `[팀구성원]` 탭에서
@@ -13,28 +13,35 @@ EBS 공교육디자인팀의 업무·일정·휴가 공유 보드를 **GitHub Pa
 | 파일 | 설명 |
 | --- | --- |
 | `index.html` | 화면 전체(단일 파일). Supabase JS SDK 직접 연동 + 개인 로그인 + itfree 스타일 테마 |
-| `supabase/schema.sql` | 전체 스키마(v5 포함: 테이블·함수·트리거·RLS·Storage 정책). 새 프로젝트에 1회 실행 |
+| `supabase/schema.sql` | 전체 스키마(v10 포함: 테이블·함수·트리거·RLS·Storage 정책). 새 프로젝트에 1회 실행 |
 | `supabase/migration_v3.sql` | v2 → v3 증분 마이그레이션(진행단계·하위업무·템플릿·요청부서/수정회차·보류/딜레이·타임라인 말머리) |
 | `supabase/migration_v4.sql` | v3 → v4 증분 마이그레이션(휴가 개인정보 RLS·leave_slots RPC·members 컬럼 최소 권한) |
 | `supabase/migration_v5.sql` | v4 → v5 증분 마이그레이션(업무배정 권한 `can_assign`·배정 가드 트리거·`admin_set_permissions` RPC·5단계 개편·`ui_config`·테스트팀원 샘플 데이터) |
 | `supabase/migration_v6.sql` | v5 → v6 증분 마이그레이션(팀장 전용 평가 한줄평 `member_eval_notes` 테이블 + 팀장 전용 RLS) |
+| `supabase/migration_v7.sql` | v6 → v7 증분 마이그레이션(팀장 전용 `📌 화면 메모` 핀 `leader_ui_pins` 테이블 + 팀장 전용 RLS) |
+| `supabase/migration_v8.sql` | v7 → v8 증분 마이그레이션(레거시 `can_edit` 정리 + `guard_task_owner_scope` 트리거) |
+| `supabase/migration_v9.sql` | v8 → v9 증분 마이그레이션(권한 모델 단순화: 본인 담당 업무만 수정 · 업무 삭제/타인 업무 편집/공지·문서/메일 규칙/주요 알림은 팀장 전용 RLS·트리거) |
+| `supabase/migration_v10.sql` | v9 → v10 증분 마이그레이션(`leader_ui_pins` 일괄 검토 수명주기: `status`·`version_note` + 동기화 트리거) |
 | `supabase/functions/admin-members/index.ts` | 팀장(활성 admin) JWT를 검증하는 Edge Function: invite / set_status / reset_password / update_permissions / update_member |
 
 ## 로그인 · 권한 구조
 
 - **로그인**: Supabase Auth 이메일 + 비밀번호 (`members.email`). 공개 회원가입(Allow new users to sign up)은 **꺼져** 있습니다.
 - **역할(role)**: `admin`(팀장) / `member`(팀원) / `viewer`(열람)
-- **권한 토글(v5)**: `can_view`(보기) · `can_write`(업무등록: 업무 등록·코멘트·본인 휴가·본인 담당 업무 수정) · `can_assign`(업무배정: 담당자 지정 — 팀장은 항상 가능) · `can_edit`(편집·삭제: 전체 업무 수정·삭제, 공지·메일 규칙). 권한이 없는 메뉴·탭·버튼·폼 섹션은 UI에서 숨기고 DB 트리거/RLS로도 막습니다. 권한 저장은 `admin_set_permissions()` RPC(팀장 전용).
+- **권한 토글(v10 — 3개로 단순화)**: `can_view`(보기) · `can_write`(업무등록: 업무 등록·코멘트·본인 휴가·**본인 담당 업무 수정(항상 허용)**) · `can_assign`(업무배정: 담당자 지정 — 팀장은 항상 가능). 각 토글 옆 `?` 도움말 툴팁으로 권한 범위를 설명합니다. 권한이 없는 메뉴·탭·버튼·폼 섹션은 UI에서 숨기고 DB 트리거/RLS로도 막습니다. 권한 저장은 `admin_set_permissions()` RPC(팀장 전용).
+- **역할 경계(v9~v10)**: 일반 팀원은 **본인 담당 업무만** 수정(진행 변경)할 수 있고 다른 팀원의 업무는 읽기 전용입니다. **업무 삭제 · 다른 팀원 업무 편집/삭제 · 공지·문서 · 메일 규칙 · 주요 알림 · 화면 메모**는 팀장(활성 admin = 완재 계정) 전용이며 UI와 Supabase RLS·트리거에서 이중 차단합니다. 구 `편집·삭제`(`can_edit`) 토글은 제거했고 컬럼은 레거시로 일반 팀원 항상 false입니다.
 - **계정 상태(status)**: `active`(활성) / `invited`(초대 대기 — 첫 로그인 시 자동 활성) / `disabled`(차단 — Auth ban)
-- 팀장(admin) 전용: 구성원 초대/권한 변경/차단·복구/비밀번호 초기화, **설정**(진행 단계·메뉴/탭 표시·기능 설정·메일 규칙·기본 연차), 네임태그·툴팁 편집, 상단 고정 알림, 공지 필독 고정, **팀원 화면 미리보기**
+- 팀장(admin) 전용: 구성원 초대/권한 변경/차단·복구/비밀번호 초기화, **설정**(진행 단계·메뉴/탭 표시·기능 설정·메일 규칙·기본 연차), 네임태그·툴팁 편집, 상단 고정 알림, 공지·문서 등록/수정/삭제/필독 고정, **팀원 화면 미리보기**, **📌 화면 메모**
 - 본인만 가능: [내 공간]에서 프로필 사진·한줄 상태·주 담당 사이트/역할·내선번호 수정, 비밀번호 변경
 
 ### RLS 요약
 
 - `members`: 활성 + `can_view` 팀원만 읽기(초대 대기자는 본인 행만). **v4**: 비관리자는 안전 컬럼(`name, duty, grade, email, role, can_view, can_write, can_edit, status, last_seen_at, avatar_url, status_msg, main_sites, phone_ext, ord, auth_user_id`)만 SELECT 가능하고 민감 컬럼(`adjust`, `adjust_note`, `note`, `mail_to`)은 차단. 팀장은 `admin_members()` RPC로 전체 컬럼 조회. 본인 프로필 4필드(`avatar_url`, `status_msg`, `main_sites`, `phone_ext`)·`last_seen_at`만 UPDATE 가능(컬럼 권한 + 트리거로 권한 상승 차단). 역할·권한·상태 변경은 Edge Function(service_role)만.
-- `tasks` / `stages`: 읽기는 활성 팀원. 생성은 `can_write`, 수정은 `can_edit` 또는 (본인 담당 + `can_write`), 삭제는 `can_edit`. **v5**: `trg_tasks_assign_guard` 트리거가 팀장·`can_assign` 권한자 외의 담당자 배정/변경을 차단합니다(권한 없는 팀원은 본인 이름으로만 등록).
+- `tasks` / `stages`: 읽기는 활성 팀원. 생성은 `can_write`, 수정은 **팀장 또는 본인 담당 + `can_write`**, 삭제는 **팀장만**(v9). `guard_task_owner_scope` 트리거가 본인 담당 업무 외 수정·삭제를 이중 차단합니다. **v5**: `trg_tasks_assign_guard` 트리거가 팀장·`can_assign` 권한자 외의 담당자 배정/변경을 차단합니다(권한 없는 팀원은 본인 이름으로만 등록).
+- `task_subtasks`: 읽기 활성 팀원, 추가·수정·삭제는 담당자(또는 팀장)만(v9 `can_modify_task`).
 - `leaves` (**v4 개인정보 보호**): SELECT는 `is_admin() OR member = my_name()` — 팀장은 전체, 일반 팀원은 **본인 행만**. INSERT/UPDATE/DELETE도 팀장 또는 본인(`can_write`)만. 일정 확인용으로는 `leave_slots()` RPC(SECURITY DEFINER)가 **이름·날짜·구분만** 반환합니다(사유·인수인계·시간·id 없음). 본인 총 연차(기준+개인 증감)는 `my_leave_total()` RPC로 본인 몫만.
-- `notices` / `rules`: 읽기 활성 팀원, 쓰기 `can_edit`. 공지 필독 고정은 팀장만(트리거).
+- `notices` / `rules`: 읽기 활성 팀원, **쓰기(등록·수정·삭제)는 팀장(admin)만**(v9). 공지 필독 고정도 팀장만(트리거 + `is_admin()` 정책).
+- `leader_ui_pins` (**v7·v10**): 팀장(활성 admin)만 SELECT/INSERT/UPDATE/DELETE 가능. 일반 팀원·열람 계정은 조회 0행, 쓰기 403 — UI에서도 팀장 외 완전 숨김(미리보기 포함).
 - `settings`(연차 기준 등) · `meta` · `name_tags` · `top_alerts`: 읽기 활성 팀원, 쓰기 팀장만.
 - `task_logs`: 읽기 활성 팀원, 쓰기는 트리거(SECURITY DEFINER)만 — 클라이언트가 로그를 위조할 수 없습니다.
 - `task_comments`: 읽기 활성 팀원, 작성 `can_write`, 수정·삭제는 본인 또는 팀장.
@@ -44,7 +51,7 @@ EBS 공교육디자인팀의 업무·일정·휴가 공유 보드를 **GitHub Pa
 ## 기능 (v5 전면 개편)
 
 - **권한별 UI 숨김**: 권한 없는 메뉴·탭·버튼·폼 섹션은 아예 렌더링하지 않습니다. 일반 팀원이 업무를 등록할 때 `누구에게 맡길까요?`(담당자 선택) 영역은 완전히 숨고 본인 이름으로 등록됩니다.
-- **세부 권한(팀구성원)**: 팀장이 구성원별로 `보기 · 업무등록 · 업무배정 · 편집·삭제`를 토글합니다.
+- **세부 권한(팀구성원, v10)**: 팀장이 구성원별로 `보기 · 업무등록 · 업무배정` 3개를 토글합니다(`?` 툴팁 포함). 초대 모달도 동일 3개이며, 역할을 팀장으로 바꾸면 업무배정이 자동 체크됩니다.
 - **GNB 슬림 + 내 공간 이동**: 상단 메뉴 pill을 얇게 다듬고, `내 공간`은 GNB에서 빼서 **상단 이름 클릭**으로 엽니다. `메일 규칙`은 GNB에서 빼고 팀장 전용 `[설정]` 안으로 옮겼습니다.
 - **상황판 역할 분리**: 팀장은 팀 전체 현황 + **팀원별 현황**(진행 중·지연·이번 주 마감·완료·잔여 연차), 팀원은 **본인 업무만** 개인 대시보드로 봅니다.
 - **상황판 정리**: KPI 카드·원형 차트를 없애고 `오늘 챙길 일`(0건 칩 숨김) + **슬림 한 줄 요약**(전체·진행 중·완료·완료율·지연)으로 단순화했습니다.
@@ -59,6 +66,10 @@ EBS 공교육디자인팀의 업무·일정·휴가 공유 보드를 **GitHub Pa
 - **팀원 화면 미리보기(팀장 전용)**: 상단 헤더의 `👀 팀원 화면 미리보기`를 한 번 누르면 **테스트팀원** 화면으로 즉시 전환(다른 팀원 선택 가능), 같은 조건의 숨김·권한·개인 대시보드·휴가 화면이 그대로 적용되며 보기 전용입니다. 상단 배너의 `팀장 화면으로 돌아가기`로 한 번에 복귀합니다.
 - **GNB 알림 배지**: `상황판`(활성 알림 또는 지연·마감·이슈 업무), `업무 보드`(오늘 마감·지연 업무), `공지·문서`(필독 고정)에 빨간 원형 숫자 배지를 표시하고, 해결·닫기 시 즉시 갱신됩니다.
 - **레이아웃·타이포 정리**: 좌우 정렬·컨테이너 패딩·세로 간격 토큰 통일, 페이지 제목 > 섹션 > 카드/행 제목 > 본문 > 보조 텍스트 계층 정리.
+- **📌 화면 메모(팀장 전용, v7·v10)**: 플로팅 `📌 화면 메모` 버튼(열린 메모 수 배지)을 켜고 화면을 클릭하면 그 자리에 핀 번호와 **말풍선(스피치 버블)** 메모 카드가 붙습니다. 말풍선은 화면 밖으로 나가지 않게 자동으로 좌/우·위/아래 뒤집힘·클램프되며, 클릭하면 편집·완료·삭제 창이 열립니다. `📋 목록` 드로어에 **`진행 중 (N)`**(탭별 묶음 · `📋 수정 요청 전체 복사` · `✅ 일괄 완료 처리` — 버전/메모 입력)과 **`완료 이력 (로그)`**(완료 시각·버전/메모 배치별 기록 · 되돌리기·삭제) 탭이 있습니다. 화면 말풍선은 `status='open'` 핀만 표시하며 Supabase `leader_ui_pins`(팀장 전용 RLS)에 저장되어 PC·아이폰에서 이어집니다.
+- **연도별 보기(v7)**: `상황판`·`업무 보드`·`휴가` 상단에 `2025년 · 2026년 · 2027년 · 전체` 연도 pill이 있습니다(기본: 현재 연도, 데이터에 있는 다른 연도는 자동 추가). 업무는 완료 예정일 → 시안 시작일 → 단계 날짜 → 생성일 순으로 연도를 판정하고, 휴가는 `date` 연도로 거릅니다. 상황판 통계·성적표·팀원별 현황·브리핑, 업무 보드, 휴가 현황·기록이 함께 바뀝니다.
+- **업무 상세 활동 기록(v7)**: 업무 상세 모달 **맨 아래**에 작은 회색 글씨(11.5px)의 `활동 기록`이 있습니다. 생성·담당자 변경·단계 이동·날짜 변경 등이 시각·작성자와 함께 자동 표시되고, 최근 5줄만 보이다가 5줄을 넘으면 `전체 기록 보기 (+N건)` / `접기` 토글으로 펼칩니다.
+- **휴가 규정 · 구분 카드(v7, #12692)**: `휴가` 탭 맨 아래에 ClickUp `[기본 공지 사항] Project Notes`의 「휴가」·「휴가구분」·「휴가 진행 절차」·「연장근무 및 대체휴가 사용규정」을 정리한 정책 카드 6개(휴가 구분·사용 단위 / 사용 일수·공지 원칙 / 병가·배우자 출산휴가·기타 휴무 / 경조휴가 표 / 휴가 진행 절차 4단계 / 연장근무·대체휴가 규정 + `규정 전문 보기` 토글)가 표시됩니다.
 - **팀장 전용 성적표 & 한줄평(상황판 맨 아래)**: 팀원별 배정·진행 중·완료·지연 건수와 완료율을 보드 업무에서 자동 집계하고, 팀원별 `평가 한줄평`을 저장합니다(`member_eval_notes`, 팀장 전용 RLS · 팀원 화면·미리보기에서는 숨김). 상세 점수·역량 비중·리포트는 별도 `[팀장전용] 공교육디자인팀 업무평가` 미니앱에서 관리합니다.
 
 ## 기능 (v2~v4 유지)
@@ -104,6 +115,7 @@ EBS 공교육디자인팀의 업무·일정·휴가 공유 보드를 **GitHub Pa
 | meta | 2 |
 | name_tags | 3 (기본 예시: 긴급·외부요청·검수중) |
 | top_alerts | 2 |
+| leader_ui_pins | 팀장 전용 📌 화면 메모 핀 (status: open/resolved · version_note · resolved_at, 팀장 전용 RLS) |
 
 **포함하지 않는 것**: 팀장 전용 평가앱(`ebs-team-eval`)의 평가·정량점수·근태·비중 데이터와 관련 컬럼(`eval/work_type/weight/std_days` 등).
 
@@ -120,6 +132,12 @@ EBS 공교육디자인팀의 업무·일정·휴가 공유 보드를 **GitHub Pa
 - v3 → v4 업그레이드는 `supabase/migration_v4.sql`을 SQL Editor에서 1회 실행합니다(휴가 RLS·RPC·members 컬럼 권한).
 - v4 → v5 업그레이드는 `supabase/migration_v5.sql`을 SQL Editor에서 1회 실행합니다(업무배정 권한·배정 가드·admin_set_permissions RPC·5단계 개편·ui_config·테스트팀원 샘플 데이터).
 - v5 → v6 업그레이드는 `supabase/migration_v6.sql`을 SQL Editor에서 1회 실행합니다(팀장 전용 평가 한줄평 테이블 `member_eval_notes` + 팀장 전용 RLS).
+- v6 → v7: `supabase/migration_v7.sql` (팀장 전용 화면 메모 `leader_ui_pins` + 팀장 전용 RLS).
+- v7 → v8: `supabase/migration_v8.sql` (레거시 `can_edit` 정리 + `guard_task_owner_scope` 트리거).
+- v8 → v9: `supabase/migration_v9.sql` (본인 담당 업무만 수정 · 업무 삭제/타인 업무 편집/공지·문서/메일 규칙/주요 알림은 팀장 전용).
+- v9 → v10: `supabase/migration_v10.sql` (`leader_ui_pins.status` · `version_note` + `resolved` 동기화 트리거).
+- `leader_ui_pins` 컬럼: `id`, `tab`, `tab_label`, `viewmode`(pc/mobile), `board_mode`, `x_pct`/`y_pct`(문서 기준 상대 좌표), `section`/`spot`(가까운 섹션·요소), `text`, `status`(open/resolved), `resolved`, `version_note`, `created_by`, `created_at`, `updated_at`, `resolved_at`.
+- 활동 로그(`task_logs`)는 DB 트리거 `log_task_change`가 자동 기록(생성·단계 이동·담당자 변경·날짜 변경·업무명·태그 등)하며 클라이언트 쓰기는 불가합니다.
 - v5 `settings.v` 추가 키: `ui_config` = `{ tabs: {dashboard, board, leave, notice}, features: {briefing, alerts, stage_dist, leave_mail} }`.
 - v5 단계: 0 할 일 / 1 시안 / 2 컨펌수정 / 3 후속작업 / 4 완료 (기존 검토·수정 업무는 2 컨펌수정으로 병합).
 - 테스트용 일반 팀원 계정: `테스트팀원` / `test.member@ebsap.co.kr` (role member, can_view·can_write, can_edit=false — 화면 확인용). v5 샘플 업무 4건(`[테스트] …` — 할일·시안·컨펌수정·완료)과 샘플 휴가 2건이 연결되어 있어 팀장의 `팀원 화면 미리보기`나 이 계정 로그인으로 팀원 화면을 바로 확인할 수 있습니다.

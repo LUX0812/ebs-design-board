@@ -1022,3 +1022,236 @@ create policy member_eval_notes_admin on public.member_eval_notes for all to aut
   using (public.is_admin()) with check (public.is_admin());
 grant all on table public.member_eval_notes to service_role;
 notify pgrst, 'reload schema';
+
+
+-- ===== v7~v10 (2026-12-20): 화면 메모 · 권한 모델 단순화 · 연도별 보기/활동 기록은 프런트 전용 =====
+
+-- ---------- migration_v7.sql ----------
+-- =====================================================================
+-- EBS 공교육디자인팀 공유 보드 — Supabase v7 마이그레이션 (2026-12-20)
+--   #19 팀장 전용 "📌 화면 메모" — 화면 피드백 핀/메모 저장 테이블
+--   · leader_ui_pins: 팀장이 웹 보드 화면의 특정 위치에 남기는 수정 요청 메모
+--     (탭·보기 방식·PC/모바일·상대 좌표·가까운 섹션/요소·메모 내용·해결 여부)
+--   · RLS: 팀장(활성 admin = 완재 팀장 계정)만 SELECT/INSERT/UPDATE/DELETE 가능
+--     (일반 팀원·열람 계정은 조회 0행, 쓰기 403 — UI에서도 팀장 외 완전 숨김)
+-- =====================================================================
+create table if not exists public.leader_ui_pins (
+  id text primary key,
+  tab text not null default 'dashboard',
+  tab_label text not null default '',
+  viewmode text not null default 'pc'
+    constraint leader_ui_pins_viewmode_chk check (viewmode in ('pc', 'mobile')),
+  board_mode text not null default '',
+  x_pct numeric(6,2) not null default 50
+    constraint leader_ui_pins_x_chk check (x_pct >= 0 and x_pct <= 100),
+  y_pct numeric(6,2) not null default 50
+    constraint leader_ui_pins_y_chk check (y_pct >= 0 and y_pct <= 100),
+  section text not null default '',
+  spot text not null default '',
+  text text not null default '',
+  resolved boolean not null default false,
+  created_by text not null default '',
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  resolved_at timestamptz
+);
+
+alter table public.leader_ui_pins enable row level security;
+revoke all on table public.leader_ui_pins from anon, public, authenticated;
+grant select, insert, update, delete on table public.leader_ui_pins to authenticated;
+
+drop policy if exists leader_ui_pins_admin on public.leader_ui_pins;
+create policy leader_ui_pins_admin on public.leader_ui_pins for all to authenticated
+  using (public.is_admin()) with check (public.is_admin());
+
+grant all on table public.leader_ui_pins to service_role;
+
+notify pgrst, 'reload schema';
+
+-- ---------- migration_v8.sql ----------
+-- =====================================================================
+-- EBS 공교육디자인팀 공유 보드 — Supabase v8 마이그레이션 (2026-12-20)
+--   #20 업무 편집·삭제 권한 범위 명확화 (#12626)
+--   · 일반 팀원의 can_edit('타인 업무 편집·삭제')를 기본 꺼짐으로 정리
+--     — 팀원은 본인 담당 업무만 수정(진행 변경) 가능, 다른 팀원 업무는 읽기 전용
+--   · guard_task_owner_scope 트리거로 타인 업무 수정·삭제를 DB에서 한 번 더 차단
+--     (RLS tasks_update / tasks_delete 정책 + BEFORE 트리거 이중 가드)
+-- =====================================================================
+update public.members set can_edit = false where role <> 'admin';
+
+create or replace function public.guard_task_owner_scope()
+returns trigger
+language plpgsql security definer set search_path = public
+as $$
+begin
+  -- SQL 편집기·service_role(auth.uid() 없음)은 그대로 통과
+  if auth.uid() is null then
+    if tg_op = 'DELETE' then return old; end if;
+    return new;
+  end if;
+  -- 팀장(활성 admin) 또는 '타인 업무 편집·삭제' 권한을 명시적으로 받은 팀원은 통과
+  if public.is_admin() or public.can_edit_board() then
+    if tg_op = 'DELETE' then return old; end if;
+    return new;
+  end if;
+  if tg_op = 'DELETE' then
+    raise exception '업무를 삭제할 권한이 없습니다. 삭제는 팀장 또는 타인 업무 편집·삭제 권한이 있어야 합니다.' using errcode = '42501';
+  end if;
+  -- 본인 담당 업무의 수정(진행 변경)만 허용
+  if old.assignee = public.my_name() and public.can_write_board() then
+    return new;
+  end if;
+  raise exception '본인 담당 업무만 수정할 수 있습니다. 다른 팀원의 업무는 읽기 전용입니다.' using errcode = '42501';
+end $$;
+
+drop trigger if exists trg_tasks_owner_scope on public.tasks;
+create trigger trg_tasks_owner_scope before update or delete on public.tasks
+  for each row execute function public.guard_task_owner_scope();
+
+revoke all on function public.guard_task_owner_scope() from public, anon;
+grant execute on function public.guard_task_owner_scope() to authenticated;
+
+notify pgrst, 'reload schema';
+
+-- ---------- migration_v9.sql ----------
+-- =====================================================================
+-- EBS 공교육디자인팀 공유 보드 — Supabase v9 마이그레이션 (2026-12-20)
+--   #21 권한 모델 단순화 (#12626 · #12644 · #12670)
+--   · 팀원: 활성 + 업무등록(can_write)이면 본인 담당 업무를 항상 수정(진행 변경) 가능
+--   · 업무 삭제 · 다른 팀원 업무 편집/삭제 · 공지·문서 · 메일 규칙 · 주요 알림 쓰기
+--     → 팀장(활성 admin = 완재 팀장 계정) 전용 (RLS + 트리거)
+--   · 구 '편집·삭제'(can_edit) 토글은 UI에서 제거, DB 컬럼은 레거시로 항상 false 유지
+-- =====================================================================
+
+-- 0) 레거시 can_edit 정리 (일반 팀원 항상 false)
+update public.members set can_edit = false where role <> 'admin';
+
+-- 1) can_modify_task: 팀장(admin) 또는 본인 담당 업무(can_write) — can_edit 제거
+create or replace function public.can_modify_task(p_task_id text)
+returns boolean
+language sql stable security definer set search_path = public
+as $$
+  select exists (
+    select 1 from public.members m join public.tasks t on t.id = p_task_id
+    where m.auth_user_id = auth.uid() and m.status = 'active' and m.can_view
+      and (m.role = 'admin' or (m.can_write and t.assignee = m.name))
+  )
+$$;
+revoke all on function public.can_modify_task(text) from public, anon;
+grant execute on function public.can_modify_task(text) to authenticated;
+
+-- 2) tasks RLS: 수정 = 팀장 또는 본인 담당 업무(can_write) / 삭제 = 팀장 전용
+drop policy if exists tasks_update on public.tasks;
+create policy tasks_update on public.tasks for update to authenticated
+  using (public.is_admin() or (public.can_write_board() and assignee = public.my_name()))
+  with check (public.is_admin() or (public.can_write_board() and assignee = public.my_name()));
+drop policy if exists tasks_delete on public.tasks;
+create policy tasks_delete on public.tasks for delete to authenticated
+  using (public.is_admin());
+
+-- 3) 트리거 가드(이중 방어): 본인 담당 업무 수정만 허용, 삭제·타인 업무 수정은 팀장만
+create or replace function public.guard_task_owner_scope()
+returns trigger
+language plpgsql security definer set search_path = public
+as $$
+begin
+  -- SQL 편집기·service_role(auth.uid() 없음)은 그대로 통과
+  if auth.uid() is null then
+    if tg_op = 'DELETE' then return old; end if;
+    return new;
+  end if;
+  if public.is_admin() then
+    if tg_op = 'DELETE' then return old; end if;
+    return new;
+  end if;
+  if tg_op = 'DELETE' then
+    raise exception '업무 삭제는 팀장만 할 수 있습니다.' using errcode = '42501';
+  end if;
+  if old.assignee = public.my_name() and public.can_write_board() then
+    return new;
+  end if;
+  raise exception '본인 담당 업무만 수정할 수 있습니다. 다른 팀원의 업무는 읽기 전용입니다.' using errcode = '42501';
+end $$;
+
+drop trigger if exists trg_tasks_owner_scope on public.tasks;
+create trigger trg_tasks_owner_scope before update or delete on public.tasks
+  for each row execute function public.guard_task_owner_scope();
+
+-- 4) task_subtasks RLS: 추가·수정도 담당자(또는 팀장)만 (can_write_board 전체 허용 제거)
+drop policy if exists task_subtasks_insert on public.task_subtasks;
+create policy task_subtasks_insert on public.task_subtasks for insert to authenticated
+  with check (public.can_modify_task(task_id) or public.is_admin());
+drop policy if exists task_subtasks_update on public.task_subtasks;
+create policy task_subtasks_update on public.task_subtasks for update to authenticated
+  using (public.can_modify_task(task_id) or public.is_admin())
+  with check (public.can_modify_task(task_id) or public.is_admin());
+
+-- 5) 공지·문서(notices) 쓰기: 팀장 전용
+drop policy if exists notices_insert on public.notices;
+create policy notices_insert on public.notices for insert to authenticated
+  with check (public.is_admin());
+drop policy if exists notices_update on public.notices;
+create policy notices_update on public.notices for update to authenticated
+  using (public.is_admin()) with check (public.is_admin());
+drop policy if exists notices_delete on public.notices;
+create policy notices_delete on public.notices for delete to authenticated
+  using (public.is_admin());
+
+-- 6) 메일 규칙(rules) 쓰기: 팀장 전용
+drop policy if exists rules_insert on public.rules;
+create policy rules_insert on public.rules for insert to authenticated
+  with check (public.is_admin());
+drop policy if exists rules_update on public.rules;
+create policy rules_update on public.rules for update to authenticated
+  using (public.is_admin()) with check (public.is_admin());
+drop policy if exists rules_delete on public.rules;
+create policy rules_delete on public.rules for delete to authenticated
+  using (public.is_admin());
+
+-- 7) 주요 알림(top_alerts)은 이미 팀장 전용 정책(top_alerts_admin: is_admin()) 유지
+--    (필독 고정은 guard_notice_pin 트리거 + notices_update(is_admin) 로 이중 차단)
+
+notify pgrst, 'reload schema';
+
+-- ---------- migration_v10.sql ----------
+-- =====================================================================
+-- EBS 공교육디자인팀 공유 보드 — Supabase v10 마이그레이션 (2026-12-20)
+--   #22 📌 화면 메모 일괄 검토(batch review) 수명주기 (#12713)
+--   · status ('open' | 'resolved'), version_note 추가 (resolved_at 은 v7 에 이미 있음)
+--   · 기존 resolved boolean 과 status 를 BEFORE 트리거로 항상 동기화 (하위 호환)
+--   · RLS 정책(leader_ui_pins_admin: is_admin()) 그대로 — 팀장(활성 admin) 전용
+-- =====================================================================
+alter table public.leader_ui_pins add column if not exists status text not null default 'open';
+alter table public.leader_ui_pins add column if not exists version_note text not null default '';
+
+update public.leader_ui_pins
+   set status = case when resolved then 'resolved' else 'open' end;
+
+alter table public.leader_ui_pins drop constraint if exists leader_ui_pins_status_chk;
+alter table public.leader_ui_pins
+  add constraint leader_ui_pins_status_chk check (status in ('open', 'resolved'));
+
+create or replace function public.sync_leader_pin_status()
+returns trigger
+language plpgsql
+set search_path = public
+as $$
+begin
+  if tg_op = 'INSERT' then
+    if new.status not in ('open', 'resolved') then new.status := 'open'; end if;
+    new.resolved := (new.status = 'resolved');
+    return new;
+  end if;
+  if new.status is distinct from old.status then
+    new.resolved := (new.status = 'resolved');
+  elsif new.resolved is distinct from old.resolved then
+    new.status := case when new.resolved then 'resolved' else 'open' end;
+  end if;
+  return new;
+end $$;
+
+drop trigger if exists trg_leader_pins_status on public.leader_ui_pins;
+create trigger trg_leader_pins_status before insert or update on public.leader_ui_pins
+  for each row execute function public.sync_leader_pin_status();
+
+notify pgrst, 'reload schema';
