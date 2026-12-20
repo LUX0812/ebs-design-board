@@ -103,7 +103,7 @@ Deno.serve(async (req) => {
             return json({ ok: false, error: "이 이메일은 다른 구성원 계정으로 이미 연결되어 있습니다." }, 409);
           }
           const { data: upd, error: updErr } = await admin.auth.admin.updateUserById(sameEmail.id, {
-            password: pw, email_confirm: true, ban_duration: "none", user_metadata: { name },
+            password: pw, email_confirm: true, ban_duration: "none", user_metadata: { name, must_change_password: true },
           });
           if (updErr) return json({ ok: false, error: "기존 Auth 계정을 갱신하지 못했습니다: " + updErr.message }, 500);
           authUser = upd.user;
@@ -112,7 +112,7 @@ Deno.serve(async (req) => {
         }
       } else {
         const { data: created, error: createErr } = await admin.auth.admin.createUser({
-          email, password: pw, email_confirm: true, user_metadata: { name },
+          email, password: pw, email_confirm: true, user_metadata: { name, must_change_password: true },
         });
         if (createErr || !created?.user) {
           return json({ ok: false, error: "Auth 계정을 만들지 못했습니다: " + (createErr?.message || "알 수 없는 오류") }, 500);
@@ -124,7 +124,7 @@ Deno.serve(async (req) => {
       if (dupName) {
         const { data: updRow, error: updRowErr } = await admin.from("members").update({
           auth_user_id: authUser.id, email, role, can_view: canView, can_write: canWrite, can_edit: canEdit, can_assign: canAssign,
-          status: "invited", duty: duty || dupName.duty || "",
+          status: "invited", duty: duty || dupName.duty || "", must_change_password: true,
         }).eq("name", name).select().single();
         if (updRowErr) {
           await admin.auth.admin.deleteUser(authUser.id).catch(() => {});
@@ -137,7 +137,7 @@ Deno.serve(async (req) => {
         const { data: insRow, error: insErr } = await admin.from("members").insert({
           name, duty, email, mail_to: "", note: "", adjust: 0, adjust_note: "",
           grade: role === "admin" ? 1 : (role === "viewer" ? 5 : 4), ord,
-          auth_user_id: authUser.id, role, can_view: canView, can_write: canWrite, can_edit: canEdit, can_assign: canAssign, status: "invited",
+          auth_user_id: authUser.id, role, can_view: canView, can_write: canWrite, can_edit: canEdit, can_assign: canAssign, status: "invited", must_change_password: true,
         }).select().single();
         if (insErr) {
           await admin.auth.admin.deleteUser(authUser.id).catch(() => {});
@@ -184,8 +184,9 @@ Deno.serve(async (req) => {
     if (action === "reset_password") {
       if (!target.auth_user_id) return json({ ok: false, error: "로그인 계정이 아직 연결되지 않은 구성원입니다. 초대를 먼저 해 주세요." }, 400);
       const pw = tempPassword();
-      const { error: pwErr } = await admin.auth.admin.updateUserById(target.auth_user_id, { password: pw });
+      const { error: pwErr } = await admin.auth.admin.updateUserById(target.auth_user_id, { password: pw, user_metadata: { name: target.name, must_change_password: true } });
       if (pwErr) return json({ ok: false, error: "비밀번호를 초기화하지 못했습니다: " + pwErr.message }, 500);
+      await admin.from("members").update({ must_change_password: true }).eq("name", target.name);
       return json({ ok: true, email: target.email, temp_password: pw });
     }
 
