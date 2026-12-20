@@ -1001,3 +1001,24 @@ grant all on all tables in schema public to service_role;
 grant all on all sequences in schema public to service_role;
 grant all on all functions in schema public to service_role;
 notify pgrst, 'reload schema';
+
+
+-- =====================================================================
+-- v6 (#18 팀장 전용 기본 업무 진행 성적표 & 한줄평): 평가 한줄평 저장 테이블
+--   · 팀장(활성 admin)만 RLS 로 조회·저장 가능 (팀원·미리보기 접근 불가)
+--   · 상세 점수·역량 비중·리포트는 별도 [팀장전용] 업무평가 앱에서 관리
+-- =====================================================================
+create table if not exists public.member_eval_notes (
+  member text primary key,
+  note text not null default '',
+  updated_by text not null default '',
+  updated_at timestamptz not null default now()
+);
+alter table public.member_eval_notes enable row level security;
+revoke all on table public.member_eval_notes from anon, public, authenticated;
+grant select, insert, update, delete on table public.member_eval_notes to authenticated;
+drop policy if exists member_eval_notes_admin on public.member_eval_notes;
+create policy member_eval_notes_admin on public.member_eval_notes for all to authenticated
+  using (public.is_admin()) with check (public.is_admin());
+grant all on table public.member_eval_notes to service_role;
+notify pgrst, 'reload schema';

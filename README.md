@@ -17,6 +17,7 @@ EBS 공교육디자인팀의 업무·일정·휴가 공유 보드를 **GitHub Pa
 | `supabase/migration_v3.sql` | v2 → v3 증분 마이그레이션(진행단계·하위업무·템플릿·요청부서/수정회차·보류/딜레이·타임라인 말머리) |
 | `supabase/migration_v4.sql` | v3 → v4 증분 마이그레이션(휴가 개인정보 RLS·leave_slots RPC·members 컬럼 최소 권한) |
 | `supabase/migration_v5.sql` | v4 → v5 증분 마이그레이션(업무배정 권한 `can_assign`·배정 가드 트리거·`admin_set_permissions` RPC·5단계 개편·`ui_config`·테스트팀원 샘플 데이터) |
+| `supabase/migration_v6.sql` | v5 → v6 증분 마이그레이션(팀장 전용 평가 한줄평 `member_eval_notes` 테이블 + 팀장 전용 RLS) |
 | `supabase/functions/admin-members/index.ts` | 팀장(활성 admin) JWT를 검증하는 Edge Function: invite / set_status / reset_password / update_permissions / update_member |
 
 ## 로그인 · 권한 구조
@@ -58,6 +59,7 @@ EBS 공교육디자인팀의 업무·일정·휴가 공유 보드를 **GitHub Pa
 - **팀원 화면 미리보기(팀장 전용)**: 상단 헤더의 `👀 팀원 화면 미리보기`를 한 번 누르면 **테스트팀원** 화면으로 즉시 전환(다른 팀원 선택 가능), 같은 조건의 숨김·권한·개인 대시보드·휴가 화면이 그대로 적용되며 보기 전용입니다. 상단 배너의 `팀장 화면으로 돌아가기`로 한 번에 복귀합니다.
 - **GNB 알림 배지**: `상황판`(활성 알림 또는 지연·마감·이슈 업무), `업무 보드`(오늘 마감·지연 업무), `공지·문서`(필독 고정)에 빨간 원형 숫자 배지를 표시하고, 해결·닫기 시 즉시 갱신됩니다.
 - **레이아웃·타이포 정리**: 좌우 정렬·컨테이너 패딩·세로 간격 토큰 통일, 페이지 제목 > 섹션 > 카드/행 제목 > 본문 > 보조 텍스트 계층 정리.
+- **팀장 전용 성적표 & 한줄평(상황판 맨 아래)**: 팀원별 배정·진행 중·완료·지연 건수와 완료율을 보드 업무에서 자동 집계하고, 팀원별 `평가 한줄평`을 저장합니다(`member_eval_notes`, 팀장 전용 RLS · 팀원 화면·미리보기에서는 숨김). 상세 점수·역량 비중·리포트는 별도 `[팀장전용] 공교육디자인팀 업무평가` 미니앱에서 관리합니다.
 
 ## 기능 (v2~v4 유지)
 
@@ -98,6 +100,7 @@ EBS 공교육디자인팀의 업무·일정·휴가 공유 보드를 **GitHub Pa
 | notices | 6 |
 | rules | 7 |
 | settings | 6 (ui_config 포함) |
+| member_eval_notes | 팀원별 평가 한줄평 (팀장 전용 RLS) |
 | meta | 2 |
 | name_tags | 3 (기본 예시: 긴급·외부요청·검수중) |
 | top_alerts | 2 |
@@ -116,6 +119,7 @@ EBS 공교육디자인팀의 업무·일정·휴가 공유 보드를 **GitHub Pa
 - v2 → v3 업그레이드는 `supabase/migration_v3.sql`을 SQL Editor에서 1회 실행합니다.
 - v3 → v4 업그레이드는 `supabase/migration_v4.sql`을 SQL Editor에서 1회 실행합니다(휴가 RLS·RPC·members 컬럼 권한).
 - v4 → v5 업그레이드는 `supabase/migration_v5.sql`을 SQL Editor에서 1회 실행합니다(업무배정 권한·배정 가드·admin_set_permissions RPC·5단계 개편·ui_config·테스트팀원 샘플 데이터).
+- v5 → v6 업그레이드는 `supabase/migration_v6.sql`을 SQL Editor에서 1회 실행합니다(팀장 전용 평가 한줄평 테이블 `member_eval_notes` + 팀장 전용 RLS).
 - v5 `settings.v` 추가 키: `ui_config` = `{ tabs: {dashboard, board, leave, notice}, features: {briefing, alerts, stage_dist, leave_mail} }`.
 - v5 단계: 0 할 일 / 1 시안 / 2 컨펌수정 / 3 후속작업 / 4 완료 (기존 검토·수정 업무는 2 컨펌수정으로 병합).
 - 테스트용 일반 팀원 계정: `테스트팀원` / `test.member@ebsap.co.kr` (role member, can_view·can_write, can_edit=false — 화면 확인용). v5 샘플 업무 4건(`[테스트] …` — 할일·시안·컨펌수정·완료)과 샘플 휴가 2건이 연결되어 있어 팀장의 `팀원 화면 미리보기`나 이 계정 로그인으로 팀원 화면을 바로 확인할 수 있습니다.
