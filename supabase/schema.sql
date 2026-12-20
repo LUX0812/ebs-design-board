@@ -429,15 +429,16 @@ drop policy if exists leaves_select on public.leaves;
 drop policy if exists leaves_insert on public.leaves;
 drop policy if exists leaves_update on public.leaves;
 drop policy if exists leaves_delete on public.leaves;
+-- v4 (#12017): 휴가 개인정보 보호 — 팀장(admin) 또는 본인 행만 조회·수정
 create policy leaves_select on public.leaves for select to authenticated
-  using (public.is_active_member());
+  using (public.is_admin() or member = public.my_name());
 create policy leaves_insert on public.leaves for insert to authenticated
-  with check (public.can_edit_board() or (public.can_write_board() and member = public.my_name()));
+  with check (public.is_admin() or (public.can_write_board() and member = public.my_name()));
 create policy leaves_update on public.leaves for update to authenticated
-  using (public.can_edit_board() or (public.can_write_board() and member = public.my_name()))
-  with check (public.can_edit_board() or (public.can_write_board() and member = public.my_name()));
+  using (public.is_admin() or (public.can_write_board() and member = public.my_name()))
+  with check (public.is_admin() or (public.can_write_board() and member = public.my_name()));
 create policy leaves_delete on public.leaves for delete to authenticated
-  using (public.can_edit_board() or (public.can_write_board() and member = public.my_name()));
+  using (public.is_admin() or (public.can_write_board() and member = public.my_name()));
 
 -- 6e) notices
 alter table public.notices enable row level security;
@@ -831,5 +832,50 @@ grant usage on schema public to service_role;
 grant all on all tables in schema public to service_role;
 grant all on all sequences in schema public to service_role;
 grant all on all functions in schema public to service_role;
+
+-- =====================================================================
+-- v4 (#12017): 휴가 개인정보 보호 RPC + members 컬럼 최소 권한
+-- =====================================================================
+create or replace function public.leave_slots()
+returns table (member text, date text, kind text)
+language sql stable security definer set search_path = public
+as $$
+  select l.member, l.date, l.kind
+    from public.leaves l
+   where public.is_active_member()
+   order by l.date, l.member
+$$;
+
+create or replace function public.my_leave_total()
+returns numeric
+language sql stable security definer set search_path = public
+as $$
+  select greatest(0,
+    coalesce((select case when s.v ~ '^[0-9]+(\.[0-9]+)?$' then s.v::numeric end
+                from public.settings s where s.k = 'annual_base'), 16)
+    + coalesce((select m.adjust from public.members m
+                 where m.auth_user_id = auth.uid() limit 1), 0)
+  )
+$$;
+
+create or replace function public.admin_members()
+returns setof public.members
+language sql stable security definer set search_path = public
+as $$
+  select m.* from public.members m where public.is_admin() order by m.ord
+$$;
+
+revoke all on function public.leave_slots() from public, anon, authenticated;
+revoke all on function public.my_leave_total() from public, anon, authenticated;
+revoke all on function public.admin_members() from public, anon, authenticated;
+grant execute on function public.leave_slots() to authenticated;
+grant execute on function public.my_leave_total() to authenticated;
+grant execute on function public.admin_members() to authenticated;
+
+-- 비관리자는 민감 컬럼(adjust·adjust_note·note·mail_to)을 REST로 읽을 수 없음 (팀장은 admin_members() RPC)
+revoke select on table public.members from authenticated;
+grant select (name, duty, grade, email, role, can_view, can_write, can_edit, status,
+              last_seen_at, avatar_url, status_msg, main_sites, phone_ext, ord, auth_user_id)
+  on table public.members to authenticated;
 
 notify pgrst, 'reload schema';
