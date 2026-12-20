@@ -1682,7 +1682,7 @@
   .pin-item.off{display:none}
   .pin-dot{position:absolute;left:-13px;top:-13px;width:26px;height:26px;border-radius:50% 50% 50% 5px;background:#7C5CFA;border:2px solid #fff;color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;pointer-events:auto;cursor:pointer;box-shadow:0 4px 12px rgba(80,52,190,.42);padding:0;line-height:1}
   .pin-dot:hover{background:#6243E8}
-  .pin-bubble{position:absolute;left:17px;bottom:14px;max-width:240px;background:#fff;border:1.5px solid #C9B8FF;border-radius:14px;padding:7px 10px 7px 8px;box-shadow:0 8px 22px rgba(50,35,120,.18);pointer-events:auto;cursor:pointer;display:flex;align-items:flex-start;gap:6px;text-align:left;color:#1F1B33;font:inherit;transform:translateX(var(--pin-shift,0px))}
+  .pin-bubble{position:absolute;left:17px;bottom:14px;width:max-content;max-width:min(240px,calc(100vw - 96px));background:#fff;border:1.5px solid #C9B8FF;border-radius:14px;padding:7px 10px 7px 8px;box-shadow:0 8px 22px rgba(50,35,120,.18);pointer-events:auto;cursor:pointer;display:flex;align-items:flex-start;gap:6px;text-align:left;color:#1F1B33;font:inherit;transform:translateX(var(--pin-shift,0px))}
   .pin-bubble:hover{border-color:#7C5CFA;background:#FBF9FF}
   .pin-bubble::after{content:"";position:absolute;left:9px;bottom:-7px;width:11px;height:11px;background:#fff;border-right:1.5px solid #C9B8FF;border-bottom:1.5px solid #C9B8FF;transform:rotate(45deg);border-radius:0 0 3px 0}
   .pin-bubble:hover::after{border-color:#7C5CFA;background:#FBF9FF}
