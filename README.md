@@ -121,7 +121,7 @@ EBS 공교육디자인팀의 업무·일정·휴가 공유 보드를 **GitHub Pa
 | --- | --- |
 | members | 7 (테스트팀원 포함) |
 | tasks | 48 (테스트팀원 샘플 4건 포함) |
-| stages | 222 |
+| stages | 237 |
 | leaves | 120 (테스트팀원 샘플 포함) |
 | notices | 6 |
 | rules | 7 |
