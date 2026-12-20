@@ -3571,13 +3571,15 @@
     if (todayLeaves.length) {
       items.push({ key: "leave:" + TODAY, cls: "leave", tag: "오늘 휴가", msg: todayLeaves.map(function (l) { return l.member + " " + leaveKindLabel(l.kind); }).join(" · "), actLabel: "휴가 현황", act: function () { view = "leave"; render(); window.scrollTo(0, 0); } });
     }
-    var dueToday = D.tasks.filter(function (t) { return !taskIsDone(t) && !t.hold && t.due && t.due === TODAY; });
+    // 팀원은 본인 업무 기준으로만 마감·지연 알림을 계산 (팀장은 팀 전체)
+    var scopeT = isAdmin() ? D.tasks : D.tasks.filter(function (t) { return ME && t.assignee === ME.name; });
+    var dueToday = scopeT.filter(function (t) { return !taskIsDone(t) && !t.hold && t.due && t.due === TODAY; });
     if (dueToday.length) {
-      items.push({ key: "due:" + TODAY, cls: "due", tag: "오늘 마감 " + dueToday.length + "건", msg: dueToday.slice(0, 3).map(function (t) { return t.title + (t.assignee ? " (" + t.assignee + ")" : ""); }).join(", ") + (dueToday.length > 3 ? " 외 " + (dueToday.length - 3) + "건" : ""), actLabel: "보드에서 보기", act: function () { F.status = "due"; view = "board"; render(); window.scrollTo(0, 0); } });
+      items.push({ key: "due:" + TODAY, cls: "due", tag: "오늘 마감 " + dueToday.length + "건", msg: dueToday.slice(0, 3).map(function (t) { return t.title + (t.assignee ? " (" + t.assignee + ")" : ""); }).join(", ") + (dueToday.length > 3 ? " 외 " + (dueToday.length - 3) + "건" : ""), actLabel: "보드에서 보기", act: function () { F.status = "due"; F.who = "all"; F.scope = isAdmin() ? "all" : "mine"; view = "board"; render(); window.scrollTo(0, 0); } });
     }
-    var overdue = D.tasks.filter(taskOverdue);
+    var overdue = scopeT.filter(taskOverdue);
     if (overdue.length) {
-      items.push({ key: "late:" + TODAY, cls: "late", tag: "지연 " + overdue.length + "건", msg: overdue.slice(0, 3).map(function (t) { return t.title + (t.assignee ? " (" + t.assignee + ")" : ""); }).join(", ") + (overdue.length > 3 ? " 외 " + (overdue.length - 3) + "건" : ""), actLabel: "보드에서 보기", act: function () { F.status = "issue"; view = "board"; render(); window.scrollTo(0, 0); } });
+      items.push({ key: "late:" + TODAY, cls: "late", tag: "지연 " + overdue.length + "건", msg: overdue.slice(0, 3).map(function (t) { return t.title + (t.assignee ? " (" + t.assignee + ")" : ""); }).join(", ") + (overdue.length > 3 ? " 외 " + (overdue.length - 3) + "건" : ""), actLabel: "보드에서 보기", act: function () { F.status = "issue"; F.who = "all"; F.scope = isAdmin() ? "all" : "mine"; view = "board"; render(); window.scrollTo(0, 0); } });
     }
     return items;
   }
